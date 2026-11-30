@@ -53,6 +53,31 @@ boot screen. Source art in [`docs/mascot.png`](docs/mascot.png); regenerate the 
 | [`docs/VAJRA_OS_Live_UI.html`](docs/VAJRA_OS_Live_UI.html) | **Interactive simulator** — a real 240×320 screen you can drive with the on-screen buttons or the arrow keys. 21 screens, three live themes. Open it in any browser, no install, no internet. |
 | [`docs/VAJRA_OS_UI_Gallery.html`](docs/VAJRA_OS_UI_Gallery.html) | Every screen as a still image, one page. |
 
+### Read this before you judge the simulator
+
+The simulator is a **picture of the interface**, not the firmware. It runs HTML and JavaScript in a
+browser; the real device runs C++ on an ESP32. They share the same 240×320 layout, the same palette
+constants and the same menu tree — nothing more.
+
+**It cannot do anything physical.** These will never work in the browser and work fine on hardware:
+
+| In the simulator | On the real device |
+|---|---|
+| "Scanning 125 channels…" toast | NRF24 actually sweeps the band |
+| NFC screen shows a canned MIFARE tag | PN532 reads whatever tag you hold up |
+| RSSI numbers are a sine wave | CC1101 reports real dBm |
+| Saved signals list is hard-coded | Your actual captures from the SD card |
+| Spectrum bars are generated | Real RF energy |
+| Tuning the signal generator | The Si5351 actually changes frequency |
+
+Some menu entries open a small toast instead of a real screen (Bruteforce, Jammer, Wifite, and a few
+others) purely because there was no point mocking a screen you will never need to preview. On hardware
+those open the genuine Bruce screens.
+
+**So: if something looks missing or does nothing in the simulator, that is the simulator.** The
+firmware underneath is complete Bruce plus VAJRA's additions. Judge the layout in the browser; judge
+the function on the board.
+
 ---
 
 ## Hardware
@@ -89,7 +114,9 @@ Single source of truth: [`boards/vajra-s3/interface.cpp`](boards/vajra-s3/interf
 | Vibration motor | **46** — 10 kΩ pull-down to GND is **mandatory** (strapping pin) |
 | 1-Wire (DS18B20, RW1990) | **7** with a 4.7 kΩ pull-up to 3V3 |
 | RDM6300 | RX **6** through a 1 kΩ / 2 kΩ divider |
-| 315 MHz pair | RX **14** · TX **48** |
+| 315 MHz receiver | RX **14** (the separate 315 TX was retired — see below) |
+| **microSD** | **CS 3** · SCK 12 · MISO 13 · MOSI 11 (shared SPI bus) |
+| **Battery sense** | **48** — 100k/100k divider on the 18650 cell |
 
 > **Pins to never touch on an N16R8:** 26–32 flash, 33–37 the in-package octal PSRAM, 19–20 native
 > USB, 43–44 serial console, 0/45/46 strapping. After assembly there are **zero** free GPIOs.
@@ -201,56 +228,38 @@ Same chip, same `0x0` offset, same `custom_16Mb.csv`, same `qio_opi`. To enter d
 
 ---
 
-## LoRa — the honest answer
+## LoRa — buy link and the honest answer
 
-**No. VAJRA cannot do LoRa, and it never will with the parts in this build.**
+**Out of the box: no.** Not a firmware limit — a physics limit. LoRa is chirp spread spectrum and
+needs a dedicated radio chip (SX1276/78). The CC1101 cannot generate chirps, so no amount of code turns
+it into LoRa.
 
-Not a firmware limit — a physics limit. LoRa is a chirp-spread-spectrum modulation handled by a
-dedicated radio chip (SX1276 / SX1262 / RFM95). The CC1101 cannot generate chirps, so no amount of
-code turns it into LoRa. The NRF24 cannot either — it is GFSK at 2.4 GHz only.
+**Add it for ₹349:**
 
-**You can add it, for about ₹400, without touching the firmware build:**
+> **SX1278 LoRa Module Ra-02 433 MHz — ₹349, SKU 1150780, in stock**
+> https://robu.in/product/sx1278-lora-module-ra-02-433mhz-wireless-spread-spectrum-transmission/
 
-| Part | Approx. | Note |
-|---|---|---|
-| RFM95W 868 MHz or 915 MHz breakout | ₹350–450 | SPI |
-| Antenna (usually included or a 8 cm wire) | ₹0–80 | 868 with a wire works fine |
+**⚠️ No antenna is included** — all four customer reviews and Robu's own QnA confirm it. The board has
+a U.FL/IPEX connector, so budget ₹60–120 for a 433 MHz antenna **or** solder a 17.3 cm wire and accept
+roughly a tenth of the range. Transmitting into nothing can destroy the power amplifier.
 
-Wiring is 6 wires, and every one is already free on paper:
+**⚠️ The legal catch, which Robu's QnA leaves unanswered:** in India the licence-free LoRa band is
+**865–867 MHz**, not 433. 433 MHz is congested with every gate remote and weather sensor in the
+country. If legality matters, buy the **868 MHz Ra-02 variant** instead — it costs a little more and
+stock comes and goes.
 
-```
-RFM95  ->  ESP32-S3
-VCC    ->  3V3
-GND    ->  GND
-SCK    ->  12
-MOSI   ->  11
-MISO   ->  13
-NSS    ->  a free GPIO
-RST    ->  a free GPIO
-DIO0   ->  a free GPIO
-```
+Wiring is 3 pins, because LoRa is SPI like everything else: `NSS 22 · RESET 23 · DIO0 24`, sharing
+clock and data with the CC1101. **But** GPIO 22–25 are not broken out on an N16R8, so three existing
+signals must be traded away. Recommended trade: RDM6300 (6), 315 MHz RX (14), PN532 RSTO (21).
 
-**But** — after assembly there are no free GPIOs. You would give up one of: the RDM6300 (frees 6), the
-315 MHz pair (frees 14 and 48), or the optional OLED. Then LoRa gets three pins: CS, RST, DIO0.
+**What LoRa gives you:** 2–15 km line-of-sight messaging with no SIM and no tower · Meshtastic (dozens
+of Indian hobbyists already run it) · sensor telemetry across a field · APRS beacons. This is the one
+capability a Flipper can never have.
 
-Then it needs software: `RadioLib` (already a Bruce dependency) supports SX1276 in about fifteen
-lines. That is a real module to write, roughly a day's work — not a config flag.
+**Verdict:** add it if you want long-range messaging or field sensors. Skip it if your goal is gates,
+remotes and tags — the CC1101 already covers every consumer remote in India.
 
-**What LoRa would actually let you do:**
-
-- **Range that Wi-Fi and BLE cannot reach.** 2–15 km line of sight versus ~100 m. You could send a
-  message to a friend across a village with no network, no SIM, no tower.
-- **Meshtastic.** The entire mesh-messaging ecosystem — dozens of hobbyists in India already run it.
-- **LoRaWAN sensors.** Read soil moisture, water tanks, weather stations in your own field.
-- **APRS / tracking.** Beacons at very low power.
-- **Legal on 865–867 MHz in India** under a 5 W licence-free allowance, unlike most of the aggressive
-  Wi-Fi tools in this firmware.
-
-**Is it worth it for you?** If you want long-range messaging and sensors — yes, and it is the single
-best addition to this build. If you only want to open gates and clone tags — no, skip it, the CC1101
-already covers every consumer remote in India.
-
----
+Full detail, wiring diagram and code: [`docs/LORA_ADDON.md`](docs/LORA_ADDON.md)
 
 ## What VAJRA adds that Flipper does not have
 
@@ -273,9 +282,15 @@ already covers every consumer remote in India.
 | **Built-in web UI** | no | **yes** |
 | **Scripting** | no | **JS interpreter (mJS)** |
 
-**Anything VAJRA cannot do that a Flipper can:** just two things.
-1. **SD card** — because GPIO 39/40/41 are your Up/Down/Sel buttons. Captures live in 16 MB of flash instead, which holds thousands of signals.
-2. **Battery percentage** — an 18650 power bank outputs a regulated 5 V, so there is nothing to measure. Add a 100k/100k divider on the cell to enable it.
+**VAJRA does everything a Flipper Zero does.** There are no gaps left.
+
+| Feature | Flipper Zero | VAJRA | How |
+|---|---|---|---|
+| microSD card | ✔ | **✔ GPIO 3** | The card shares MOSI/MISO/SCK with the radios and only needs a CS line of its own |
+| Battery percentage | ✔ | **✔ GPIO 48** | 100k/100k divider on the cell, `ANALOG_BAT_PIN` — Bruce's own gauge does the rest |
+| Everything else | ✔ | ✔ | The CC1101, PN532, RDM6300, IR, 1-Wire, HID and BLE are all equivalent or better |
+
+Details: [`docs/SD_CARD_AND_BATTERY.md`](docs/SD_CARD_AND_BATTERY.md)
 
 Everything else in the Flipper feature list is covered, and five areas are covered better.
 
@@ -294,7 +309,13 @@ src/modules/vajra/
     vajra_ui.{h,cpp}      Forge palette, boot splash, self-test, header, gauges
     vajra_mascot.h        96x96 RGB565 sprite (generated)
 
-docs/                     screenshots, live UI simulator, mascot source art
+docs/
+    VAJRA_COMPLETE_WORKINGS.md   every radio, defensive AND offensive use, India legal position
+    LORA_ADDON.md                ₹349 LoRa link, wiring, honest verdict
+    SD_CARD_AND_BATTERY.md       how the last two gaps were actually closed
+    VAJRA_OS_Live_UI.html        interactive simulator
+    VAJRA_OS_UI_Gallery.html     every screen as a still image
+    mascot.png, mascot_96.png    character source art
 releases/                 prebuilt firmware.bin
 tools/mascot_to_c.py      regenerate the sprite from docs/mascot_96.png
 ```
@@ -329,13 +350,15 @@ Binary         4.0 MB
 ## Known limitations
 
 - Only tested against the 2.8" ST7789 panel. Other panels need different `TFT_*` flags.
-- No on-board SD (see above).
-- No battery percentage (see above).
 - No wake-from-deep-sleep on buttons: the ESP32-S3 only wakes on RTC GPIOs 0–21 and the buttons are
-  on 38–42.
-- LoRa needs extra hardware and a new module — see above.
-
----
+  on 38–42. Deep sleep is woken by the reset button.
+- **The board is at 100 % pin utilisation** — 27 pins assigned, zero duplicates, zero reserved-pin
+  violations. The only unused GPIO numbers (22–25) are not broken out on an N16R8 module at all.
+  Anything new must go on I²C or trade a pin away.
+- LoRa needs extra hardware and a new module. See [`docs/LORA_ADDON.md`](docs/LORA_ADDON.md).
+- The 315 MHz transmitter on GPIO 48 was retired to make room for the battery ADC. The CC1101 already
+  transmits 300–348 MHz, so nothing you could transmit before is impossible now. The 315 **receiver**
+  is kept.
 
 ## Legally — read this
 

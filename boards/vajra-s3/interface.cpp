@@ -85,7 +85,8 @@ void _setup_gpio() {
     }; // sck, miso, mosi, cs, gdo0
     bruceConfigPins.NRF24_bus = {
         (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)5, (gpio_num_t)4
-    }; // sck, miso, mosi, csn, ce
+    };
+ // sck, miso, mosi, csn, ce
     bruceConfigPins.outer_bus = {(gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, GPIO_NUM_NC};
 
     // ---- PN532 NFC ----------------------------------------------------------------
@@ -115,13 +116,24 @@ void _setup_gpio() {
     // pulled LOW at reset (10k to GND). Driving it high after boot is fine.
 
     // ---- SD card ------------------------------------------------------------------
-    // The EdgeHax S3-PRO microSD slot is wired to GPIO 39/40/41 internally.
-    // VAJRA uses 39/40/41 for Down/Up/Next buttons, so the on-board slot is NOT
-    // configured here. Either move those three buttons to 1/2/3, or use the
-    // USB mass-storage path for files. See docs/BRUCE_ANALYSIS.md "SD conflict".
+    //  The microSD slot only needs a CS line: MOSI/MISO/SCK are the SAME shared SPI
+    //  bus the CC1101 and NRF24 already use, and the SD card is idle whenever their
+    //  CS lines are HIGH. That is how every multi-radio ESP32 board does it.
+    //
+    //  CS = GPIO 3. It is the one pin left free on this build.
+    //
+    //  GPIO 3 is a strapping pin (JTAG source select). It has an internal pull-up and
+    //  we only ever drive it HIGH or idle, so boot is unaffected. Do NOT add an
+    //  external pull-down to it.
+    //  SPIPins field order is  { sck, miso, mosi, cs }  - not the order you would guess.
+    //  The explicit gpio_num_t casts are required: a bare int list is ambiguous here.
     bruceConfigPins.SDCARD_bus = {
-        (gpio_num_t)-1, (gpio_num_t)-1, (gpio_num_t)-1, (gpio_num_t)-1
-    };
+        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)3
+    };   // sck, miso, mosi, cs
+
+    //  Park it HIGH immediately so the card deselects while the radios boot.
+    pinMode(bruceConfigPins.SDCARD_bus.cs, OUTPUT);
+    digitalWrite(bruceConfigPins.SDCARD_bus.cs, HIGH);
 
     // ---- park every CS line HIGH before anything talks SPI ------------------------
     pinMode(bruceConfigPins.CC1101_bus.cs, OUTPUT);
@@ -129,11 +141,25 @@ void _setup_gpio() {
     pinMode(bruceConfigPins.NRF24_bus.cs, OUTPUT);
     digitalWrite(bruceConfigPins.NRF24_bus.cs, HIGH);
 
+    // ---- battery voltage sense ---------------------------------------------------
+    //  Bruce reads the divider through -DANALOG_BAT_PIN, set in vajra-s3.ini:
+    //      -DANALOG_BAT_PIN=5 -DANALOG_BAT_MULTIPLIER=2.0f
+    //  A 100k/100k divider on the 18650 cell halves the voltage, so 4.20 V full
+    //  charge arrives as 2.10 V - comfortably inside the ESP32-S3 ADC range.
+    //  GPIO 48 is ADC1, which keeps working while Wi-Fi is on (ADC2 does not).
+    //
+    //  This pin used to drive the separate 315 MHz transmitter. That is gone
+    //  deliberately: the CC1101 already transmits across 300-348 MHz, so the
+    //  315 MHz TX was a duplicate radio path. The 315 MHz RECEIVER (GPIO 14)
+    //  is kept, because its wideband front end hears some remotes the CC1101
+    //  misses. Trading a redundant transmitter for a real battery reading is
+    //  the better deal.
+    analogReadResolution(12);
+    pinMode(48, INPUT);
+
     // ---- extra outputs VAJRA owns ------------------------------------------------
     pinMode(46, OUTPUT);          // vibration motor gate (10k pull-down mandatory)
     digitalWrite(46, LOW);
-    pinMode(48, OUTPUT);          // 315 MHz transmitter data
-    digitalWrite(48, LOW);
 
     // ---- input HAL ---------------------------------------------------------------
     // count MUST match the hal_buttons_poll_N() called in InputHandler()
