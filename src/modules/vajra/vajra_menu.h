@@ -35,6 +35,7 @@ private:
     void loraLogger(void);
     void bridgeDemo(void);
     void seamTest(void);
+    void lanRecon(void);
     void hapticsMenu(void);
     void oledMenu(void);
     void moduleMenu(void);

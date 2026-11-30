@@ -163,6 +163,43 @@ struct SeamFinding {
 bool runSeamCorrelator(uint32_t timeoutMs, SeamFinding &out);
 
 // -------------------------------------------------------------------------------------
+//  7. LAN recon  -  the device does its own subnet sweep, no Windows needed
+// -------------------------------------------------------------------------------------
+struct Host {
+    uint8_t lastOctet = 0;
+    bool alive = false;
+    uint16_t openPorts = 0;   // bitmask over the four probes below
+};
+
+// The four ports that decide what a host is. 445 = Windows/SMB, 22 = SSH,
+// 80/8080 = something with a web UI, 554 = camera.
+enum LanPort : uint16_t {
+    LAN_SMB = 1 << 0,
+    LAN_SSH = 1 << 1,
+    LAN_HTTP = 1 << 2,
+    LAN_RTSP = 1 << 3,
+};
+
+struct LanScan {
+    uint32_t networkBase = 0;     // e.g. 192.168.1.0
+    uint8_t subnetMask = 24;
+    Host hosts[64];
+    uint8_t hostCount = 0;
+    uint8_t aliveCount = 0;
+    uint8_t windowsHosts = 0;
+    uint8_t cameras = 0;
+};
+
+// Sweep the /24 the device is associated to. Blocks ~40-60 s at 200 ms per probe.
+// Refuses when the device is not on a network, rather than returning an empty scan that
+// looks like "nothing is here".
+bool runLanScan(LanScan &out);
+
+bool saveLanScan(const LanScan &s, const char *path = "/vajra_lan.csv");
+
+void summariseLanScan(const LanScan &s, char *out, size_t outLen);
+
+// -------------------------------------------------------------------------------------
 //  Shared
 // -------------------------------------------------------------------------------------
 const char *vnaBandName(VnaBand b);

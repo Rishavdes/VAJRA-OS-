@@ -13,6 +13,7 @@
 #include "core/i2c_finder.h"
 #include "core/utils.h"
 #include "modules/vajra/vajra_hw.h"
+#include <WiFi.h>
 #include "modules/vajra/vajra_combo.h"
 #include "modules/vajra/vajra_rf_audit.h"
 #include "modules/rf/rf_utils.h"
@@ -67,6 +68,7 @@ void VajraMenu::comboMenu() {
         {"LoRa logger",   [this]() { loraLogger(); }   },
         {"NFC->SubGHz",   [this]() { bridgeDemo(); }   },
         {"Badge+PIN seam",[this]() { seamTest(); }     },
+        {"LAN recon",     [this]() { lanRecon(); }     },
         {"Back",          [this]() { optionsMenu(); }  },
     };
     loopOptions(options, MENU_TYPE_SUBMENU, "COMBO");
@@ -175,6 +177,32 @@ void VajraMenu::seamTest() {
     if (f.keypadHeard) snprintf(gap, sizeof(gap), "Gap %lu ms", (unsigned long)f.badgeToKeypadMs);
     else snprintf(gap, sizeof(gap), "No keypad seen");
     comboStatus("Badge+PIN seam", gap, f.verdict, "");
+}
+
+
+// ---- 7. LAN recon -------------------------------------------------------------------
+void VajraMenu::lanRecon() {
+    VjCombo::LanScan s;
+    char line[64];
+
+    // Refuse loudly rather than produce an empty scan. "0 hosts" and "not connected"
+    // look identical on a screen and mean completely different things.
+    if (WiFi.status() != WL_CONNECTED) {
+        displayError("Join a Wi-Fi network first", true);
+        return;
+    }
+
+    vajraBuzzer.beep();
+    bool ok = VjCombo::runLanScan(s);
+    VjCombo::summariseLanScan(s, line, sizeof(line));
+    bool saved = VjCombo::saveLanScan(s);
+
+    char l3[48];
+    snprintf(l3, sizeof(l3), "%s", saved ? "Saved /vajra_lan.csv" : "No SD card");
+    if (ok) vajraHaptics.confirm();
+    else vajraBuzzer.errorTone();
+
+    comboStatus("LAN recon", line, l3, "");
 }
 
 // -------------------------------------------------------------------------------------

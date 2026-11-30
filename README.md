@@ -81,6 +81,7 @@ One radio can only tell you what that radio hears. Two radios on the same clock 
 | 4 | **LoRa logger** | SX1278 + DS18B20 + SD | "What is it like 2 km away?" — a field reading that leaves the device |
 | 5 | **NFC → Sub-GHz bridge** | PN532 + CC1101 | "Does this gate check anything?" — a badge tap drives a gate frame |
 | 6 | **Badge + PIN seam** | PN532 + IR | "Are the badge and the keypad actually coupled?" — often they are not |
+| 7 | **LAN recon** | ESP32-S3 Wi-Fi + SD | "What is on this network?" — subnet sweep, open ports, results to CSV |
 
 ### Why the VNA one matters
 
@@ -280,7 +281,7 @@ hiding the interesting half.
 
 ## BadUSB scripts
 
-Ten DuckyScript files ship on the SD card under
+Eleven DuckyScript files ship on the SD card under
 [`sd_files/BadUSB and BlueDucky/vajra-scripts/`](sd_files/BadUSB%20and%20BlueDucky/vajra-scripts/).
 Plain text, commented, readable by the person being tested — that is the point.
 
@@ -304,6 +305,27 @@ and says what to replace it with:
 | `08-uac-bypass` | UAC prompt | a separate admin account; UAC is a prompt, not a boundary |
 | `09-lsass-dump` | credential protection in RAM | Credential Guard, and LAPS so one hash is not a domain |
 | `10-dns-exfil` | outbound firewall | DNS logging with rate limits — port 53 always gets out |
+| `11-domain-takeover` | nothing on the host — the *network* | LAPS, SMB signing, and never reusing a local admin password |
+
+### One laptop is not the target. The network is.
+
+`11` is the answer to "I plug it into one wired PC — do I get everything?" The honest chain
+takes **13 links**, and only two of them happen on the machine the cable touches:
+
+```
+LSASS hash  →  reuse it elsewhere  →  no LAPS means it works everywhere
+            →  a domain admin logs on somewhere  →  their hash is now in RAM
+            →  we answer a name lookup  →  they send us NetNTLMv2
+            →  relay or crack it  →  SYSTEM  →  machine account
+            →  read the AD database  →  domain admin
+```
+
+Links 2, 3 and the middle of 5 need **a human sitting at the machine and time**. Links 6–8 take
+**ninety seconds**. That difference is the whole reason people confuse "one laptop" with "the
+building" — the last three links are fast, they just are not the first three.
+
+The script collects, sets up link 6, and **stops**. Cracking and relaying happen on the tester's
+machine, because a tool that does both by itself is a weapon rather than a report.
 
 Full notes and the before-you-run checklist:
 [`vajra-scripts/README.md`](sd_files/BadUSB%20and%20BlueDucky/vajra-scripts/README.md)

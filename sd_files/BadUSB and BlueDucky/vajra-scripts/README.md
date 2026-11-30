@@ -1,6 +1,6 @@
 # VAJRA BadUSB scripts
 
-Ten scripts, three levels. Copy this folder to the SD card. On the device:
+Eleven scripts, three levels. Copy this folder to the SD card. On the device:
 **BadUSB → pick a script → the target gets a keyboard, not a disk.**
 
 DuckyScript is plain text. Open any file here, read it, change it. There is nothing compiled
@@ -53,6 +53,7 @@ tells you what to buy instead.
 | `08-uac-bypass-fodhelper.txt` | UAC prompt | UAC is a prompt, not a boundary |
 | `09-lsass-dump.txt` | credential protection in RAM | one laptop becomes a whole domain |
 | `10-exfil-over-dns.txt` | outbound firewall | port 53 leaves the building with data on it |
+| `11-domain-takeover-15min.txt` | the network, not one machine | **one cable → the whole building**, and why the AV never fired |
 
 ---
 

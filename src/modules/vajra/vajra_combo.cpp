@@ -511,5 +511,108 @@ bool runSeamCorrelator(uint32_t timeoutMs, SeamFinding &out)
     return true;
 }
 
+
+// =====================================================================================
+//  7. LAN recon
+// =====================================================================================
+// A phone-sized subnet sweep, done by the device itself. The point is not to replace nmap -
+// it is that the device can answer "what is on this network" without a laptop, in the room,
+// in under a minute, and write the answer to the SD card.
+//
+// Only four ports are probed, because only four decide what a host IS:
+//   445 SMB      -> a Windows machine that will talk to anyone
+//   22  SSH      -> something Unix, often a switch or a NAS
+//   80  HTTP     -> a web UI, usually a camera or a router
+//   554 RTSP     -> a camera, and cameras are the softest thing on any network
+static uint16_t probeHost(uint32_t ip)
+{
+    static const struct {
+        uint16_t port;
+        uint16_t flag;
+    } probes[] = {
+        {445, LAN_SMB},
+        {22, LAN_SSH},
+        {80, LAN_HTTP},
+        {554, LAN_RTSP},
+    };
+
+    uint16_t flags = 0;
+    for (uint8_t i = 0; i < 4; i++) {
+        WiFiClient c;
+        // 200 ms is generous on a LAN and short enough that a /24 finishes while the
+        // tester is still standing there.
+        if (c.connect(IPAddress(ip), probes[i].port, 200)) {
+            flags |= probes[i].flag;
+            c.stop();
+        }
+    }
+    return flags;
+}
+
+void summariseLanScan(const LanScan &s, char *out, size_t outLen)
+{
+    if (!out || !outLen) return;
+    uint32_t base = s.networkBase;
+    snprintf(
+        out, outLen, "%lu.%lu.%lu.0/%u  up:%u  smb:%u  cam:%u", (unsigned long)((base >> 24) & 0xFF),
+        (unsigned long)((base >> 16) & 0xFF), (unsigned long)((base >> 8) & 0xFF), s.subnetMask,
+        s.aliveCount, s.windowsHosts, s.cameras
+    );
+}
+
+bool runLanScan(LanScan &out)
+{
+    out = LanScan();
+
+    // Refuse when there is no network. An empty scan reads as "nothing here", which is a
+    // completely different and wrong conclusion - the same mistake as reporting BLE 0.
+    if (WiFi.status() != WL_CONNECTED) return false;
+
+    IPAddress ip = WiFi.localIP();
+    uint32_t self = ((uint32_t)ip[0] << 24) | ((uint32_t)ip[1] << 16) | ((uint32_t)ip[2] << 8) | ip[3];
+    out.networkBase = self & 0xFFFFFF00UL;   // always sweep the /24 we are on
+    out.subnetMask = 24;
+
+    for (uint16_t host = 1; host < 255 && out.hostCount < 64; host++) {
+        uint32_t target = out.networkBase | host;
+        if (target == self) continue;   // no point probing ourselves
+
+        uint16_t flags = probeHost(target);
+        if (flags == 0) continue;       // nothing answered on any of the four
+
+        Host &h = out.hosts[out.hostCount++];
+        h.lastOctet = (uint8_t)host;
+        h.alive = true;
+        h.openPorts = flags;
+        out.aliveCount++;
+        if (flags & LAN_SMB) out.windowsHosts++;
+        if (flags & LAN_RTSP) out.cameras++;
+    }
+
+    return true;
+}
+
+bool saveLanScan(const LanScan &s, const char *path)
+{
+    if (!sdReady()) return false;
+    File f = SD.open(path, FILE_WRITE);
+    if (!f) return false;
+
+    f.println("ip,smb,ssh,http,rtsp");
+    uint32_t base = s.networkBase;
+    for (uint8_t i = 0; i < s.hostCount; i++) {
+        const Host &h = s.hosts[i];
+        f.printf(
+            "%lu.%lu.%lu.%u,%d,%d,%d,%d\n", (unsigned long)((base >> 24) & 0xFF),
+            (unsigned long)((base >> 16) & 0xFF), (unsigned long)((base >> 8) & 0xFF),
+            h.lastOctet, (h.openPorts & LAN_SMB) ? 1 : 0, (h.openPorts & LAN_SSH) ? 1 : 0,
+            (h.openPorts & LAN_HTTP) ? 1 : 0, (h.openPorts & LAN_RTSP) ? 1 : 0
+        );
+    }
+    f.println("# only 445/22/80/554 were probed; a closed row does not mean the host is empty");
+    f.close();
+    return true;
+}
+
 } // namespace VjCombo
 
