@@ -49,6 +49,18 @@ static uint32_t vajraFreqTable[] = {
 };
 static const uint8_t VAJRA_FREQ_COUNT = sizeof(vajraFreqTable) / sizeof(vajraFreqTable[0]);
 
+// Fine-tune step, cycled with the Left/Right keys. Kept well inside 8 kHz..160 MHz.
+static const uint32_t vajraStepTable[] = {100UL, 1000UL, 10000UL, 100000UL, 1000000UL};
+static const uint8_t VAJRA_STEP_COUNT = sizeof(vajraStepTable) / sizeof(vajraStepTable[0]);
+#define VAJRA_F_MIN 8000UL
+#define VAJRA_F_MAX 160000000UL
+
+static uint32_t vajraClamp(int64_t f) {
+    if (f < (int64_t)VAJRA_F_MIN) return VAJRA_F_MIN;
+    if (f > (int64_t)VAJRA_F_MAX) return VAJRA_F_MAX;
+    return (uint32_t)f;
+}
+
 static void vajraFormatFreq(uint32_t f, char *out, size_t n) {
     if (f >= 1000000UL)      snprintf(out, n, "%lu.%03lu MHz", f / 1000000UL, (f % 1000000UL) / 1000UL);
     else if (f >= 1000UL)    snprintf(out, n, "%lu.%03lu kHz", f / 1000UL, f % 1000UL);
@@ -56,32 +68,58 @@ static void vajraFormatFreq(uint32_t f, char *out, size_t n) {
 }
 
 void VajraMenu::signalMenu() {
-    static uint8_t idx = 12; // start on 50 MHz
+    static uint8_t idx = 12;   // start on 50 MHz
+    static uint8_t step = 1;   // 1 kHz
+    static uint32_t freq = 50000000UL;
+    static bool outputOn = true;
     char buf[32];
+    char stepBuf[16];
     bool ok = vajraSi5351.begin();
+    bool first = true;
 
     while (true) {
-        vajraFormatFreq(vajraFreqTable[idx], buf, sizeof(buf));
-
-        if (ok) {
-            vajraSi5351.setFrequency(vajraFreqTable[idx]);
+        if (first) {
+            freq = vajraFreqTable[idx];
+            first = false;
+            if (ok) { vajraSi5351.setFrequency(freq); vajraSi5351.enableOutput(true); }
             vajraHaptics.buzz(25);
         }
 
+        vajraFormatFreq(freq, buf, sizeof(buf));
+        vajraFormatFreq(vajraStepTable[step], stepBuf, sizeof(stepBuf));
+
         addOptionToMainMenu();
         options = {
-            {String("Set ") + buf, [&]() { /* re-emit on next loop */ }},
-            {"Next freq",  [&]() { idx = (idx + 1) % VAJRA_FREQ_COUNT; }},
-            {"Prev freq",  [&]() { idx = (idx + VAJRA_FREQ_COUNT - 1) % VAJRA_FREQ_COUNT; }},
-            {"Output OFF", [&]() { vajraSi5351.enableOutput(false); }},
-            {"Output ON",  [&]() { vajraSi5351.setFrequency(vajraFreqTable[idx]); }},
+            {"Apply " + String(buf), [&]() {
+                 if (ok) { vajraSi5351.setFrequency(freq); vajraSi5351.enableOutput(outputOn); }
+                 vajraHaptics.buzz(20);
+             }},
+            {"Next preset", [&]() {
+                 idx = (idx + 1) % VAJRA_FREQ_COUNT;
+                 freq = vajraFreqTable[idx];
+                 if (ok) vajraSi5351.setFrequency(freq);
+                 vajraHaptics.buzz(20);
+             }},
+            {"Prev preset", [&]() {
+                 idx = (idx + VAJRA_FREQ_COUNT - 1) % VAJRA_FREQ_COUNT;
+                 freq = vajraFreqTable[idx];
+                 if (ok) vajraSi5351.setFrequency(freq);
+                 vajraHaptics.buzz(20);
+             }},
+            {"Step " + String(stepBuf), [&]() { step = (step + 1) % VAJRA_STEP_COUNT; }},
+            {"+ step",  [&]() { freq = vajraClamp((int64_t)freq + vajraStepTable[step]);
+                                if (ok) vajraSi5351.setFrequency(freq); }},
+            {"- step",  [&]() { freq = vajraClamp((int64_t)freq - vajraStepTable[step]);
+                                if (ok) vajraSi5351.setFrequency(freq); }},
+            {"Output OFF", [&]() { outputOn = false; vajraSi5351.enableOutput(false); }},
+            {"Output ON",  [&]() { outputOn = true;  vajraSi5351.setFrequency(freq);
+                                    vajraSi5351.enableOutput(true); }},
             {"Back",       [this]() { optionsMenu(); }},
         };
 
-        int sel = loopOptions(options, MENU_TYPE_SUBMENU,
-                              ok ? buf : "Si5351 not found");
-        // loopOptions returns the index the user acted on; re-running the loop
-        // re-programs the chip, which is exactly the "apply" behaviour we want.
+        int sel = loopOptions(options, MENU_TYPE_SUBMENU, ok ? buf : "Si5351 not found");
+        // The loop re-programs the chip on every pass, which is the "apply"
+        // behaviour we want; a negative return means the menu was dismissed.
         if (sel < 0) break;
     }
 }
