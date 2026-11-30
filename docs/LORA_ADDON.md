@@ -1,13 +1,42 @@
 # LoRa add-on — the link, the wiring, and the honest caveats
 
-## Buy this
+## Buy this — and put it on your FlyRobo cart
 
-**SX1278 LoRa Module Ra-02 433 MHz — ₹349 (incl. GST), SKU 1150780, In Stock**
+### ⭐ Best option: FlyRobo already has the antenna
 
+> **LoRa SX1278 433 MHz Long Range RF Wireless Module — ₹340, SKU 847, In Stock**
+> https://www.flyrobo.in/lora-sx1278-433mhz-long-range-rf-wireless-module
+
+**This one comes with a 433 MHz spring antenna in the box.** The product photos show the blue SX1278
+board with the spring antenna lying next to it, and the spec sheet lists `Antenna Type · Spring
+Antenna` in the package. FlyRobo's own CC1101 listing for the same family states *"Spring Antenna
+Included: Comes with a pre-tuned 433MHz spring antenna"*, so this is their normal practice.
+
+**That solves the antenna problem for ₹0 extra — and it goes on a cart you already have.**
+
+| FlyRobo price (live) | Qty |
+|---|---|
+| **₹340** | 1–6 |
+| ₹319 | 7–29 |
+| ₹306 | 30+ |
+
+Free shipping above ₹499, so add it to your existing FlyRobo order.
+
+**One caveat, stated honestly:** the buy box on that page is visible, but the page footer also
+contains FlyRobo's generic out-of-stock email form. Their stock flags can be stale. Confirm the
+**Add to Cart** button is live before you check out. If it is not, fall back to Robu below.
+
+### Fallback A — Robu, no antenna in the box
+
+**SX1278 LoRa Module Ra-02 433 MHz — ₹349, SKU 1150780, In Stock**
 https://robu.in/product/sx1278-lora-module-ra-02-433mhz-wireless-spread-spectrum-transmission/
 
-You need it on the **same Robu order** as the rest of the build. ₹349 crosses no threshold you are
-not already over.
+This is the classic **Ai-Thinker Ra-02**: it has a **U.FL / IPEX socket**, and Robu's page and all four
+reviews confirm **no antenna is included**.
+
+### Fallback B — Robu's own Ai-Thinker Ra-02 board
+
+**₹749, SKU 319670 — OUT OF STOCK.** Listed for reference only; do not plan around it.
 
 ### What the page actually says (verified)
 
@@ -35,22 +64,32 @@ To be completely clear, because this trips everyone up:
 The antenna is not optional and it is not included. It must also be **tuned for 433 MHz** — an antenna
 cut for 2.4 GHz Wi-Fi will not work, and it is the wrong physical length.
 
-### The module has a U.FL / IPEX connector
+### Which board has which antenna connector
 
-That is a tiny press-fit socket, about 2 mm across, on the edge of the board. Your antenna must either:
+The two boards are **not the same shape**, so do not assume:
 
-- plug straight into it (**U.FL / IPEX / MHF1 plug**), or
-- go through a **U.FL-to-SMA pigtail** so you can use a normal screw-on antenna
+| Board | Antenna connection | Antenna included? |
+|---|---|---|
+| **FlyRobo SX1278, ₹340** | **solder pad** at the board edge — the spring antenna's tail is soldered straight on | **YES — spring antenna in the box** |
+| **Robu Ra-02, ₹349** | **U.FL / IPEX** socket, a 2 mm press-fit | **NO** |
 
-### Antenna — buy this one (verified in stock)
+### If you buy the Robu board, you need this antenna
 
 > **433 MHz Antenna with uFL connector — ₹50, Robocraze**
 > https://robocraze.com/products/433mhz-antenna-with-ufl-connector
 >
 > 3 dBi · 50 Ω · 26 mm spiral element · 150 mm total · **uFL (I-PEX) plug — goes straight into the module**
 
-Robocraze ships pan-India and has cash on delivery above ₹500. This is a **second cart** — it is not
-on Robu.
+**I checked FlyRobo for the same part — they do not stock a 433 MHz uFL antenna.** What they do have:
+
+| FlyRobo item | Price | Why it does not solve it |
+|---|---|---|
+| 35cm IPEX to PCB Antenna for WiFi/Bluetooth | ₹79 | Tuned for **2.4 GHz**. Wrong band — will not work at 433 MHz. |
+| Quadband L-Type GSM Antenna 4 inch | ₹279 | **SMA** connector, not U.FL, and 850/900/1800/1900 MHz bands. Wrong on both counts. |
+| CC1101 433 MHz module + spring antenna | ₹348 | The antenna is 433 MHz and correct, but it is bundled with a radio you do not need |
+
+So on FlyRobo, the **module with the antenna included (₹340)** is the only thing that works in one
+purchase.
 
 ### If you would rather not open a second cart
 
@@ -77,11 +116,28 @@ Even if it were in stock you would need the U.FL→SMA pigtail as well. Skip it.
 
 ### Full shopping list
 
-| Item | Price | Where |
+**Path 1 — one cart, cheapest, antenna included (recommended)**
+
+| Item | Price | Link |
 |---|---|---|
-| SX1278 Ra-02 **433 MHz** module, SKU 1150780 | **₹349** | [Robu — in stock](https://robu.in/product/sx1278-lora-module-ra-02-433mhz-wireless-spread-spectrum-transmission/) |
-| 433 MHz antenna, uFL plug | **₹50** | [Robocraze — in stock](https://robocraze.com/products/433mhz-antenna-with-ufl-connector) |
+| LoRa SX1278 433 MHz + spring antenna, SKU 847 | **₹340** | https://www.flyrobo.in/lora-sx1278-433mhz-long-range-rf-wireless-module |
+| **Total** | **₹340** | Your existing FlyRobo cart |
+
+**Path 2 — Robu module + Robocraze antenna (two carts)**
+
+| Item | Price | Link |
+|---|---|---|
+| Ra-02 433 MHz, SKU 1150780 | ₹349 | https://robu.in/product/sx1278-lora-module-ra-02-433mhz-wireless-spread-spectrum-transmission/ |
+| 433 MHz antenna, uFL plug | ₹50 | https://robocraze.com/products/433mhz-antenna-with-ufl-connector |
 | **Total** | **₹399** | |
+
+**Path 3 — free antenna**
+
+Any of the above boards, then solder a **17.3 cm** wire to the antenna pad / U.FL centre pin.
+433 MHz quarter-wave = 300 ÷ 433 ÷ 4 ≈ **17.3 cm**. Works, roughly a tenth of the range of a real
+antenna.
+
+**₹49 cheaper and one less cart: go with FlyRobo's ₹340 module.**
 
 ### What else is actually in stock on Robu (checked, live)
 

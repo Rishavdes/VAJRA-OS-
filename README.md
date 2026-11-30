@@ -240,22 +240,30 @@ it into LoRa.
 > https://robu.in/product/sx1278-lora-module-ra-02-433mhz-wireless-spread-spectrum-transmission/
 
 **"433" is a frequency, not an antenna.** 433 MHz is the band the module transmits on. The antenna is
-a **separate part** and it is **not in the box** — Robu's own page says so, and all four reviewers
-complain about it.
+a separate part — whether it is in the box depends on which board you buy.
 
-The module has a **U.FL / IPEX** socket, so the antenna must plug into that:
+### Buy the FlyRobo one: antenna already included
 
-| Item | Price | Where |
-|---|---|---|
-| Ra-02 **433 MHz** module, SKU 1150780 | **₹349** | [Robu — in stock](https://robu.in/product/sx1278-lora-module-ra-02-433mhz-wireless-spread-spectrum-transmission/) |
-| **433 MHz antenna with uFL plug** | **₹50** | [Robocraze — in stock](https://robocraze.com/products/433mhz-antenna-with-ufl-connector) |
+> **LoRa SX1278 433 MHz + spring antenna — ₹340, SKU 847, In Stock**
+> https://www.flyrobo.in/lora-sx1278-433mhz-long-range-rf-wireless-module
 
-**₹399 total.** Or solder a **17.3 cm** wire to the U.FL centre pad for ₹0 (quarter-wave; about a tenth
-of the range). Never transmit with no antenna connected — it can destroy the amplifier.
+The product photos show the blue SX1278 board with the 433 MHz spring antenna beside it, and the spec
+sheet lists `Antenna Type · Spring Antenna` in the package. **It goes on a cart you already have, and
+it is ₹49 cheaper than the alternative.** Confirm the Add to Cart button is live — FlyRobo's stock
+flags can be stale.
 
-Do **not** buy Robu's ₹69 "Lora Antenna 868mhz": it is the wrong band, and a reviewer on that page
-states it is actually tuned to 1120 MHz at 0.6 dBi. Robu's proper 433 MHz whip (TX433-XPA100, ₹459) is
-out of stock.
+### The alternative needs a separate antenna
+
+| Board | Antenna connector | Antenna in box? | Total |
+|---|---|---|---|
+| **FlyRobo SX1278 ₹340** | solder pad for the spring | **yes** | **₹340** |
+| Robu Ra-02 ₹349 | U.FL / IPEX socket | **no** | ₹399 with a [₹50 uFL antenna from Robocraze](https://robocraze.com/products/433mhz-antenna-with-ufl-connector) |
+
+FlyRobo does **not** stock a 433 MHz uFL antenna. Their ₹79 "35cm IPEX PCB antenna" is tuned for
+**2.4 GHz** and will not work; their ₹279 GSM antenna is SMA and the wrong bands entirely.
+
+**Free option:** solder a **17.3 cm** wire to the antenna pad — 433 MHz quarter-wave. Roughly a tenth
+of the range. Never transmit with nothing connected; it can destroy the amplifier.
 
 **⚠️ The legal catch, which Robu's QnA leaves unanswered:** in India the licence-free LoRa band is
 **865–867 MHz**, not 433. 433 MHz is congested with every gate remote and weather sensor in the
