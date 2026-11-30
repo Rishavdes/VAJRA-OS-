@@ -12,17 +12,19 @@
  *
  *  PIN MAP  (this file is the single source of truth - do not duplicate it anywhere)
  *  ------------------------------------------------------------------------------
- *   I2C    SDA 8    SCL 18    OLED 0x3C  PN532 0x24  Si5351 0x60
- *   SPI    SCK 12   MISO 13   MOSI 11
- *   CC1101 CS 10    GDO0 9
+ *   I2C    SDA 8    SCL 18    PN532 0x24  Si5351 0x60
+ *   SPI-A  (= the only free SPI bus)  SCK 12  MISO 13  MOSI 11
+ *   CC1101 CS 10    GDO0 9        <- GDO2 is NOT wired (see NOTE 1)
  *   NRF24  CSN 5    CE 4
  *   PN532  IRQ 17   RSTO 21
  *   IR     RX 15    TX 16
  *   Buttons 38 39 40 41 42   (Prev Next Up Down Sel)
  *   Buzzer 47       Vibration 46*     1-Wire 7      (*needs 10k pull-down)
  *   RDM6300 RX 6 (via divider)  TX not used (RDM6300 is read-only)
- *   315RX 14       315TX 48
- *   SD card: on-board slot, SDMMC 1-bit on 39/40/41 - CONFLICT, see note below
+ *   315RX 14       315TX 45       (moved 48 -> 45; 48 is the battery ADC now)
+ *   Battery ADC 48
+ *   microSD: ONBOARD SLOT, fixed wiring, USE_SD_MMC 1-bit on
+ *            CLK 12 / CMD 11 / D0 13 / D3 10 / D1 9 / D2 14  (see NOTE 2)
  * =====================================================================================
  */
 
@@ -34,6 +36,42 @@
 #include "hal/inputs/buttons.h"
 #include <Arduino.h>
 #include <interface.h>
+
+// The EdgeHax "S3-PRO" carrier. It selects the display and touch defaults for
+// this board family; the pins themselves are all set explicitly below.
+#define VAJRA_MODEL "EdgeHax S3-PRO"
+
+// =====================================================================================
+//  TWO HARD CONSTRAINTS ON THIS BOARD - read before changing any pin
+// =====================================================================================
+//
+//  NOTE 1 - CC1101 GDO2 must stay UNWIRED.
+//    Bruce's `SPIPins` is {sck, miso, mosi, cs, io0, io2}. io2 is the CC1101's
+//    GDO2 pin, used ONLY by rf_listen.cpp / rf_signal_spectrum() to count pulses
+//    in hardware. Nothing else in the firmware touches it. It is deliberately
+//    left as GPIO_NUM_NC here, because GPIO 14 - the pin we used to give it -
+//    is now the SD card's DAT2 line. Sub-GHz record, replay, brute-force and
+//    every protocol decoder keep working; only the spectrum screen loses its
+//    hardware pulse counter.
+//
+//  NOTE 2 - the onboard microSD slot is HARD-WIRED on the EdgeHax S3-PRO.
+//    Confirmed on Edgehax's own pinout sheet and in the S3-PRO silkscreen:
+//        SD   GPIO        SD   GPIO
+//        D2    9          CMD  11
+//        D3   10          CLK  12
+//        D0   13          D1   14
+//    It cannot be re-routed, so those six GPIOs belong to the card whether you
+//    use it or not. Consequences:
+//      * The shared SPI bus (SCK 12 / MOSI 11 / MISO 13) is permanently loaded.
+//      * CMD (11), D3 (10) and D2 (9) pull the CC1101's MOSI / CS / GDO0 lines.
+//        The card is only driven while a transfer is running, so this is safe -
+//        but it means the SD bus and the radio bus cannot run at the same time.
+//      * D1 (14) is also the 315 MHz receiver input. That receiver is therefore
+//        DISABLED at runtime (see the model() note) to keep the SD card stable.
+//    Everything else on the board was moved OFF these six pins to make room.
+//    If you ever swap the slot for an SPI breakout, set USE_SD_MMC off and put
+//    a free pin in SDCARD_bus.cs instead.
+// =====================================================================================
 
 // -------------------------------------------------------------------------------------
 //  BUTTON PINS
@@ -80,9 +118,11 @@ void _setup_gpio() {
     // Bruce's "RFID 125 kHz" reader work on VAJRA.
 
     // ---- SPI: CC1101 + NRF24 share SCK/MISO/MOSI, separate CS ---------------------
+    //  GDO2 / io2 is GPIO_NUM_NC - see NOTE 1 at the top of this file.
     bruceConfigPins.CC1101_bus = {
-        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)10, (gpio_num_t)9
-    }; // sck, miso, mosi, cs, gdo0
+        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)10, (gpio_num_t)9,
+        (gpio_num_t)GPIO_NUM_NC
+    }; // sck, miso, mosi, cs, gdo0, gdo2(unused)
     bruceConfigPins.NRF24_bus = {
         (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)5, (gpio_num_t)4
     };
@@ -103,7 +143,10 @@ void _setup_gpio() {
     bruceConfigPins.irRx = 15;
 
     // ---- 315 MHz one-pin pair -----------------------------------------------------
-    bruceConfigPins.rfTx = 48;
+    //  TX moved 48 -> 45 because GPIO 48 is the battery ADC (ADC1, survives Wi-Fi).
+    //  RX on 14 is DISABLED at runtime: 14 is the SD card's DAT1 line (NOTE 2).
+    //  The CC1101 covers 300-348 MHz anyway, so the 315 RX was redundancy.
+    bruceConfigPins.rfTx = 45;
     bruceConfigPins.rfRx = 14;
 
     // ---- 1-Wire / iButton (DS18B20 + RW1990 share it, 4.7k pull-up) ---------------
@@ -116,20 +159,23 @@ void _setup_gpio() {
     // pulled LOW at reset (10k to GND). Driving it high after boot is fine.
 
     // ---- SD card ------------------------------------------------------------------
-    //  The microSD slot only needs a CS line: MOSI/MISO/SCK are the SAME shared SPI
-    //  bus the CC1101 and NRF24 already use, and the SD card is idle whenever their
-    //  CS lines are HIGH. That is how every multi-radio ESP32 board does it.
+    //  The onboard slot is SDMMC 1-bit, hard-wired by EdgeHax:
+    //      CLK 12 / CMD 11 / D0 13      (the three lines SDMMC actually uses)
+    //      D3 10 / D1 9  / D2 14       (also wired, must be parked as inputs)
+    //  See NOTE 2 at the top of this file.
     //
-    //  CS = GPIO 3. It is the one pin left free on this build.
-    //
-    //  GPIO 3 is a strapping pin (JTAG source select). It has an internal pull-up and
-    //  we only ever drive it HIGH or idle, so boot is unaffected. Do NOT add an
-    //  external pull-down to it.
-    //  SPIPins field order is  { sck, miso, mosi, cs }  - not the order you would guess.
-    //  The explicit gpio_num_t casts are required: a bare int list is ambiguous here.
+    //  SPIPins field order is  { sck, miso, mosi, cs }. Here they carry
+    //  CLK, D0, CMD, D3 respectively - the same four signals an SPI-mode card
+    //  needs - so the struct stays valid even though the driver is SDMMC.
+    //  The explicit gpio_num_t casts are required: a bare int list is ambiguous.
     bruceConfigPins.SDCARD_bus = {
-        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)3
-    };   // sck, miso, mosi, cs
+        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)10
+    };   // CLK, D0, CMD, D3
+
+    //  Park the two lines SDMMC does not drive. Leaving them floating lets the
+    //  card latch into SPI mode on init, which presents as a dead socket.
+    pinMode(9, INPUT_PULLUP);
+    pinMode(14, INPUT_PULLUP);
 
     //  Park it HIGH immediately so the card deselects while the radios boot.
     pinMode(bruceConfigPins.SDCARD_bus.cs, OUTPUT);

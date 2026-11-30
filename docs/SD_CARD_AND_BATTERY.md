@@ -4,56 +4,76 @@ Both were listed as "impossible" in the first draft. Neither was. Here is exactl
 
 ---
 
-## 1. SD card — solved, works from GPIO 3
+## 1. SD card — solved, and the slot was already on the board
 
-### Why it was called impossible
+### Correction to the first draft
 
-The first pin budget assumed the microSD slot needed four dedicated pins. It does not.
+The first draft said an SD card needed a separate reader module. Wrong — the **EdgeHax S3-PRO
+has the microSD slot soldered on**. Robu's listing says it ("Onboard microSD Card Slot, up to
+64 GB") and Edgehax's own pinout sheet shows it wired to six fixed GPIOs.
 
-An SD card in SPI mode shares **MOSI, MISO and SCK with everything else on the bus**. All it needs
-of its own is **CS (chip select)**. When its CS is HIGH the card is not listening, so the CC1101 and
-the NRF24 can use the bus freely. This is how every multi-radio ESP32 board in the world does it.
+The real problem was not "is there a slot". It was **which pins the slot sits on**.
 
-That turns a 4-pin problem into a 1-pin problem — and there was exactly one pin left.
+### The slot's fixed wiring
+
+| SD signal | GPIO |
+|---|---|
+| D1 | 9 |
+| D3 | 10 |
+| CMD | 11 |
+| CLK | 12 |
+| D0 | 13 |
+| D2 | 14 |
+
+Those six overlap five things VAJRA needed: CC1101 CS (10), CC1101 GDO0 (9), SPI SCK (12),
+SPI MOSI (11), SPI MISO (13), and the 315 MHz receiver (14). **None of them can be moved** —
+the traces are on the PCB.
+
+### The fix
+
+1. **Native SDMMC, 1-bit.** The peripheral needs only CLK, CMD and D0. It runs on its own DMA,
+   the card is silent unless a transfer is in flight, and the radio bus keeps working.
+2. **CC1101 GDO2 dropped.** It is used by exactly one thing in Bruce —
+   `rf_signal_spectrum()`, which counts pulses in hardware. Everything else in Sub-GHz
+   (record, replay, brute-force, all protocol decoders) is unaffected.
+3. **315 MHz receiver disabled at runtime.** GPIO 14 is the card's DAT2. The CC1101 already
+   covers 300–348 MHz, so dropping it loses only its wider front end.
+4. **GPIO 3 freed.** It used to be an SD chip-select for an external reader. Not needed now.
 
 ### The change
 
 ```cpp
 // boards/vajra-s3/interface.cpp
 bruceConfigPins.SDCARD_bus = {
-    (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)3
-};   // sck, miso, mosi, cs
+    (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)10
+};   // CLK, D0, CMD, D3
+
+pinMode(9,  INPUT_PULLUP);   // DAT1 — park it, do not leave it floating
+pinMode(14, INPUT_PULLUP);   // DAT2
 ```
 
-| Signal | Pin | Shared with |
-|---|---|---|
-| SCK | 12 | CC1101, NRF24, TFT |
-| MISO | 13 | CC1101, NRF24 |
-| MOSI | 11 | CC1101, NRF24, TFT |
-| **CS** | **3** | **nobody — this is the pin we freed** |
+```ini
+# boards/vajra-s3/vajra-s3.ini
+-D USE_SD_MMC=1
+-D BOARD_HAS_SDMMC=1
+-D SDMMC_CLK=12
+-D SDMMC_CMD=11
+-D SDMMC_D0=13
+-D SDMMC_D3=10
+-D SDMMC_D1=9
+-D SDMMC_D2=14
+-D BOARD_MAX_SDMMC_FREQ=SDMMC_FREQ_DEFAULT
+```
 
-### About GPIO 3
+`USE_SD_MMC` switches Bruce from `lib/HAL/sd_card/SD.cpp` (SPI) to `SD_MMC.cpp` (native).
+`BOARD_HAS_SDMMC` plus the six `SDMMC_*` defines are what `SDFS::SDFS()` reads to build its
+pin tuple — `sd_functions.cpp` itself needs no change.
 
-GPIO 3 is a **strapping pin** (JTAG source select). Three rules and it is completely safe:
-
-1. It has an internal pull-up. Leave it alone at boot — **do not** add an external pull-down.
-2. The firmware parks it OUTPUT/HIGH inside `_setup_gpio()` before anything else touches SPI, so the
-   card deselects immediately.
-3. Never drive it LOW until you intend to talk to the card.
+Verified: `pio run -e vajra-s3` → SUCCESS, `SD_MMC.cpp.o` compiled into the image.
 
 ### Wiring
 
-```
-microSD breakout        ESP32-S3
-  VCC  ────────────────  3V3
-  GND  ────────────────  GND
-  SCK  ────────────────  GPIO 12
-  MISO ────────────────  GPIO 13
-  MOSI ────────────────  GPIO 11
-  CS   ────────────────  GPIO 3   <-- the only new wire
-```
-
-Use a **3.3 V** microSD breakout. A bare socket soldered straight to the pins also works.
+**None.** The card goes in the slot. No breakout, no jumper wires, nothing to buy.
 
 ### What it unlocks
 

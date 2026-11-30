@@ -131,7 +131,7 @@ Single source of truth: [`boards/vajra-s3/interface.cpp`](boards/vajra-s3/interf
 | TFT ST7789 | CS **1** · DC **2** · MOSI 11 · SCLK 12 · RST + BL tied to 3V3 |
 | I²C bus | SDA **8** · SCL **18** — PN532 at `0x24`, Si5351 at `0x60` |
 | Shared SPI | MOSI **11** · MISO **13** · SCK **12** |
-| CC1101 | CS **10** · GDO0 **9** |
+| CC1101 | CS **10** · GDO0 **9** · **GDO2 not wired** (GPIO 14 belongs to the SD card) |
 | NRF24 | CSN **5** · CE **4** (through a 3.3 V adapter — its VCC goes to 5 V) |
 | PN532 | IRQ **17** · RSTO **21** |
 | IR | RX **15** · TX **16** via 1 kΩ → 2N2222 |
@@ -140,12 +140,44 @@ Single source of truth: [`boards/vajra-s3/interface.cpp`](boards/vajra-s3/interf
 | Vibration motor | **46** — 10 kΩ pull-down to GND is **mandatory** (strapping pin) |
 | 1-Wire (DS18B20, RW1990) | **7** with a 4.7 kΩ pull-up to 3V3 |
 | RDM6300 | RX **6** through a 1 kΩ / 2 kΩ divider |
-| 315 MHz receiver | RX **14** (the separate 315 TX was retired — see below) |
-| **microSD** | **CS 3** · SCK 12 · MISO 13 · MOSI 11 (shared SPI bus) |
+| 315 MHz | TX **45** · RX 14 is **disabled** — GPIO 14 is the SD card's DAT2 |
+| **microSD** | **onboard slot, fixed wiring** — SDMMC 1-bit: CLK **12** · CMD **11** · D0 **13** · D3 **10** · D1 **9** · D2 **14** |
 | **Battery sense** | **48** — 100k/100k divider on the 18650 cell |
 
 > **Pins to never touch on an N16R8:** 26–32 flash, 33–37 the in-package octal PSRAM, 19–20 native
 > USB, 43–44 serial console, 0/45/46 strapping. After assembly there are **zero** free GPIOs.
+
+### The onboard microSD slot is hard-wired — and it overlaps the radio bus
+
+This is the single most important wiring fact about this board, and the easiest to get
+wrong. The EdgeHax S3-PRO's card slot is soldered directly to six GPIOs and cannot be
+re-routed. Confirmed on Edgehax's own pinout sheet and on the silkscreen next to the slot:
+
+| SD signal | GPIO | What else wanted that pin |
+|---|---|---|
+| D1 | 9 | CC1101 GDO0 |
+| D3 | 10 | CC1101 CS |
+| CMD | 11 | SPI MOSI |
+| CLK | 12 | SPI SCK |
+| D0 | 13 | SPI MISO |
+| D2 | 14 | 315 MHz receiver |
+
+All six are shared, and **none of them can be moved**. How VAJRA handles it:
+
+- The card runs on **native SDMMC, 1-bit**, which needs only CLK, CMD and D0. The card is
+  silent unless a transfer is in flight, so the CC1101, NRF24 and display keep their bus.
+- **CC1101 GDO2 is left unwired.** It is used by exactly one thing — the hardware pulse
+  counter behind the spectrum screen. Record, replay, brute-force and every protocol
+  decoder are unaffected.
+- **The 315 MHz receiver is disabled at runtime.** The CC1101 already covers 300–348 MHz,
+  so it was redundant anyway. It moved from GPIO 48 so the battery ADC could take 48.
+- Everything else on the board was moved off these six pins to make room. GPIO 3 is now
+  free — it used to hold an SD chip-select for an external card reader that this board
+  does not need.
+
+Firmware side: `-D USE_SD_MMC=1 -D BOARD_HAS_SDMMC=1 -D SDMMC_CLK=12 -D SDMMC_CMD=11
+-D SDMMC_D0=13 -D SDMMC_D3=10 -D SDMMC_D1=9 -D SDMMC_D2=14`, set in
+[`boards/vajra-s3/vajra-s3.ini`](boards/vajra-s3/vajra-s3.ini).
 
 ---
 
@@ -257,67 +289,44 @@ Same chip, same `0x0` offset, same `custom_16Mb.csv`, same `qio_opi`. To enter d
 
 ---
 
-## LoRa — buy link and the honest answer
+## LoRa — the honest answer
 
 **Out of the box: no.** Not a firmware limit — a physics limit. LoRa is chirp spread spectrum and
-needs a dedicated radio chip (SX1276/78). The CC1101 cannot generate chirps, so no amount of code turns
-it into LoRa.
+needs a dedicated radio chip (SX1276/78). The CC1101 cannot generate chirps, so no amount of code
+turns it into LoRa.
 
-**Add it for ₹349:**
+It is the one capability a Flipper can never have: 2–15 km line-of-sight messaging with no SIM and no
+tower, Meshtastic, sensor telemetry, APRS beacons.
 
-> **SX1278 LoRa Module Ra-02 433 MHz — ₹349, SKU 1150780, in stock**
-> https://robu.in/product/sx1278-lora-module-ra-02-433mhz-wireless-spread-spectrum-transmission/
+### Wiring — 3 pins, and three have to be given up
 
-**"433" is a frequency, not an antenna.** 433 MHz is the band the module transmits on. The antenna is
-a separate part — whether it is in the box depends on which board you buy.
+LoRa is SPI like everything else, so clock and data are shared with the CC1101:
 
-### Buy the FlyRobo one: antenna already included
+| Signal | GPIO |
+|---|---|
+| NSS | 22 |
+| RESET | 23 |
+| DIO0 | 24 |
 
-> **LoRa SX1278 433 MHz + spring antenna — ₹340, SKU 847, In Stock**
-> https://www.flyrobo.in/lora-sx1278-433mhz-long-range-rf-wireless-module
+GPIO 22–25 are **not broken out** on an ESP32-S3-WROOM-1 N16R8 module, so three existing signals must
+be traded away. Recommended trade: RDM6300 (6), 315 MHz RX (14), PN532 RSTO (21).
 
-The product photos show the blue SX1278 board with the 433 MHz spring antenna beside it, and the spec
-sheet lists `Antenna Type · Spring Antenna` in the package. **It goes on a cart you already have, and
-it is ₹49 cheaper than the alternative.** Confirm the Add to Cart button is live — FlyRobo's stock
-flags can be stale.
+### Two traps
 
-### The alternative needs a separate antenna
+1. **"433" is a frequency, not an antenna.** The module's antenna is a separate part; whether it is
+   included depends entirely on which board you buy. Check the package list before you assume.
+2. **The licence-free LoRa band in India is 865–867 MHz, not 433.** 433 MHz is congested with every
+   gate remote and weather sensor in the country. Plan for 868 if legality matters.
 
-| Board | Antenna connector | Antenna in box? | Total |
-|---|---|---|---|
-| **FlyRobo SX1278 ₹340** | solder pad for the spring | **yes** | **₹340** |
-| Robu Ra-02 ₹349 | U.FL / IPEX socket | **no** | ₹399 with a [₹50 uFL antenna from Robocraze](https://robocraze.com/products/433mhz-antenna-with-ufl-connector) |
-
-FlyRobo does **not** stock a 433 MHz uFL antenna. Their ₹79 "35cm IPEX PCB antenna" is tuned for
-**2.4 GHz** and will not work; their ₹279 GSM antenna is SMA and the wrong bands entirely.
-
-**Free option:** solder a **17.3 cm** wire to the antenna pad — 433 MHz quarter-wave. Roughly a tenth
-of the range. Never transmit with nothing connected; it can destroy the amplifier.
-
-**⚠️ The legal catch, which Robu's QnA leaves unanswered:** in India the licence-free LoRa band is
-**865–867 MHz**, not 433. 433 MHz is congested with every gate remote and weather sensor in the
-country. If legality matters, buy the **868 MHz Ra-02 variant** instead — it costs a little more and
-stock comes and goes.
-
-Wiring is 3 pins, because LoRa is SPI like everything else: `NSS 22 · RESET 23 · DIO0 24`, sharing
-clock and data with the CC1101. **But** GPIO 22–25 are not broken out on an N16R8, so three existing
-signals must be traded away. Recommended trade: RDM6300 (6), 315 MHz RX (14), PN532 RSTO (21).
-
-**What LoRa gives you:** 2–15 km line-of-sight messaging with no SIM and no tower · Meshtastic (dozens
-of Indian hobbyists already run it) · sensor telemetry across a field · APRS beacons. This is the one
-capability a Flipper can never have.
-
-**Verdict:** add it if you want long-range messaging or field sensors. Skip it if your goal is gates,
-remotes and tags — the CC1101 already covers every consumer remote in India.
-
-Full detail, wiring diagram and code: [`docs/LORA_ADDON.md`](docs/LORA_ADDON.md)
+Board choices, antenna options, range table and a RadioLib sketch:
+[`docs/LORA_ADDON.md`](docs/LORA_ADDON.md)
 
 ## What VAJRA adds that Flipper does not have
 
 | | Flipper Zero | VAJRA |
 |---|---|---|
 | Sub-GHz range | 300–928 MHz | 300–928 MHz — **same** |
-| 125 kHz RFID | read/write/emulate (T5577) | read/write/emulate |
+| 125 kHz RFID | read/write/emulate (T5577) | **read** (RDM6300) — write needs a T5577 writer, see below |
 | NFC | read/write/emulate | read/write/emulate |
 | IR | yes | yes |
 | iButton | read/write/emulate | read/write/emulate |
@@ -326,7 +335,7 @@ Full detail, wiring diagram and code: [`docs/LORA_ADDON.md`](docs/LORA_ADDON.md)
 | **Bluetooth** | BLE 5.0 only | **BLE + classic** |
 | **Signal generator** | **no** | **8 kHz – 160 MHz** |
 | **Haptics** | no (sound only) | **vibration motor** |
-| **SD card** | yes (microSD) | **no** — flash only, GPIOs are buttons |
+| **SD card** | microSD | **microSD** — onboard slot, SDMMC 1-bit |
 | **Audio** | speaker + tone | buzzer + speaker |
 | **Battery gauge** | calibrated | **no** — 5 V power bank, no divider |
 | **Hardware self-test** | no | **yes, live I²C/SPI probe at boot** |
@@ -362,7 +371,7 @@ src/modules/vajra/
 
 docs/
     VAJRA_COMPLETE_WORKINGS.md   every radio, defensive AND offensive use, India legal position
-    LORA_ADDON.md                ₹349 LoRa link, wiring, honest verdict
+    LORA_ADDON.md                LoRa board choices, antenna traps, wiring, range
     SD_CARD_AND_BATTERY.md       how the last two gaps were actually closed
     VAJRA_OS_Live_UI.html        interactive simulator
     VAJRA_OS_UI_Gallery.html     every screen as a still image
