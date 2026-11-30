@@ -89,6 +89,57 @@ Two practical notes:
 - **No ethernet needed on the device.** Wi-Fi if you want the device itself online (LAN recon),
   USB if you want to type. Different jobs, different cable.
 
+### What you actually need: a credential, not a password
+
+These get confused constantly, so plainly:
+
+| Goal | What you need |
+|---|---|
+| Type on the PC the device is plugged into | **nothing** — that is physical access |
+| Run code as *that logged-in user* on that PC | **nothing** |
+| Run code as **admin** on that PC | an admin credential **for that PC** |
+| Run code on **other PCs** | an admin credential **that is valid there** |
+
+"Nothing" is doing a lot of work in the first two rows, and it is the reason BadUSB exists at
+all: a keyboard needs no permission.
+
+But the moment you want to reach a **different** machine, you need something that machine
+accepts. That something is a **credential** — and a credential is not always a password:
+
+| Form | How you get it | Does it work remotely |
+|---|---|---|
+| The plaintext password | you were given it, or you cracked a hash | yes |
+| An **NTLM hash** | LSASS dump (script `09`) | **yes** — "pass the hash", no cracking needed |
+| A **Kerberos ticket** | a domain session | yes, until it expires |
+| The user's own session token | you are logged in as them | only with the *filtered* rights above |
+
+So the accurate sentence is: **you need a credential that is an administrator on the target.**
+A hash is enough. A password is one way to have a hash. Cracking is optional.
+
+### Where the password sits in the script
+
+`schtasks` shows it plainly:
+
+```
+schtasks /s 192.168.1.10 /u Administrator /p 123 /create ...
+                              ^^^^^^^^^^^^^^^^
+                              this is the credential
+```
+
+Leave `/u` and `/p` off and it uses **your current session token** instead — which is exactly the
+filtered token Gate 3 gives you, so it fails for the same reason, with a less obvious error.
+
+### In your lab, versus in a real network
+
+**In your lab:** you set `123` yourself, so yes — you already have it. Nothing to steal, and
+nothing to learn from stealing it. That is why the first thing to do with script `12` is change
+one machine's password and watch that one go quiet. The silence is the lesson.
+
+**In a real network:** nobody gives you the admin password. That is the entire reason script
+`09` exists — you take the hash out of LSASS memory and use it without ever knowing the
+password. **Stealing a credential and knowing a password are different jobs**, and only one of
+them is blocked by a password policy.
+
 ### "All PCs have the same password — is that enough?"
 
 No, and this surprises people. Three gates, and Windows shuts the third one by default:
