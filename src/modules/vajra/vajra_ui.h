@@ -51,6 +51,12 @@ void uiBootTheme(void);
 // Called from main.cpp right after the display is initialised.
 void uiBootSplash(void);
 
+// Draws the VAJRA mascot (96x96 sprite) centred on (cx, cy).
+void uiDrawMascot(int16_t cx, int16_t cy);
+
+// Same sprite at half size - handy for headers and dialogs.
+void uiDrawMascotSmall(int16_t cx, int16_t cy);
+
 // Called from _post_setup_gpio() - draws the home/status screen.
 void uiHomeScreen(void);
 

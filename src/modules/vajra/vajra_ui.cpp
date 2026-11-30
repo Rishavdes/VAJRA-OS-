@@ -9,6 +9,7 @@
  */
 
 #include "vajra_ui.h"
+#include "vajra_mascot.h"
 
 #if defined(VAJRA_BUILD)
 
@@ -62,6 +63,36 @@ static void drawVajraMark(int16_t cx, int16_t cy, int16_t r, uint16_t colour) {
 }
 
 // -----------------------------------------------------------------------------------
+//  Mascot - the 96x96 RGB565 sprite from vajra_mascot.h, drawn centred.
+//  0x0000 pixels are skipped so the character sits on any background.
+// -----------------------------------------------------------------------------------
+void uiDrawMascot(int16_t cx, int16_t cy) {
+    const int16_t x0 = cx - VAJRA_MASCOT_W / 2;
+    const int16_t y0 = cy - VAJRA_MASCOT_H / 2;
+    for (int16_t y = 0; y < VAJRA_MASCOT_H; y++) {
+        for (int16_t x = 0; x < VAJRA_MASCOT_W; x++) {
+            uint16_t px = vajraMascot[y * VAJRA_MASCOT_W + x];
+            if (px == VAJRA_MASCOT_TRANSPARENT) continue;
+            tft.drawPixel(x0 + x, y0 + y, px);
+        }
+    }
+}
+
+// Same sprite, scaled down by 2, for headers where 96 px is too big.
+void uiDrawMascotSmall(int16_t cx, int16_t cy) {
+    const int16_t half = VAJRA_MASCOT_W / 2;
+    const int16_t x0 = cx - half / 2;
+    const int16_t y0 = cy - half / 2;
+    for (int16_t y = 0; y < half; y++) {
+        for (int16_t x = 0; x < half; x++) {
+            uint16_t px = vajraMascot[(y * 2) * VAJRA_MASCOT_W + (x * 2)];
+            if (px == VAJRA_MASCOT_TRANSPARENT) continue;
+            tft.drawPixel(x0 + x, y0 + y, px);
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------------
 //  Boot splash - shown once, right after the TFT comes up.
 // -----------------------------------------------------------------------------------
 void uiBootSplash(void) {
@@ -73,10 +104,15 @@ void uiBootSplash(void) {
     tft.drawRect(2, 2, W() - 4, H() - 4, VJ_LINE);
     tft.drawRect(4, 4, W() - 8, H() - 8, VJ_PANEL);
 
-    drawVajraMark(cx, H() / 2 - 34, 26, VJ_FG);
+    // A thin amber rule top and bottom, like the mock-up.
+    tft.drawFastHLine(0, 0, W(), VJ_FG);
+    tft.drawFastHLine(0, H() - 1, W(), VJ_LINE);
 
-    centred(OS_NAME, H() / 2 + 2, 3, VJ_FG, VJ_BG);
-    centred(OS_TAGLINE, H() / 2 + 34, 1, VJ_FG_DIM, VJ_BG);
+    // The character itself.
+    uiDrawMascot(cx, H() / 2 - 44);
+
+    centred(OS_NAME, H() / 2 + 12, 3, VJ_FG, VJ_BG);
+    centred(OS_TAGLINE, H() / 2 + 40, 1, VJ_FG_DIM, VJ_BG);
 
     // progress run along the bottom
     const int16_t bx = 24, bw = W() - 48;

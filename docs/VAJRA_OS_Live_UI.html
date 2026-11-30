@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VAJRA OS — Live UI v2</title>
+<style>
+  :root{
+    --fg:#ffa600; --fg2:#ff7a00; --dim:#9a6b1f; --dim2:#5a4a2a;
+    --bg:#000; --panel:#151513; --panel2:#1d1d1a; --line:#2e2e28;
+    --ok:#3ddc6a; --err:#ff3b30; --warn:#ffce00; --tx:#efe9dd;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 480px at 50% -8%, #231a06 0%, #0c0b08 52%, #050505 100%);
+    color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh;padding:24px 16px 64px;
+  }
+  .head{text-align:center;margin-bottom:22px}
+  .head h1{margin:0;font-size:25px;letter-spacing:11px;font-weight:800;color:var(--fg);
+           text-shadow:0 0 34px rgba(255,166,0,.5);padding-left:11px}
+  .head p{margin:6px 0 0;font-size:10.5px;letter-spacing:4px;color:var(--dim);
+           text-transform:uppercase}
+  .head .v2{display:inline-block;margin-top:9px;font-size:9px;letter-spacing:2px;
+            border:1px solid var(--dim2);color:var(--dim);border-radius:20px;padding:2px 10px}
+
+  .stage{display:flex;gap:30px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+
+  /* ------------------------- DEVICE ------------------------- */
+  .device{
+    background:linear-gradient(158deg,#33322c 0%,#1a1a16 42%,#0e0e0c 100%);
+    border:1px solid #3d3d35;border-radius:30px;padding:16px;
+    box-shadow:0 30px 70px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.09),
+               inset 0 -1px 0 rgba(0,0,0,.7);
+    position:relative;
+  }
+  .device::before{content:"";position:absolute;left:50%;top:6px;width:52px;height:3px;
+    margin-left:-26px;border-radius:3px;background:#000;
+    box-shadow:inset 0 1px 2px rgba(255,255,255,.12)}
+  .brandline{display:flex;justify-content:space-between;align-items:center;
+    padding:6px 4px 9px;font-size:8px;letter-spacing:3px;color:#5f5f56}
+  .brandline b{color:var(--fg);letter-spacing:4.5px;font-size:10px;font-weight:700}
+
+  .scrwrap{width:384px;height:512px;border-radius:9px;overflow:hidden;position:relative;
+           border:3px solid #000;background:#000;
+           box-shadow:inset 0 0 44px rgba(0,0,0,.95), 0 0 0 1px #2a2a24}
+  .scr{width:240px;height:320px;transform:scale(1.6);transform-origin:top left;
+       background:#000;overflow:hidden;position:relative;
+       font-family:ui-monospace,"SF Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;
+       color:var(--fg);user-select:none}
+  .glass{position:absolute;inset:0;pointer-events:none;z-index:60;
+    background:linear-gradient(118deg,rgba(255,255,255,.065) 0%,rgba(255,255,255,0) 34%),
+               radial-gradient(120% 80% at 50% 120%,rgba(255,166,0,.05),transparent 60%)}
+
+  /* ------------------- shared screen chrome ------------------- */
+  .sbar{height:17px;display:flex;align-items:center;justify-content:space-between;
+        padding:0 7px;font-size:8px;letter-spacing:1px;color:var(--fg);
+        background:linear-gradient(180deg,#1c1c19,#131311);
+        border-bottom:1px solid var(--line);position:relative}
+  .sbar .lt{display:flex;align-items:center;gap:4px}
+  .sbar .dot{width:3.5px;height:3.5px;border-radius:1px;background:var(--fg);
+             box-shadow:0 0 6px var(--fg)}
+  .sbar .rt{color:var(--dim);font-size:7px;letter-spacing:1.3px;text-transform:uppercase}
+  .body{height:287px;position:relative;overflow:hidden}
+  .fbar{height:16px;display:flex;align-items:center;justify-content:center;gap:10px;
+        font-size:7px;letter-spacing:.7px;color:var(--dim);
+        background:linear-gradient(180deg,#131311,#1c1c19);
+        border-top:1px solid var(--line)}
+  .fbar b{color:var(--fg);font-weight:700}
+
+  /* menu rows */
+  .row{height:27px;display:flex;align-items:center;gap:7px;padding:0 8px;
+       border-bottom:1px solid rgba(46,46,40,.7);font-size:10.5px}
+  .row .ic{width:14px;height:14px;flex:0 0 14px;display:flex;align-items:center;justify-content:center;
+           opacity:.95}
+  .row .lb{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.1px}
+  .row .sub{font-size:7px;color:var(--dim2);letter-spacing:.4px;margin-left:auto;
+            padding-left:6px;white-space:nowrap}
+  .row.sel{background:linear-gradient(90deg,var(--fg),#e08e00);color:#140d00;
+           border-bottom-color:#c97f00;box-shadow:0 0 14px rgba(255,166,0,.28)}
+  .row.sel .ic{opacity:1}
+  .row.sel .sub{color:#5a3c00}
+  .badge{font-size:6px;border:1px solid currentColor;border-radius:2px;padding:0 2px;
+         letter-spacing:.4px;opacity:.85;flex:0 0 auto}
+  .scroll{position:absolute;right:0;top:1px;bottom:1px;width:3px;background:#1a1a17}
+  .scroll i{position:absolute;width:3px;background:var(--fg);border-radius:2px;display:block;box-shadow:0 0 5px rgba(255,166,0,.6)}
+
+  /* keys + data */
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:3.5px 10px;
+      font-size:9px;border-bottom:1px solid rgba(46,46,40,.6)}
+  .kv .k{color:var(--dim);letter-spacing:.9px;font-size:7.5px;text-transform:uppercase}
+  .kv .v{color:var(--fg);font-weight:700;letter-spacing:.3px}
+  .lbl{font-size:7.5px;letter-spacing:2.4px;color:var(--dim);text-transform:uppercase;text-align:center}
+  .big{font-size:26px;font-weight:700;letter-spacing:.5px;color:var(--fg);text-align:center;
+       font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(255,166,0,.45);line-height:1.1}
+  .unit{font-size:11px;letter-spacing:1px;margin-left:2px;color:var(--fg2)}
+  .fill{height:100%;display:flex;flex-direction:column;justify-content:space-between;
+        padding:9px 9px 0}
+.fill>.top{flex:0 0 auto}
+.fill>.mid{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
+.fill>.bot{flex:0 0 auto;margin-top:auto;padding-top:8px}
+.toast{position:absolute;left:9px;right:9px;bottom:8px;background:rgba(21,21,19,.97);
+         border:1px solid var(--fg);border-left-width:3px;border-radius:3px;padding:5px 7px;
+         font-size:8px;letter-spacing:.3px;color:var(--fg);z-index:20}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:4px;
+        padding:6px 8px;margin:0 8px}
+  .pill{display:inline-block;font-size:6.5px;letter-spacing:.7px;padding:1px 5px;border-radius:9px;
+        border:1px solid currentColor}
+  .mascotglow{filter:drop-shadow(0 0 10px rgba(255,166,0,.65))}
+
+  /* ------------------------- CONTROLS ------------------------- */
+  .side{width:340px;flex:0 0 auto}
+  .panel{background:#0f0f0d;border:1px solid #26261f;border-radius:13px;
+         padding:15px 15px 17px;margin-bottom:13px}
+  .panel h3{margin:0 0 11px;font-size:10px;letter-spacing:2.6px;color:var(--fg);
+            text-transform:uppercase;font-weight:700;display:flex;justify-content:space-between}
+  .panel h3 span{color:#4a4a40;letter-spacing:1px;font-weight:400;font-size:8.5px}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;justify-items:center}
+  .btn{width:100%;background:linear-gradient(180deg,#35352e,#1b1b17);color:#e6e0d4;
+       border:1px solid #4a4a41;border-bottom-width:3px;border-radius:9px;padding:10px 3px;
+       font-size:10.5px;letter-spacing:1px;cursor:pointer;font-family:inherit;
+       transition:transform .05s,background .12s,border-color .12s;user-select:none;line-height:1.2}
+  .btn small{display:block;font-size:7px;color:#7e7e73;letter-spacing:.6px;margin-top:2px}
+  .btn:hover{background:linear-gradient(180deg,#403f37,#232320);border-color:var(--fg)}
+  .btn:active,.btn.on{transform:translateY(2px);border-bottom-width:1px;
+    background:linear-gradient(180deg,var(--fg),#cd7f00);color:#160e00;border-color:var(--fg)}
+  .btn:active small,.btn.on small{color:#4a3200}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{background:#161614;border:1px solid #31312b;border-radius:20px;padding:4px 10px;
+        font-size:10px;color:#b9b5ac;cursor:pointer;transition:.12s;letter-spacing:.2px}
+  .chip:hover{border-color:var(--fg);color:var(--fg)}
+  .chip.act{background:var(--fg);color:#120c00;border-color:var(--fg);font-weight:700}
+  .note{font-size:10px;color:#6f6f66;line-height:1.62;margin:10px 0 0}
+  .note b{color:#a9a59c}
+  kbd{background:#22221f;border:1px solid #3a3a33;border-bottom-width:2px;border-radius:4px;
+      padding:1px 5px;font-size:9px;font-family:ui-monospace,monospace;color:#c2beb4}
+  .pal{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
+  .pal div{display:flex;align-items:center;gap:6px;font-size:9px;color:#7e7e74;
+           font-family:ui-monospace,monospace}
+  .pal i{width:10px;height:10px;border-radius:2px;display:block;border:1px solid #333}
+  .tog{display:flex;align-items:center;justify-content:space-between;padding:7px 0;
+       border-bottom:1px solid #1e1e1a;font-size:10.5px;color:#b9b5ac}
+  .tog:last-child{border-bottom:0}
+  .sw{width:34px;height:18px;border-radius:10px;background:#2a2a24;position:relative;
+      cursor:pointer;transition:.16s;border:1px solid #3a3a33}
+  .sw i{position:absolute;top:1.5px;left:2px;width:13px;height:13px;border-radius:50%;
+        background:#6a6a60;transition:.16s}
+  .sw.on{background:var(--fg);border-color:var(--fg)}
+  .sw.on i{left:17px;background:#140d00}
+
+  @media(max-width:840px){
+    .scrwrap{width:720px;height:600px}
+    .scr{transform:scale(3)}
+  }
+  @media(max-width:760px){
+    .scrwrap{width:456px;height:416px}
+    .scr{transform:scale(1.9)}
+    .side{width:100%;max-width:456px}
+  }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>VAJRA</h1>
+  <p>live ui &middot; 240 &times; 320 &middot; version 2</p>
+  <div class="v2">PREMIUM REDESIGN &middot; MASCOT BOOT &middot; SLAVE CAPTURE</div>
+</div>
+
+<div class="stage">
+
+  <div class="device">
+    <div class="brandline"><b>VAJRA</b><span>N16R8 &middot; S3</span></div>
+    <div class="scrwrap">
+      <div class="scr" id="scr"></div>
+      <div class="glass"></div>
+    </div>
+  </div>
+
+  <div class="side">
+
+    <div class="panel">
+      <h3>Buttons <span>keyboard bhi</span></h3>
+      <div class="pad">
+        <div></div>
+        <button class="btn" data-k="up">▲<small>UP</small></button>
+        <div></div>
+        <button class="btn" data-k="prev">◀<small>PREV</small></button>
+        <button class="btn" data-k="sel">●<small>SELECT</small></button>
+        <button class="btn" data-k="next">▶<small>NEXT</small></button>
+        <div></div>
+        <button class="btn" data-k="down">▼<small>DOWN</small></button>
+        <div></div>
+      </div>
+      <p class="note"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><kbd>Enter</kbd> bhi chalte hain. <kbd>R</kbd> = boot se shuru.</p>
+    </div>
+
+    <div class="panel">
+      <h3>Jump to screen</h3>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Theme <span>live</span></h3>
+      <div class="tog">Amber <b style="color:#ffa600">FORGE</b>
+        <div class="sw on" data-theme="forge"><i></i></div></div>
+      <div class="tog">Ice <b style="color:#7fd4ff">GLACIER</b>
+        <div class="sw" data-theme="ice"><i></i></div></div>
+      <div class="tog">Neon <b style="color:#b46bff">VIOLET</b>
+        <div class="sw" data-theme="violet"><i></i></div></div>
+      <p class="note">Ye asli theme switch hai — <b>vajra_ui.cpp</b> ke 8 palette constants
+      badal ke yahi hota hai.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const MASCOT_SRC = "data:image/png;base64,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";
+
+/* ===================== palette ===================== */
+const PALETTES = {
+  forge:   {fg:"#ffa600", fg2:"#ff7a00", dim:"#9a6b1f", dim2:"#5a4a2a", panel:"#151513", line:"#2e2e28"},
+  ice:     {fg:"#7fd4ff", fg2:"#3aa6e0", dim:"#3d6f8c", dim2:"#2a4a5a", panel:"#10161a", line:"#24333d"},
+  violet:  {fg:"#b46bff", fg2:"#8a3ce0", dim:"#6a4a8c", dim2:"#46305a", panel:"#16101d", line:"#302341"},
+};
+function setPalette(name){
+  const p = PALETTES[name] || PALETTES.forge;
+  const r = document.documentElement.style;
+  r.setProperty("--fg", p.fg);
+  r.setProperty("--fg2", p.fg2);
+  r.setProperty("--dim", p.dim);
+  r.setProperty("--dim2", p.dim2);
+  r.setProperty("--panel", p.panel);
+  r.setProperty("--line", p.line);
+  document.querySelectorAll(".sw").forEach(function(s){
+    s.classList.toggle("on", s.getAttribute("data-theme") === name);
+  });
+  render();
+}
+
+/* ===================== icons ===================== */
+const ICONS = {
+  rf:'<path d="M2 13V9.5M5.4 13V6.5M8.8 13V3.4M12.2 13V8"/>',
+  b24:'<path d="M2 11.4L7.5 3.4L13 11.4"/><circle cx="7.5" cy="12.4" r="1" fill="currentColor" stroke="none"/>',
+  card:'<rect x="1.4" y="3.6" width="12.2" height="8" rx="1.4"/><path d="M3.8 8h3.6"/>',
+  nfc:'<path d="M4.6 3.3a7.4 7.4 0 0 1 0 8.4"/><path d="M7.6 5.1a4 4 0 0 1 0 4.8"/><circle cx="2.5" cy="7.5" r=".9" fill="currentColor" stroke="none"/>',
+  ir:'<path d="M7.5 1.9v11.2M1.9 7.5h11.2M3.6 3.6l7.8 7.8M11.4 3.6l-7.8 7.8"/>',
+  wave:'<path d="M1 7.6Q3 2.4 5 7.6T9 7.6T13 7.6"/>',
+  usb:'<rect x="4.2" y="1.6" width="6.6" height="4.6" rx="1"/><path d="M7.5 6.2v6.2M4.2 12.4h6.6"/>',
+  wifi:'<path d="M1.9 5.5a8.2 8.2 0 0 1 11.2 0M4.2 8.2a4.9 4.9 0 0 1 6.6 0"/><circle cx="7.5" cy="11.4" r="1" fill="currentColor" stroke="none"/>',
+  ble:'<path d="M7.5 1.3v12.4M7.5 1.3L11.8 5l-8.6 5M7.5 13.7L11.8 10l-8.6-5"/>',
+  key:'<circle cx="5" cy="5" r="3.1"/><path d="M7.2 7.2l5.6 5.6M9.6 9.6l1.6-1.6"/>',
+  gear:'<circle cx="7.5" cy="7.5" r="2.5"/><path d="M7.5 1.1v2.1M7.5 11.8v2.1M1.1 7.5h2.1M11.8 7.5h2.1M3.1 3.1l1.5 1.5M10.4 10.4l1.5 1.5M11.9 3.1l-1.5 1.5M4.6 10.4l-1.5 1.5"/>',
+  info:'<circle cx="7.5" cy="7.5" r="5.9"/><path d="M7.5 6.7v3.5"/><circle cx="7.5" cy="4.7" r=".8" fill="currentColor" stroke="none"/>',
+  rec:'<circle cx="7.5" cy="7.5" r="4.8"/>',
+  play:'<path d="M4.2 2.6l7.4 4.9-7.4 4.9z"/>',
+  sav:'<path d="M2.1 3.1h7.9l2.9 2.9v5.9H2.1z"/><path d="M5 3.1v3h4.7M5 9.2h4.8"/>',
+  scan:'<path d="M1.6 4.2V1.7h2.6M10.8 1.7h2.6v2.5M13.4 10.8v2.5h-2.6M4.2 13.3H1.6v-2.5"/><path d="M4 7.5h7"/>',
+  bf:'<path d="M2.1 12.4l3-3M6 8.5l3-3M9.9 5.5l2.9-2.9"/><circle cx="12.4" cy="2.5" r="1.1"/>',
+  jam:'<path d="M7.5 2.1v3M7.5 9.9v3M2.1 7.5h3M9.9 7.5h3"/><circle cx="7.5" cy="7.5" r="1.9"/>',
+  bars:'<path d="M1.2 4.6h12.6M1.2 7.5h12.6M1.2 10.4h12.6"/>',
+  read:'<rect x="2" y="3.6" width="11" height="7.9" rx=".6"/><path d="M4.4 6.2h6.2M4.4 8.6h4.2"/>',
+  write:'<path d="M2.6 10.4l6.8-6.8 1.9 1.9-6.8 6.8-2.5.6z"/>',
+  emul:'<rect x="2.1" y="5.1" width="10.8" height="5.8" rx="1.4"/><path d="M5.1 5.1V3.1M9.9 5.1V3.1M5.1 10.9v2M9.9 10.9v2"/>',
+  clock:'<circle cx="7.5" cy="7.5" r="5.9"/><path d="M7.5 4.1v3.6l2.2 1.5"/>',
+  cfg:'<path d="M2 4.1h11M2 7.5h11M2 10.9h11"/><circle cx="5.1" cy="4.1" r="1.1" fill="currentColor" stroke="none"/><circle cx="9" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="6.1" cy="10.9" r="1.1" fill="currentColor" stroke="none"/>',
+  sun:'<circle cx="7.5" cy="7.5" r="2.9"/><path d="M7.5 1v1.5M7.5 12.5V14M1 7.5h1.5M12.5 7.5H14M2.9 2.9l1.1 1.1M11 11l1.1 1.1M12.1 2.9L11 4M4 11l-1.1 1.1"/>',
+  cut:'<path d="M4.1 3.1l6.8 8.8M10.9 3.1L4.1 11.9"/><circle cx="2.7" cy="12.3" r="1.4"/><circle cx="2.7" cy="2.7" r="1.4"/>',
+  grid:'<rect x="1.8" y="1.8" width="4.6" height="4.6" rx=".6"/><rect x="8.6" y="1.8" width="4.6" height="4.6" rx=".6"/><rect x="1.8" y="8.6" width="4.6" height="4.6" rx=".6"/><rect x="8.6" y="8.6" width="4.6" height="4.6" rx=".6"/>',
+  bolt:'<path d="M8.6 1.2L3.4 8.4h3.4l-1 5.4 5.6-7.6H7.8z"/>',
+  chip:'<rect x="4" y="4" width="7" height="7" rx="1"/><path d="M6.2 1.4v2.4M8.8 1.4v2.4M6.2 11.2v2.4M8.8 11.2v2.4M1.4 6.2h2.4M1.4 8.8h2.4M11.2 6.2h2.4M11.2 8.8h2.4"/>',
+  cross:'<path d="M3 3l9 9M12 3l-9 9"/>',
+  chek:'<path d="M2.6 7.8l3.1 3.1 6.7-7"/>',
+  warn:'<path d="M7.5 1.9l6 10.2h-12z"/><path d="M7.5 5.9v3.1"/><circle cx="7.5" cy="10.4" r=".7" fill="currentColor" stroke="none"/>',
+};
+function ic(n, s){
+  s = s || 13;
+  return '<svg viewBox="0 0 15 15" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" '+
+    'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[n]||'')+'</svg>';
+}
+
+/* ===================== menus ===================== */
+const NAV = {
+  main:{title:"MAIN MENU", items:[
+    {t:"Sub-GHz",       s:"300-928", i:"rf",    a:{go:"subghz"}},
+    {t:"2.4 GHz",       s:"NRF24",   i:"b24",   a:{go:"rf24"}},
+    {t:"RFID 125 kHz",  s:"RDM6300", i:"card",  a:{go:"rfid125"}},
+    {t:"NFC 13.56 MHz", s:"PN532",   i:"nfc",   a:{go:"nfc"}},
+    {t:"Infrared",      s:"38 kHz",  i:"ir",    a:{go:"ir"}},
+    {t:"Signal Gen",    s:"Si5351",  i:"wave",  a:{go:"siggen"}, v:1},
+    {t:"BadUSB",        s:"HID",     i:"usb",   a:{go:"badusb"}},
+    {t:"Wi-Fi",         s:"ESP32",   i:"wifi",  a:{go:"wifi"}},
+    {t:"Bluetooth",     s:"BLE",     i:"ble",   a:{go:"ble"}},
+    {t:"iButton",       s:"1-Wire",  i:"key",   a:{go:"ibutton"}},
+    {t:"Config",        i:"gear",    a:{go:"config"}},
+    {t:"About",         i:"info",    a:{go:"about"}},
+  ]},
+  subghz:{title:"SUB-GHZ", items:[
+    {t:"Record",        s:"capture", i:"rec",  a:{go:"capture"}},
+    {t:"Replay",        s:"saved",   i:"play", a:{go:"replay"}},
+    {t:"Saved Signals", s:"12",      i:"sav",  a:{go:"saved"}},
+    {t:"Frequency Scan",s:"rssi",    i:"scan", a:{go:"fscan"}},
+    {t:"Spectrum",      s:"live",    i:"bars", a:{go:"spectrum"}},
+    {t:"Brute Force",   s:"12-bit",  i:"bf",   a:{toast:"Brute force: 12-bit sweep"}},
+    {t:"Jammer",        s:"test",    i:"jam",  a:{toast:"Jammer: hold SEL to run"}},
+  ]},
+  nfc:{title:"NFC 13.56", items:[
+    {t:"Read Tag",   s:"UID",    i:"read",  a:{go:"nfc_read"}},
+    {t:"Saved Dumps",s:"7",      i:"sav",   a:{toast:"7 dumps in flash"}},
+    {t:"Write",      s:"NTAG",   i:"write", a:{toast:"Place a blank NTAG"}},
+    {t:"Emulate",    s:"UID",    i:"emul",  a:{toast:"Emulating UID 04 A3 2F 9C"}},
+    {t:"MIFARE",     s:"keys",   i:"key",   a:{toast:"Default + nested keys"}},
+    {t:"EMV / Bank", s:"read",   i:"card",  a:{toast:"Read only. Nothing stored."}},
+  ]},
+};
+// generic submenus reuse a compact definition
+function sub(id, title, rows){ NAV[id] = {title:title, items:rows}; }
+sub("rf24","2.4 GHZ",[
+  {t:"Scan Networks", s:"125ch", i:"scan", a:{toast:"Scanning 125 channels…"}},
+  {t:"Sniffer",       s:"ch76",  i:"wifi", a:{toast:"Sniffer running on ch 76"}},
+  {t:"Mousejack",     s:"HID",   i:"usb",  a:{toast:"Waiting for a keyboard…"}},
+  {t:"Bruteforce",    s:"addr",  i:"bf",   a:{toast:"Starting address sweep"}},
+]);
+sub("rfid125","RFID 125 KHZ",[
+  {t:"Read Tag",     s:"EM4100", i:"read",  a:{toast:"Hold tag near RDM6300"}},
+  {t:"Saved Tags",   s:"4",      i:"sav",   a:{toast:"4 tags saved"}},
+  {t:"Write T5577",  s:"blank",  i:"write", a:{toast:"Place a blank T5577"}},
+  {t:"Emulate",      s:"last",   i:"emul",  a:{toast:"Emulating last tag"}},
+]);
+sub("ir","INFRARED",[
+  {t:"Universal Remote", s:"TV/AC", i:"ir",   a:{toast:"TV / AC / Fan code lists"}},
+  {t:"Saved Remotes",    s:"5",     i:"sav",  a:{toast:"5 remotes"}},
+  {t:"Record Remote",    s:"learn", i:"rec",  a:{toast:"Point the remote at RX"}},
+  {t:"Bruteforce",       s:"all",   i:"bf",   a:{toast:"Sending every code"}},
+]);
+sub("badusb","BADUSB",[
+  {t:"Run Script",   s:".txt", i:"play",  a:{toast:"Pick a script from flash"}},
+  {t:"Keyboard",     s:"HID",  i:"usb",   a:{toast:"Booting HID keyboard"}},
+  {t:"Mouse",        s:"HID",  i:"usb",   a:{toast:"Booting HID mouse"}},
+  {t:"Edit Scripts", s:"web",  i:"write", a:{toast:"Open the web UI to edit"}},
+]);
+sub("wifi","WI-FI",[
+  {t:"Scan APs",       s:"23",   i:"scan", a:{toast:"Found 23 networks"}},
+  {t:"Deauther",       s:"802.11",i:"jam", a:{toast:"Select a target AP"}},
+  {t:"Evil Portal",    s:"captive",i:"wifi",a:{toast:"Starting captive portal"}},
+  {t:"Karma Attack",   s:"probe",i:"bolt", a:{toast:"Listening for probes"}},
+  {t:"Packet Sniffer", s:"mon",  i:"bars", a:{toast:"Monitor mode on"}},
+  {t:"Wifite",         s:"pmkid",i:"bf",   a:{toast:"Capturing handshake"}},
+  {t:"Netcut",         s:"arp",  i:"cut",  a:{toast:"ARP flood armed"}},
+]);
+sub("ble","BLUETOOTH",[
+  {t:"BLE Scan",   s:"11",   i:"scan", a:{toast:"Found 11 devices"}},
+  {t:"Bad BLE",    s:"spam", i:"ble",  a:{toast:"Apple / Samsung spam"}},
+  {t:"BLE HID",    s:"kb",   i:"usb",  a:{toast:"Keyboard over BLE"}},
+  {t:"AirTag Scan",s:"find", i:"key",  a:{toast:"Scanning for AirTags…"}},
+]);
+sub("ibutton","IBUTTON",[
+  {t:"Read",    s:"1-Wire", i:"read",  a:{toast:"Touch the probe"}},
+  {t:"Saved",   s:"2",      i:"sav",   a:{toast:"2 keys saved"}},
+  {t:"Write",   s:"RW1990", i:"write", a:{toast:"RW1990 blank needed"}},
+  {t:"Emulate", s:"GPIO 7", i:"emul",  a:{toast:"Emulating on GPIO 7"}},
+]);
+sub("config","CONFIG",[
+  {t:"Brightness", s:"4/5",   i:"sun",  a:{toast:"Brightness: level 4 of 5"}},
+  {t:"Sound",      s:"ON",    i:"wave", a:{toast:"Buzzer ON"}},
+  {t:"Haptics",    s:"ON",    i:"jam",  a:{toast:"Motor ON"}, v:1},
+  {t:"Theme",      s:"Forge", i:"cfg",  a:{toast:"Forge (default)"}, v:1},
+  {t:"Self-Test",  s:"probe", i:"info", a:{go:"selftest"}, v:1},
+  {t:"Device Info",s:"",      i:"info", a:{go:"about"}},
+  {t:"Reboot",     s:"",      i:"clock",a:{toast:"Rebooting…"}},
+]);
+sub("saved","SAVED SIGNALS",[
+  {t:"gate_433.92",  s:"PWM",  i:"rf", a:{toast:"Replaying gate_433.92"}},
+  {t:"car_fob_315",  s:"OOK",  i:"rf", a:{toast:"Replaying car_fob_315"}},
+  {t:"doorbell_433", s:"PWM",  i:"rf", a:{toast:"Replaying doorbell_433"}},
+  {t:"fan_315",      s:"OOK",  i:"rf", a:{toast:"Replaying fan_315"}},
+  {t:"sensor_868",   s:"FSK",  i:"rf", a:{toast:"Replaying sensor_868"}},
+  {t:"Back",         s:"",     i:"chev", a:{toast:""}},
+]);
+
+/* ===================== state ===================== */
+const V = {
+  stack:["boot"], idx:{}, enter:{}, toast:{},
+  freq:100000000, stepIdx:1, steps:[100,1000,10000,100000,1000000],
+  out:0, recStart:0, selfDone:false, nfcDone:false, bootT0:performance.now(),
+  replayI:0, fscanT:0,
+};
+const STEP_LABEL = ["100 Hz","1 kHz","10 kHz","100 kHz","1 MHz"];
+const F_MIN = 8000, F_MAX = 160000000;
+
+const now = function(){ return performance.now(); };
+function cur(){ return V.stack[V.stack.length-1]; }
+function go(id){
+  V.stack.push(id); V.enter[id]=now();
+  if(id==="selftest") V.selfDone=false;
+  if(id==="nfc_read") V.nfcDone=false;
+  if(id==="record"||id==="capture") V.recStart=now();
+  if(id==="replay") V.replayI=0;
+  if(id==="fscan") V.fscanT=now();
+  render();
+}
+function back(){ if(V.stack.length>1){ V.stack.pop(); render(); } }
+function toast(m){
+  V.toast[cur()] = {m:m, t:now()};
+  render();
+  setTimeout(function(){ render(); }, 1700);
+}
+function getIdx(id){
+  if(V.idx[id]===undefined) V.idx[id]=0;
+  const n = NAV[id]?NAV[id].items.length:0;
+  if(V.idx[id]>=n) V.idx[id]=0;
+  return V.idx[id];
+}
+function tActive(id){
+  const t=V.toast[id]; return t && now()-t.t<1700 ? t.m : null;
+}
+
+/* ===================== chrome ===================== */
+function sbar(title, right){
+  return '<div class="sbar">'+
+    '<span class="lt"><span class="dot"></span>VAJRA</span>'+
+    '<span class="rt">'+(right||title)+'</span></div>';
+}
+function fbar(h){ return '<div class="fbar">'+h+'</div>'; }
+
+/* ===================== list ===================== */
+function listScreen(id){
+  const scr=NAV[id], items=scr.items, sel=getIdx(id), VIS=10;
+  let start=0;
+  if(items.length>VIS){
+    start=sel-4;
+    if(start<0) start=0;
+    if(start>items.length-VIS) start=items.length-VIS;
+  }
+  let h="";
+  for(let n=start;n<Math.min(items.length,start+VIS);n++){
+    const it=items[n];
+    h+='<div class="row'+(n===sel?' sel':'')+'">'+
+        '<span class="ic">'+ic(it.i)+'</span>'+
+        '<span class="lb">'+it.t+'</span>'+
+        (it.v?'<span class="badge">VAJRA</span>':'')+
+        (it.s?'<span class="sub">'+it.s+'</span>':'')+
+      '</div>';
+  }
+  if(items.length>VIS){
+    const th=287, hh=Math.max(22, th*VIS/items.length);
+    const pos=(sel/(items.length-1))*(th-hh);
+    h+='<div class="scroll"><i style="height:'+hh+'px;top:'+pos+'px"></i></div>';
+  }
+  const tt=tActive(id);
+  if(tt) h+='<div class="toast">'+tt+'</div>';
+  const hint = id==="main"
+    ? '<b>▲▼</b> move &nbsp; <b>●</b> open'
+    : '<b>▲▼</b> move &nbsp; <b>●</b> open &nbsp; <b>◀</b> back';
+  return sbar(scr.title)+'<div class="body">'+h+'</div>'+fbar(hint);
+}
+
+/* ===================== BOOT (mascot) ===================== */
+function scrBoot(){
+  const t = now()-V.bootT0;
+  const p = Math.min(1, t/2600);
+  const w = Math.round(p*156);
+  const bob = Math.round(Math.sin(t/700)*2);
+  const spark = (Math.floor(t/160)%3);
+  let sparks="";
+  if(spark===0) sparks='<circle cx="16" cy="24" r="1.2" fill="#ffd9a8"/>';
+  if(spark===1) sparks='<circle cx="118" cy="34" r="1.2" fill="#ffd9a8"/>';
+  if(spark===2) sparks='<circle cx="112" cy="110" r="1.2" fill="#ffd9a8"/>';
+
+  return ''+
+  '<div style="height:320px;background:#000;display:flex;flex-direction:column;'+
+       'align-items:center;justify-content:center;position:relative;overflow:hidden">'+
+    '<div style="position:absolute;inset:0;background:'+
+         'radial-gradient(120px 120px at 50% 42%,rgba(255,166,0,.16),transparent 70%)"></div>'+
+    '<div style="position:absolute;top:0;left:0;right:0;height:1px;'+
+         'background:linear-gradient(90deg,transparent,#ffa600,transparent);opacity:.55"></div>'+
+    '<div style="position:absolute;bottom:0;left:0;right:0;height:1px;'+
+         'background:linear-gradient(90deg,transparent,#ffa600,transparent);opacity:.35"></div>'+
+    '<div style="position:relative;transform:translateY('+bob+'px);line-height:0">'+
+      '<img src="'+MASCOT_SRC+'" width="124" height="124" alt="" '+
+           'style="image-rendering:pixelated;image-rendering:crisp-edges">'+
+      '<svg viewBox="0 0 128 128" width="124" height="124" '+
+           'style="position:absolute;left:0;top:0;pointer-events:none">'+sparks+'</svg>'+
+    '</div>'+
+    '<div style="color:#ffa600;font-size:21px;letter-spacing:12px;font-weight:800;'+
+         'text-shadow:0 0 22px rgba(255,166,0,.75);padding-left:12px;margin-top:6px;'+
+         'position:relative">VAJRA</div>'+
+    '<div style="color:#9a6b1f;font-size:6.5px;letter-spacing:3.2px;margin-top:9px;'+
+         'position:relative">FORGE YOUR OWN SIGNAL</div>'+
+    '<div style="width:156px;height:2px;background:#241d0c;margin-top:26px;border-radius:1px;'+
+         'position:relative;overflow:hidden">'+
+      '<div style="width:'+w+'px;height:2px;background:linear-gradient(90deg,#c97f00,#ffd9a8);'+
+           'box-shadow:0 0 10px rgba(255,166,0,.9)"></div>'+
+    '</div>'+
+    '<div style="color:#4a3d22;font-size:6px;letter-spacing:2.4px;margin-top:11px;'+
+         'position:relative">VAJRA OS 1.0 &nbsp;&middot;&nbsp; ESP32-S3 N16R8</div>'+
+  '</div>';
+}
+
+/* ===================== SELF-TEST ===================== */
+const PROBES=[
+  {n:"PN532",  d:"NFC 13.56", a:"0x24", ok:1,    at:260},
+  {n:"Si5351", d:"SIG GEN",   a:"0x60", ok:1,    at:600},
+  {n:"CC1101", d:"SUB-GHZ",   a:"SPI",  ok:1,    at:880},
+  {n:"ST7789", d:"DISPLAY",   a:"SPI",  ok:1,    at:1120},
+  {n:"OLED",   d:"OPTIONAL",  a:"--",   ok:null, at:1360},
+];
+function scrSelftest(){
+  const t=now()-(V.enter.selftest||now());
+  let rows="", pending=false;
+  PROBES.forEach(function(p){
+    let st;
+    if(t<p.at){ st='<span style="color:#5a4a2a">…</span>'; pending=true; }
+    else if(p.ok===1) st='<span style="color:#3ddc6a;font-weight:700">OK</span>';
+    else st='<span style="color:#5a4a2a">n/a</span>';
+    rows+='<div class="kv" style="padding:6px 3px"><span class="k">'+p.n+
+          ' <span style="color:#5a4a2a">'+p.d+'</span></span>'+
+          '<span class="v">'+st+'</span></div>';
+  });
+  let status;
+  if(pending){
+    status='<div style="text-align:center;font-size:8.5px;color:#ffce00;letter-spacing:1.2px">'+
+           'probing bus…</div>';
+  } else {
+    V.selfDone=true;
+    status='<div style="text-align:center">'+
+      '<div style="display:inline-flex;align-items:center;gap:5px;color:#3ddc6a;'+
+      'font-size:10px;font-weight:700;letter-spacing:1.2px">'+ic("chek",14)+' ALL SYSTEMS OK</div>'+
+      '<div style="font-size:7px;color:#9a6b1f;letter-spacing:.9px;margin-top:7px">[ SEL ] continue</div></div>';
+  }
+  return '<div style="height:320px;background:#000;display:flex;flex-direction:column;'+
+         'padding:9px 9px 9px">'+
+    '<div style="display:flex;align-items:center;gap:5px;font-size:8.5px;'+
+         'letter-spacing:1.8px;color:#ffa600;border-bottom:1px solid #2e2e28;'+
+         'padding-bottom:6px;flex:0 0 auto">'+ic("chip",13)+' HARDWARE SELF-TEST</div>'+
+    '<div style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:center">'+
+      rows+'</div>'+
+    '<div style="flex:0 0 auto">'+
+      '<div style="font-size:7px;color:#5a4a2a;letter-spacing:.6px;padding-bottom:8px">'+
+        'bus: I2C 8/18 &middot; SPI 11/12/13</div>'+
+      status+'</div>'+
+  '</div>';
+}
+
+/* ===================== SIGNAL GEN ===================== */
+function scrSiggen(){
+  const hz=V.freq, mhz=hz/1e6, whole=Math.floor(mhz);
+  const frac=String(Math.round((mhz-whole)*1000)).padStart(3,"0");
+  const atMax=hz>=F_MAX;
+  return sbar("SIGNAL GEN","Si5351")+
+  '<div class="body"><div class="fill" style="padding:11px 10px 8px;text-align:center">'+
+    '<div class="top">'+
+      '<div class="lbl">Frequency</div>'+
+      '<div class="big" style="margin-top:4px">'+whole+'.'+frac+'<span class="unit">MHz</span></div>'+
+      '<svg viewBox="0 0 216 56" width="216" height="56" style="margin:3px 0 0">'+
+        '<path d="M0 28 Q13 4 26 28 T52 28 T78 28 T104 28 T130 28 T156 28 T182 28 T216 28" '+
+          'fill="none" stroke="#ffa600" stroke-width="1.8" stroke-linecap="round"/>'+
+      '</svg>'+
+      '<div style="display:flex;justify-content:space-between;font-size:7px;color:#5a4a2a;'+
+           'letter-spacing:.8px;padding:0 4px">'+
+        '<span>8 kHz</span><span>160 MHz</span></div>'+
+    '</div>'+
+    '<div class="mid">'+
+      '<div class="kv" style="padding:4px 3px"><span class="k">Step</span>'+
+        '<span class="v">'+STEP_LABEL[V.stepIdx]+'</span></div>'+
+      '<div class="kv" style="padding:4px 3px"><span class="k">Output</span>'+
+        '<span class="v">CLK'+V.out+'</span></div>'+
+      '<div class="kv" style="padding:4px 3px"><span class="k">Drive</span>'+
+        '<span class="v">8 mA</span></div>'+
+      '<div class="kv" style="padding:4px 3px"><span class="k">PLL</span>'+
+        '<span class="v">locked</span></div>'+
+    '</div>'+
+    '<div class="bot">'+
+      '<div style="font-size:7px;color:#9a6b1f;display:flex;justify-content:space-between;'+
+           'padding:0 8px;letter-spacing:.5px;margin-bottom:7px">'+
+        '<span>&#9650;&#9660; step</span><span>&#9679; size</span><span>&#9654; output</span></div>'+
+      (atMax
+        ? '<div style="font-size:7px;color:#ffce00;line-height:1.5">'+
+          'AT LIMIT &mdash; chip stops at 160 MHz.<br>144.64 &#215; 3 = 433.92 harmonic.</div>'
+        : '<div style="font-size:7px;color:#5a4a2a">Si5351A &middot; 25 MHz reference</div>')+
+    '</div>'+
+  '</div></div>'+fbar("<b>&#9668;</b> back");
+}
+
+/* ===================== SUB-GHZ CAPTURE (new) ===================== */
+function scrCapture(){
+  const el=(now()-V.recStart)/1000;
+  const t=now()/110;
+  const blink=(Math.floor(now()/400)%2)===0;
+  let wave="";
+  for(let i=0;i<96;i++){
+    let on;
+    if(i<20)      on=(i%2===0);
+    else if(i<26) on=true;
+    else          on=(((i*7919)%100)<52);
+    const bh = on?62:14;
+    wave+='<rect x="'+(i*2.25)+'" y="'+(66-bh)+'" width="2.05" height="'+bh+
+          '" fill="#ffa600" opacity="'+(on?0.95:0.32)+'"/>';
+  }
+  const rssi=-46-Math.round(Math.abs(Math.sin(t/7))*9);
+  return sbar("CAPTURE 433","SUB-GHZ")+
+  '<div class="body"><div class="fill">'+
+    '<div class="top">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center">'+
+        '<div style="display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:1.8px;'+
+             'color:#ff3b30;font-weight:700">'+
+          '<span style="opacity:'+(blink?1:.12)+'">&#9679;</span>REC</div>'+
+        '<div style="font-size:17px;font-weight:700;color:#ffa600;'+
+             'font-variant-numeric:tabular-nums">'+el.toFixed(2)+'<span style="font-size:9px">s</span></div>'+
+      '</div>'+
+      '<svg viewBox="0 0 216 68" width="216" height="68" style="margin:2px 0 0">'+wave+'</svg>'+
+    '</div>'+
+    '<div class="mid">'+
+      '<div class="kv" style="padding:7px 3px"><span class="k">Freq</span>'+
+        '<span class="v">433.920 MHz</span></div>'+
+      '<div class="kv" style="padding:7px 3px"><span class="k">Mod</span>'+
+        '<span class="v">ASK / OOK</span></div>'+
+      '<div class="kv" style="padding:7px 3px"><span class="k">RSSI</span>'+
+        '<span class="v" style="color:'+(rssi>-50?"#3ddc6a":"#ffce00")+'">'+rssi+' dBm</span></div>'+
+      '<div class="kv" style="padding:7px 3px"><span class="k">Pulses</span>'+
+        '<span class="v">'+Math.floor(el*1180)+'</span></div>'+
+      '<div class="kv" style="padding:7px 3px"><span class="k">Prediction</span>'+
+        '<span class="v" style="color:#3ddc6a">PWM 12-bit</span></div>'+
+      '<div class="kv" style="padding:7px 3px"><span class="k">Storage</span>'+
+        '<span class="v">LittleFS 16 MB</span></div>'+
+    '</div>'+
+    '<div class="bot">'+
+      '<div style="display:flex;gap:5px">'+
+        '<div style="flex:1;text-align:center;font-size:8px;border:1px solid #2e2e28;'+
+             'border-radius:3px;padding:5px 0;color:#9a6b1f">&#9668; cancel</div>'+
+        '<div style="flex:1;text-align:center;font-size:8px;border:1px solid #ffa600;'+
+             'border-radius:3px;padding:5px 0;color:#ffa600;background:rgba(255,166,0,.1)">'+
+             '&#9679; save</div>'+
+      '</div>'+
+    '</div>'+
+  '</div></div>';
+}
+
+/* ===================== REPLAY ===================== */
+function scrReplay(){
+  const items=NAV.saved.items;
+  const i=V.replayI%items.length;
+  const ph=(now()/620)%1;
+  const sending=ph<0.62;
+  const prog=Math.round((sending?ph/0.62:1)*216);
+  return sbar("REPLAY 433","SUB-GHZ")+
+  '<div class="body"><div class="fill" style="padding:12px 11px 8px;text-align:center">'+
+    '<div class="top">'+
+      '<div style="font-size:8px;letter-spacing:2.2px;color:#9a6b1f">TX NOW</div>'+
+      '<div style="font-size:14px;color:#ffa600;font-weight:700;margin-top:6px;letter-spacing:.5px">'+
+        items[i].t+'</div>'+
+      '<svg viewBox="0 0 216 34" width="216" height="34" style="margin:14px 0 4px">'+
+        '<rect x="0" y="15" width="216" height="4" rx="2" fill="#241d0c"/>'+
+        '<rect x="0" y="15" width="'+prog+'" height="4" rx="2" fill="#ffa600"/>'+
+      '</svg>'+
+      '<div style="font-size:8.5px;letter-spacing:1.6px;color:'+
+           (sending?"#3ddc6a":"#9a6b1f")+'">'+(sending?"TRANSMITTING":"IDLE")+'</div>'+
+    '</div>'+
+    '<div class="mid">'+
+      '<div class="kv" style="padding:4px 3px;text-align:left"><span class="k">Mod</span>'+
+        '<span class="v">ASK / OOK</span></div>'+
+      '<div class="kv" style="padding:4px 3px;text-align:left"><span class="k">Repeats</span>'+
+        '<span class="v">3</span></div>'+
+      '<div class="kv" style="padding:4px 3px;text-align:left"><span class="k">GDO0</span>'+
+        '<span class="v">GPIO 9</span></div>'+
+      '<div class="kv" style="padding:4px 3px;text-align:left"><span class="k">Duration</span>'+
+        '<span class="v">0.42 s</span></div>'+
+    '</div>'+
+    '<div class="bot"><div style="font-size:7.5px;color:#5a4a2a;letter-spacing:.7px">'+
+      '&#9650;&#9660; change signal &nbsp; &#9679; send again</div></div>'+
+  '</div></div>'+fbar("<b>&#9668;</b> back");
+}
+
+/* ===================== FREQUENCY SCAN ===================== */
+function scrFscan(){
+  const t=(now()-(V.fscanT||now()))/1000;
+  const BANDS=[
+    {n:"300-348 MHz", note:"315 remotes, car fobs", v:1},
+    {n:"387-464 MHz", note:"433 gates, sensors",    v:1},
+    {n:"779-928 MHz", note:"868 / 915 sensors",     v:0},
+  ];
+  let cards="";
+  BANDS.forEach(function(b,bi){
+    const look=t>bi*0.9;
+    const rssi=look?(-42-Math.round(Math.abs(Math.sin(t*2+bi))*14)):null;
+    let bars="";
+    for(let i=0;i<40;i++){
+      const on=look&&Math.abs(Math.sin(i*0.7+t*3+bi))>0.45;
+      bars+='<div style="flex:1;height:'+(on?13:4)+'px;background:'+
+            (on?'#ffa600':'#241d0c')+';border-radius:1px"></div>';
+    }
+    cards+='<div style="border:1px solid #242420;border-radius:4px;padding:6px 7px;'+
+             'background:#101010">'+
+      '<div style="display:flex;justify-content:space-between;font-size:9px">'+
+        '<span style="color:#ffa600;font-weight:700">'+b.n+'</span>'+
+        (rssi===null
+          ? '<span style="color:#5a4a2a">scanning…</span>'
+          : '<span style="color:'+(rssi>-50?"#3ddc6a":"#ffce00")+'">'+rssi+' dBm</span>')+
+      '</div>'+
+      '<div style="font-size:6.5px;color:#5a4a2a;margin-top:2px;letter-spacing:.3px">'+b.note+'</div>'+
+      '<div style="display:flex;gap:1.5px;margin-top:6px;height:13px;align-items:flex-end">'+
+        bars+'</div></div>';
+  });
+  return sbar("FREQ SCAN","SUB-GHZ")+
+  '<div class="body"><div class="fill" style="padding:9px 9px 8px">'+
+    '<div class="top" style="display:flex;align-items:center;gap:5px;font-size:8.5px;'+
+         'letter-spacing:1.8px;color:#ffa600;border-bottom:1px solid #2e2e28;padding-bottom:6px">'+
+      ic("scan",13)+' FREQUENCY SCAN</div>'+
+    '<div class="mid" style="gap:7px">'+cards+'</div>'+
+    '<div class="bot" style="text-align:center;font-size:7px;color:#5a4a2a;letter-spacing:.7px">'+
+      'CC1101 &middot; sweep 0.8 s per band</div>'+
+  '</div></div>'+fbar("<b>&#9668;</b> back");
+}
+
+/* ===================== SPECTRUM ===================== */
+function scrSpectrum(){
+  const t=now()/240, N=52, W=222, bw=W/N;
+  let h='<svg viewBox="0 0 '+W+' 214" width="'+W+'" height="210" style="display:block;margin:3px auto 0">';
+  for(let g=0;g<=4;g++){
+    h+='<line x1="0" y1="'+(g*53)+'" x2="'+W+'" y2="'+(g*53)+
+       '" stroke="#242420" stroke-width=".5" stroke-dasharray="1.5 3"/>';
+  }
+  for(let i=0;i<N;i++){
+    const x=i*bw;
+    const base=.26+.40*Math.abs(Math.sin(i*0.41+t*.8));
+    const noise=.16*Math.abs(Math.sin(i*1.63-t*1.9));
+    const peak=(Math.abs(i-22)<2.2)?0.42:0;
+    const v=Math.min(1,base+noise+peak);
+    const bh=v*198;
+    h+='<rect x="'+(x+.7)+'" y="'+(212-bh)+'" width="'+(bw-1.4)+'" height="'+bh+
+       '" fill="#ffa600" opacity="'+(.5+.5*v)+'" rx=".6"/>';
+  }
+  h+='</svg>';
+  return sbar("SPECTRUM","433 MHz")+'<div class="body" style="position:relative">'+h+
+    '<div style="position:absolute;left:7px;bottom:6px;font-size:7px;color:#5a4a2a;'+
+         'letter-spacing:.6px">300 — 928 MHz</div>'+
+    '<div style="position:absolute;right:7px;bottom:6px;font-size:7px;color:#ffa600;'+
+         'letter-spacing:.6px">PEAK 433.92</div></div>'+
+    fbar("<b>◀</b> back");
+}
+
+/* ===================== NFC READ ===================== */
+function scrNfcRead(){
+  const t=now()-(V.enter.nfc_read||now());
+  if(t>2000) V.nfcDone=true;
+  let inner;
+  if(!V.nfcDone){
+    const r1=12+((t/8)%36), r2=12+(((t+200)/8)%36);
+    inner='<div style="text-align:center">'+
+      '<svg viewBox="0 0 110 110" width="150" height="150">'+
+        '<circle cx="55" cy="55" r="'+r1+'" fill="none" stroke="#ffa600" stroke-width="1.2" '+
+          'opacity="'+(Math.max(0,1-r1/48))+'"/>'+
+        '<circle cx="55" cy="55" r="'+r2+'" fill="none" stroke="#ffa600" stroke-width="1.2" '+
+          'opacity="'+(Math.max(0,1-r2/48))+'"/>'+
+        '<rect x="40" y="46" width="30" height="20" rx="3" fill="none" stroke="#ffa600" '+
+          'stroke-width="1.5"/>'+
+        '<path d="M46 52h18M46 57h12" stroke="#ffa600" stroke-width="1.2"/>'+
+      '</svg>'+
+      '<div style="font-size:9px;letter-spacing:2.4px;color:#ffa600;margin-top:4px">READING…</div>'+
+      '<div style="font-size:7.5px;color:#5a4a2a;margin-top:9px;letter-spacing:.8px">'+
+        'PN532 @ 0x24 &middot; 13.56 MHz</div>'+
+      '<div style="font-size:7px;color:#3a3020;margin-top:5px">hold the tag flat on the coil</div></div>';
+  } else {
+    inner=
+      '<div class="kv" style="padding:4.5px 3px"><span class="k">Type</span>'+
+        '<span class="v">MIFARE Classic 1K</span></div>'+
+      '<div class="kv" style="padding:4.5px 3px"><span class="k">UID</span>'+
+        '<span class="v">04 A3 2F 9C</span></div>'+
+      '<div class="kv" style="padding:4.5px 3px"><span class="k">ATQA</span>'+
+        '<span class="v">00 04</span></div>'+
+      '<div class="kv" style="padding:4.5px 3px"><span class="k">SAK</span>'+
+        '<span class="v">08</span></div>'+
+      '<div class="kv" style="padding:4.5px 3px"><span class="k">Sectors</span>'+
+        '<span class="v">16</span></div>'+
+      '<div class="kv" style="padding:4.5px 3px"><span class="k">Keys</span>'+
+        '<span class="v" style="color:#3ddc6a">default found</span></div>';
+  }
+  return sbar("NFC READ","PN532")+
+  '<div class="body"><div class="fill" style="padding:9px 9px 8px">'+
+    '<div class="top" style="display:flex;align-items:center;gap:5px;font-size:8.5px;'+
+         'letter-spacing:1.6px;color:'+(V.nfcDone?"#3ddc6a":"#ffa600")+
+         ';border-bottom:1px solid #2e2e28;padding-bottom:6px">'+
+      ic(V.nfcDone?"chek":"nfc",13)+' '+(V.nfcDone?"TAG FOUND":"SEARCHING")+'</div>'+
+    '<div class="mid">'+inner+'</div>'+
+    '<div class="bot">'+
+      (V.nfcDone
+        ? '<div style="display:flex;gap:5px">'+
+          '<div style="flex:1;text-align:center;font-size:8px;border:1px solid #ffa600;'+
+          'border-radius:3px;padding:5px 0;color:#ffa600;background:rgba(255,166,0,.1)">'+
+          '&#9679; save dump</div>'+
+          '<div style="flex:1;text-align:center;font-size:8px;border:1px solid #2e2e28;'+
+          'border-radius:3px;padding:5px 0;color:#9a6b1f">&#9654; emulate</div></div>'
+        : '<div style="text-align:center;font-size:7.5px;color:#5a4a2a">'+
+          '&#9668; cancel any time</div>')+
+    '</div>'+
+  '</div></div>'+fbar("<b>&#9668;</b> back");
+}
+
+/* ===================== ABOUT ===================== */
+function scrAbout(){
+  const up=Math.floor((now()-V.bootT0)/1000);
+  const mm=String(Math.floor(up/60)).padStart(2,"0");
+  const ss=String(up%60).padStart(2,"0");
+  const kv=function(k,v,col){
+    return '<div class="kv" style="padding:3.5px 3px"><span class="k">'+k+'</span>'+
+           '<span class="v"'+(col?' style="color:'+col+'"':'')+'>'+v+'</span></div>';
+  };
+  return sbar("ABOUT","VAJRA OS")+
+  '<div class="body"><div class="fill" style="padding:8px 9px 8px">'+
+    '<div class="top" style="text-align:center">'+
+      '<img src="'+MASCOT_SRC+'" width="62" height="62" alt="" style="image-rendering:pixelated">'+
+      '<div style="color:#ffa600;font-size:12px;letter-spacing:7px;font-weight:800;'+
+           'padding-left:7px;margin-top:-3px">VAJRA</div>'+
+      '<div style="color:#5a4a2a;font-size:6.5px;letter-spacing:1.9px;margin-top:3px">'+
+           'OS 1.0 &middot; FORGE YOUR OWN SIGNAL</div></div>'+
+    '<div class="mid">'+
+      kv("Board","ESP32-S3 N16R8")+
+      kv("Flash","16 MB")+
+      kv("PSRAM","8 MB octal")+
+      kv("Base","Bruce AGPL-3.0")+
+      kv("Modules","9 detected","#3ddc6a")+
+      kv("Uptime","<span id='up'>"+mm+":"+ss+"</span>")+
+      kv("Heap","214.6 KB")+
+    '</div>'+
+    '<div class="bot" style="text-align:center;font-size:7px;color:#5a4a2a;letter-spacing:.9px">'+
+      'github.com/&lt;you&gt;/vajra-os</div>'+
+  '</div></div>'+fbar("<b>&#9668;</b> back");
+}
+
+/* ===================== RENDER ===================== */
+function render(){
+  const id=cur();
+  const el=document.getElementById("scr");
+  let h="";
+  if(id==="boot")            h=scrBoot();
+  else if(id==="selftest")   h=scrSelftest();
+  else if(id==="siggen")     h=scrSiggen();
+  else if(id==="capture"||id==="record") h=scrCapture();
+  else if(id==="replay")     h=scrReplay();
+  else if(id==="fscan")      h=scrFscan();
+  else if(id==="spectrum")   h=scrSpectrum();
+  else if(id==="nfc_read")   h=scrNfcRead();
+  else if(id==="about")      h=scrAbout();
+  else if(NAV[id])           h=listScreen(id);
+  else                       h=listScreen("main");
+  el.innerHTML=h;
+  document.querySelectorAll("#chips .chip").forEach(function(c){
+    c.classList.toggle("act", c.getAttribute("data-jump")===id);
+  });
+}
+
+/* ===================== INPUT ===================== */
+function press(k){
+  const id=cur();
+  if(id==="boot"){ go("selftest"); return; }
+
+  if(id==="selftest"){
+    if(k==="sel" && V.selfDone){ V.selfDone=false; go("main"); }
+    else if(k==="prev") back();
+    return;
+  }
+  if(NAV[id]){
+    const items=NAV[id].items, i=getIdx(id);
+    if(k==="up"){ V.idx[id]=(i-1+items.length)%items.length; render(); }
+    else if(k==="down"){ V.idx[id]=(i+1)%items.length; render(); }
+    else if(k==="prev"){ if(id==="main") toast("Root menu — ◀ does nothing"); else back(); }
+    else if(k==="next"){ toast("▶ = shortcut key"); }
+    else if(k==="sel"){
+      const a=items[i].a||{};
+      if(a.go) go(a.go);
+      else if(a.toast) toast(a.toast);
+    }
+    return;
+  }
+  if(id==="siggen"){
+    if(k==="up"){ V.freq=Math.min(F_MAX,Math.max(F_MIN,V.freq+V.steps[V.stepIdx])); render(); }
+    else if(k==="down"){ V.freq=Math.max(F_MIN,Math.min(F_MAX,V.freq-V.steps[V.stepIdx])); render(); }
+    else if(k==="sel"){ V.stepIdx=(V.stepIdx+1)%V.steps.length; render(); }
+    else if(k==="next"){ V.out=(V.out+1)%3; render(); }
+    else if(k==="prev") back();
+    return;
+  }
+  if(id==="capture"||id==="record"){
+    if(k==="sel"){
+      const el=(now()-V.recStart)/1000;
+      back(); toast("Saved 433.92 MHz · "+el.toFixed(1)+" s");
+    } else if(k==="prev"){ back(); }
+    return;
+  }
+  if(id==="replay"){
+    if(k==="prev") back();
+    else if(k==="up"){ V.replayI=(V.replayI+1)%NAV.saved.items.length; render(); }
+    else if(k==="down"){ V.replayI=(V.replayI+NAV.saved.items.length-1)%NAV.saved.items.length; render(); }
+    else if(k==="sel"){ toast("Sent 3 repeats"); }
+    return;
+  }
+  if(id==="nfc_read"){
+    if(k==="prev") back();
+    else if(k==="sel" && V.nfcDone) toast("Dump saved to flash");
+    else if(k==="next" && V.nfcDone) toast("Emulating UID 04 A3 2F 9C");
+    return;
+  }
+  if(id==="spectrum"||id==="fscan"||id==="about"){ if(k==="prev") back(); return; }
+}
+
+/* ===================== CHIPS ===================== */
+const CHIPS=[["Boot","boot"],["Self-test","selftest"],["Main","main"],["Sub-GHz","subghz"],
+  ["Capture","capture"],["Replay","replay"],["Freq scan","fscan"],["Spectrum","spectrum"],
+  ["NFC read","nfc_read"],["Signal Gen","siggen"],["Wi-Fi","wifi"],["About","about"]];
+
+const PATHS={
+  boot:["boot"], selftest:["main","selftest"], main:["main"], subghz:["main","subghz"],
+  capture:["main","subghz","capture"], replay:["main","subghz","replay"],
+  fscan:["main","subghz","fscan"], spectrum:["main","subghz","spectrum"],
+  nfc_read:["main","nfc","nfc_read"], siggen:["main","siggen"],
+  wifi:["main","wifi"], about:["main","about"], config:["main","config"],
+};
+function buildChips(){
+  const box=document.getElementById("chips");
+  box.innerHTML=CHIPS.map(function(c){
+    return '<div class="chip" data-jump="'+c[1]+'">'+c[0]+'</div>';
+  }).join("");
+  box.querySelectorAll(".chip").forEach(function(el){
+    el.addEventListener("click",function(){
+      const t=el.getAttribute("data-jump");
+      if(t==="boot"){ V.bootT0=performance.now(); V.stack=["boot"]; render(); return; }
+      const p=PATHS[t]||["main",t];
+      V.stack=p.slice(0,p.length-1);
+      if(!V.stack.length) V.stack=["main"];
+      go(t);
+      if(t==="selftest") V.selfDone=true;
+      if(t==="nfc_read") V.nfcDone=true;
+      if(t==="capture") V.recStart=performance.now()-1800;
+      render();
+    });
+  });
+}
+
+/* ===================== WIRE ===================== */
+document.querySelectorAll(".btn").forEach(function(b){
+  b.addEventListener("click",function(){
+    b.classList.add("on");
+    setTimeout(function(){ b.classList.remove("on"); },110);
+    press(b.getAttribute("data-k"));
+  });
+});
+document.querySelectorAll(".sw").forEach(function(s){
+  s.addEventListener("click",function(){ setPalette(s.getAttribute("data-theme")); });
+});
+document.addEventListener("keydown",function(e){
+  const m={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"prev",ArrowRight:"next",Enter:"sel"," ":"sel"};
+  if(m[e.key]){ e.preventDefault(); press(m[e.key]); }
+  if(e.key==="r"||e.key==="R"){ V.bootT0=performance.now(); V.stack=["boot"]; render(); }
+});
+
+/* ===================== LOOP ===================== */
+function tick(){
+  const id=cur(), t=performance.now();
+  const anim=(id==="boot"||id==="selftest"||id==="spectrum"||id==="capture"||
+              id==="record"||id==="replay"||id==="fscan"||id==="nfc_read");
+  if(anim){
+    if(id==="boot" && t-V.bootT0>2700){ go("selftest"); }
+    else render();
+  } else if(id==="about" && t%800<20){ render(); }
+  requestAnimationFrame(tick);
+}
+
+buildChips();
+V.enter.main=performance.now();
+V.enter.subghz=performance.now();
+V.enter.nfc=performance.now();
+render();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

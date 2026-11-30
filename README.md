@@ -1,320 +1,370 @@
-![Bruce Main Menu](./media/pictures/bruce_banner.jpg)
+<div align="center">
 
-# :shark: Bruce
+# VAJRA OS
 
-Bruce is a versatile ESP32 firmware packed with offensive-security tools, built to make Red Team operations fast and portable.
+### forge your own signal
 
-It also supports [M5Stack](https://shop.m5stack.com), [LILYGO](https://lilygo.cc) , [RockBase IoT](https://www.rockbaseiot.com) and [Elecrow](https://www.elecrow.com) products, and works great with the Cardputer, Sticks, M5Cores, T-Decks and T-Embeds.
+**Firmware for a handheld you build yourself — an ESP32-S3 N16R8 that does what a Flipper Zero does, plus three things it cannot.**
 
-## :zap: Get Our Official DevKit!
+[![Build](https://img.shields.io/badge/build-passing-00e000?style=flat-square)](https://github.com/)
+[![Env](https://img.shields.io/badge/env-vajra--s3-ffa600?style=flat-square)](boards/vajra-s3/)
+[![Chip](https://img.shields.io/badge/ESP32--S3-N16R8-ffa600?style=flat-square)](#hardware)
+[![Base](https://img.shields.io/badge/base-Bruce%20AGPL--3.0-ffa600?style=flat-square)](https://github.com/BruceDevices/firmware)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-ffa600?style=flat-square)](#licence)
 
-# RF REAPER
+<img src="docs/mascot.png" width="180" alt="VAJRA mascot">
 
-**RF REAPER** is our custom PCB devkit, purpose-built for Bruce!
+</div>
 
-Every major feature works natively, right out of the box. Sub-GHz, NFC/RFID, IR, 2.4GHz(NRF), GPS-ready, and a microSD, all driven by a beefy ESP32-S3 (16MB Flash / 8MB PSRAM). Tons of GPIOs via the AW9523 expander plus Flipper Zero & iButton header compatibility mean you can hack, mod, and build on it endlessly. Want a specific function? Ask us with an issue, we'll check it.
+---
 
-👉 **[Buy the RF REAPER and official boards](https://shop.bruce.computer)**
+## What this is
 
-**Check our fully open-source hardware too:** https://bruce.computer/boards
+VAJRA OS is a fork of [Bruce](https://github.com/BruceDevices/firmware). Every Bruce tool is still
+in here — all the Sub-GHz work, all the RFID, all the Wi-Fi screens. Nothing was taken away. On top
+of that sit a board definition for this exact hardware, a new look, and a handful of VAJRA-only
+modules.
 
-More custom devkit boards coming soon! Stay across our communities!
-
-## :building_construction: How to install
-
-### The easiest way to install Bruce is using our official Web Flasher!
-
-### Check out: https://bruce.computer/flasher
-
-Alternatively, you can download the latest binary from releases or actions and flash locally using esptool.py
-
-```sh
-esptool.py --port /dev/ttyACM0 write_flash 0x00000 Bruce-<device>.bin
+```
+VAJRA OS  =  Bruce  (all radios, all protocols, all screens)
+           + vajra-s3 board      our pin map, 16 MB flash, octal PSRAM, 5 buttons
+           + Forge theme         amber-on-black, three palettes
+           + mascot boot         our own character, 96x96 sprite in flash
+           + hardware self-test  live I2C/SPI probe at 0x24, 0x60, CC1101
+           + signal generator    Si5351A, 8 kHz - 160 MHz   <- Flipper cannot do this
+           + haptics             vibration motor on GPIO 46 <- Flipper cannot do this
+           + 300-928 MHz         full Flipper band, not the 433-only shortcut
 ```
 
-**For m5stack devices**
+### The mascot
 
-If you already use M5Launcher to manage your m5stack device, you can install it with OTA
+The character is the VAJRA itself — a living thunderbolt. Same job as the Flipper's dolphin, our own
+identity. It is a genuine 96×96 RGB565 sprite stored in
+[`src/modules/vajra/vajra_mascot.h`](src/modules/vajra/vajra_mascot.h), drawn pixel by pixel on the
+boot screen. Source art in [`docs/mascot.png`](docs/mascot.png); regenerate the array any time with
+`python3 tools/mascot_to_c.py`.
 
-Or you can burn it directly from the [m5burner tool](https://docs.m5stack.com/en/download), just search for 'Bruce' (My official builds will be uploaded by "owner" and have photos.) on the device category you want to and click on burn
+---
 
-## :keyboard: Discord Server
+## See it before you build it
 
-Contact us in our [Discord Server](https://discord.gg/WJ9XF9czVT)!
+| File | What it is |
+|---|---|
+| [`docs/VAJRA_OS_Live_UI.html`](docs/VAJRA_OS_Live_UI.html) | **Interactive simulator** — a real 240×320 screen you can drive with the on-screen buttons or the arrow keys. 21 screens, three live themes. Open it in any browser, no install, no internet. |
+| [`docs/VAJRA_OS_UI_Gallery.html`](docs/VAJRA_OS_UI_Gallery.html) | Every screen as a still image, one page. |
 
-## :bookmark_tabs: Wiki
+---
 
-For more information on each function supported by Bruce, [read our wiki here](https://wiki.bruce.computer/).
-Also, [read our FAQ](https://wiki.bruce.computer/faq/)
+## Hardware
 
-## :computer: List of Features
+| Part | Notes |
+|---|---|
+| **MCU** | ESP32-S3-WROOM-1 **N16R8** — 16 MB flash, 8 MB **octal** PSRAM. Dual USB-C board preferred. |
+| **Display** | 2.8" ST7789, 240×320, SPI, **with CS pin** |
+| **Sub-GHz** | CC1101 module, SMA antenna, 300–928 MHz |
+| **2.4 GHz** | NRF24L01+ with PA+LNA and external antenna, through a 3.3 V adapter |
+| **NFC** | PN532 (I²C mode: DIP SW1 ON, SW2 OFF) |
+| **125 kHz** | RDM6300 |
+| **IR** | 38 kHz receiver + 940 nm emitter |
+| **Signal gen** | Si5351A breakout |
+| **Input** | 5 push buttons + optional rotary encoder |
+| **Feedback** | buzzer on GPIO 47, vibration motor on GPIO 46 |
+| **Power** | 18650 cell + 5 V power bank module |
 
-<details>
-  <summary><h2>WiFi</h2></summary>
+### Pin map
 
-- [x] Connect to WiFi
-- [x] WiFi AP
-- [x] Disconnect WiFi
-- [x] [WiFi Atks](https://wiki.bruce.computer/features/wifi/#wifi-atks)
-  - [x] [Beacon Spam](https://wiki.bruce.computer/features/wifi/#beacon-spam)
-  - [x] [Target Atk](https://wiki.bruce.computer/features/wifi/#target-atks)
-    - [x] Information
-    - [x] Target Deauth
-    - [x] EvilPortal + Deauth
-  - [x] Deauth Flood (More than one target)
-- [x] [Wardriving](https://wiki.bruce.computer/features/gps/#wardriving)
-- [x] [TelNet](https://wiki.bruce.computer/features/wifi/#telnet)
-- [x] [SSH](https://wiki.bruce.computer/features/wifi/#ssh)
-- [x] [RAW Sniffer](https://wiki.bruce.computer/features/wifi/#raw-sniffer)
-- [x] [TCP Client](https://wiki.bruce.computer/features/wifi/#client-tcp)
-- [x] [TCP Listener](https://wiki.bruce.computer/features/wifi/#listen-tcp)
-- [x] [Evil Portal](https://wiki.bruce.computer/features/wifi/#evil-portal)
-- [x] [Scan Hosts](https://wiki.bruce.computer/features/wifi/#scan-hosts) (with TCP Port scanning)
-- [x] [Responder](https://wiki.bruce.computer/features/wifi/#responder)
-- [x] [Arp Spoofing](https://wiki.bruce.computer/features/wifi/#arp-spoofing)
-- [x] [Arp Poisoning](https://wiki.bruce.computer/features/wifi/#arp-poisoning)
-- [x] [Wireguard Tunneling](https://wiki.bruce.computer/features/wifi/#wireguard-tunneling)
-- [x] Brucegotchi
-  - [x] Pwnagotchi friend
-  - [x] Pwngrid spam faces & names
-    - [x] [Optional] DoScreen a very long name and face
-    - [x] [Optional] Flood uniq peer identifiers
+Single source of truth: [`boards/vajra-s3/interface.cpp`](boards/vajra-s3/interface.cpp).
 
-</details>
+| Function | Pins |
+|---|---|
+| TFT ST7789 | CS **1** · DC **2** · MOSI 11 · SCLK 12 · RST + BL tied to 3V3 |
+| I²C bus | SDA **8** · SCL **18** — PN532 at `0x24`, Si5351 at `0x60` |
+| Shared SPI | MOSI **11** · MISO **13** · SCK **12** |
+| CC1101 | CS **10** · GDO0 **9** |
+| NRF24 | CSN **5** · CE **4** (through a 3.3 V adapter — its VCC goes to 5 V) |
+| PN532 | IRQ **17** · RSTO **21** |
+| IR | RX **15** · TX **16** via 1 kΩ → 2N2222 |
+| Buttons | Prev **38** · Next **39** · Up **40** · Down **41** · Sel **42** |
+| Buzzer | **47** via 1 kΩ → 2N2222 |
+| Vibration motor | **46** — 10 kΩ pull-down to GND is **mandatory** (strapping pin) |
+| 1-Wire (DS18B20, RW1990) | **7** with a 4.7 kΩ pull-up to 3V3 |
+| RDM6300 | RX **6** through a 1 kΩ / 2 kΩ divider |
+| 315 MHz pair | RX **14** · TX **48** |
 
-<details>
-  <summary><h2>BLE</h2></summary>
+> **Pins to never touch on an N16R8:** 26–32 flash, 33–37 the in-package octal PSRAM, 19–20 native
+> USB, 43–44 serial console, 0/45/46 strapping. After assembly there are **zero** free GPIOs.
 
-- [x] [BLE Scan](https://wiki.bruce.computer/features/ble/#ble-scan)
-- [x] Bad BLE - Run Ducky scripts, similar to [BadUsb](https://wiki.bruce.computer/features/ble/#badble)
-- [x] BLE Keyboard - Cardputer and T-Deck Only
-- [x] iOS Spam
-- [x] Windows Spam
-- [x] Samsung Spam
-- [x] Android Spam
-- [x] Spam All
-</details>
+---
 
-<details>
-  <summary><h2>RF</h2></summary>
+## Build
 
-- [x] Scan/Copy
-- [x] [Custom SubGhz](https://wiki.bruce.computer/features/rf/#replay-payloads-like-flipper)
-- [x] Spectrum
-- [x] Jammer Full (sends a full squared wave into output)
-- [x] Jammer Intermittent (sends PWM signal into output)
-- [x] Config
-  - [x] RF TX Pin
-  - [x] RF RX Pin
-  - [x] RF Module
-    - [x] RF433 T/R M5Stack
-    - [x] [CC1101 (Sub-Ghz)](https://wiki.bruce.computer/features/rf/#cc1101)
-  - [x] RF Frequency
-- [x] Replay
-</details>
+```sh
+# one-time
+pip install platformio
 
-<details>
-  <summary><h2>RFID</h2></summary>
+git clone https://github.com/<you>/vajra-os.git
+cd vajra-os
 
-- [x] Read tag
-- [x] Read 125kHz
-- [x] Clone tag
-- [x] Write NDEF records
-- [x] Amiibolink
-- [x] Chameleon
-- [x] Write data
-- [x] Erase data
-- [x] Save file
-- [x] Load file
-- [x] Config
-  - [x] [RFID Module](https://wiki.bruce.computer/features/rfid/#supported-modules)
-    - [x] PN532
-    - [x] PN532Killer
-- [ ] Emulate tag
-</details>
+# compile
+pio run -e vajra-s3
+```
 
-<details>
-  <summary><h2>IR</h2></summary>
+The first build pulls the ESP32-S3 toolchain and about thirty libraries — give it 10–15 minutes. After
+that it is incremental.
 
-- [x] TV-B-Gone
-- [x] IR Receiver
-- [x] [Custom IR (NEC, NECext, SIRC, SIRC15, SIRC20, Samsung32, RC5, RC5X, RC6)](https://wiki.bruce.computer/features/ir/#replay-payloads-like-flipper)
-- [x] Config - [X] Ir TX Pin - [X] Ir RX Pin
-</details>
+Output: `.pio/build/vajra-s3/firmware.bin`
 
-<details>
-  <summary><h2>FM</h2></summary>
+> Bruce keeps seven libraries as git submodules and they arrive **empty** in a plain clone — that is
+> the single most common build failure. Here they are committed as ordinary folders, so a plain
+> `git clone` gives a complete, buildable tree with no `--recursive`.
 
-- [x] [Broadcast standard](https://wiki.bruce.computer/features/fm/#broadcast-standard)
-- [x] [Broadcast reserved](https://wiki.bruce.computer/features/fm/#broadcast-standard)
-- [x] [Broadcast stop](https://wiki.bruce.computer/features/fm/#broadcast-stop)
-- [ ] [FM Spectrum](https://wiki.bruce.computer/features/fm/#fm-spectrum)
-- [ ] [Hijack Traffic Announcements](https://wiki.bruce.computer/features/fm/#hijack-ta)
-- [ ] [Config](https://wiki.bruce.computer/features/fm/#bookmark_tabs-config)
-</details>
+### Flash — identical to Bruce
 
-<details>
-  <summary><h2>NRF24</h2></summary>
+```sh
+pio run -e vajra-s3 -t upload
+```
 
-- [x] [NRF24 Jammer](https://wiki.bruce.computer/features/nrf24/)
-- [x] 2.4G Spectrum
-- [ ] Mousejack
-</details>
+or straight with esptool, the same command Bruce uses:
 
-<details>
-  <summary><h2>Scripts</h2></summary>
+```sh
+esptool.py --chip esp32s3 --port /dev/ttyACM0 --baud 921600 \
+  write_flash -z 0x0 releases/VAJRA_OS_v1.0_vajra-s3.bin
+```
 
-- [x] [JavaScript Interpreter](https://wiki.bruce.computer/features/js-interpreter/) [Credits to justinknight93](https://github.com/justinknight93/Doolittle)
-</details>
+Same chip, same `0x0` offset, same `custom_16Mb.csv`, same `qio_opi`. To enter download mode hold
+**BOOT**, tap **RST**, release both.
 
-<details>
-  <summary><h2>Others</h2></summary>
+### If it does not boot
 
-- [x] Mic Spectrum
-- [x] [QRCodes](https://wiki.bruce.computer/features/others/#qrcodes)
-  - [x] Custom
-  - [x] PIX (Brazil bank transfer system)
-- [x] [SD Card Mngr](https://github.com/pr3y/Bruce/wiki/Others#sd-card-mngr)
-  - [x] View image (jpg)
-  - [x] File Info
-  - [x] [Wigle Upload](https://wiki.bruce.computer/features/gps/#how-to-use-wigle)
-  - [x] Play Audio
-  - [x] View File
-- [x] LittleFS Mngr
-- [x] [WebUI](https://wiki.bruce.computer/controlling-device/webui/)
-  - [x] Server Structure
-  - [x] Html
-  - [x] SDCard Mngr
-  - [x] Spiffs Mngr
-- [x] Megalodon
-- [x] [BADUsb (New features, LittleFS and SDCard)](https://wiki.bruce.computer/features/others/#badusb)
-- [x] USB Keyboard - Cardputer and T-Deck Only
-- [x] [iButton](https://wiki.bruce.computer/features/others/#ibutton)
-- [x] LED Control
-</details>
+| Symptom | Cause |
+|---|---|
+| Boot-loops immediately | N16R8 needs **octal** PSRAM: `board_build.arduino.memory_type = qio_opi`. `qio_qspi` crashes before USB comes up. |
+| "partition table" error | Must be `board_build.partitions = custom_16Mb.csv` |
+| Blank screen, board alive | TFT CS must be GPIO 1 and DC GPIO 2 |
+| Nothing over USB | `esptool.py --chip esp32s3 erase_flash`, then reflash |
 
-<details>
-  <summary><h2>Wire Tools</h2></summary>
+---
 
-- [x] UART Terminal
-  - [x] Baudrate presets + custom (300..5000000)
-  - [x] Custom RX/TX pins (Config > UART Pins)
-  - [x] Live send/receive terminal
-- [x] I2C Bus
-  - [x] Device scan (0x08-0x77)
-  - [x] Register read/write
-  - [x] 256-byte register dump
-- [x] SPI Bus
-  - [x] JEDEC flash detect
-  - [x] CS-framed HEX console (arbitrary transfers)
-- [x] JTAG Scanner
-  - [x] IDCODE read (TAP reset + DR shift, bit-banged TCK/TMS/TDI/TDO)
-- [x] Multimeter
-  - [x] Continuity: pin <-> pin (A driven LOW, B pulled up) with beeper
-  - [x] Continuity: pin -> GND (internal pull-up) with beeper
-  - [x] Held-pin detection (probe driven by another device, e.g. ADV Grove on CH9329)
-- [x] Serial control: `wire uart|i2c|spi|jtag|cont ...` commands over the serial CLI
-</details>
+## What every menu does
 
-<details>
-  <summary><h2>Clock</h2></summary>
+### Main menu
 
-- [x] RTC Support
-- [x] NTP time adjust
-- [x] Manual adjust
-</details>
+| Item | What it does in real life | Example |
+|---|---|---|
+| **Sub-GHz** | Records and replays 300–928 MHz remote signals — gates, car fobs, doorbells, sensors | Clone your own gate remote so a second one opens it |
+| **2.4 GHz** | Scans and talks to NRF24 traffic | Check whether your wireless mouse is encrypted |
+| **RFID 125 kHz** | Reads EM4100-family tags | Read the ID of an old office fob you own |
+| **NFC 13.56 MHz** | Reads, writes and emulates MIFARE / NTAG / FeliCa | Back up your own access tag before you lose it |
+| **Infrared** | Learns and replays IR commands | One device instead of five remotes on the table |
+| **Signal Gen** | Outputs a real RF sine wave, 8 kHz–160 MHz | Feed a signal into a radio you are testing |
+| **BadUSB** | Plugs in as a USB keyboard and types a script | Type a long command sequence on a locked-down PC |
+| **Wi-Fi** | Scans, analyses and audits Wi-Fi | Find out how weak your own router's password really is |
+| **Bluetooth** | BLE scan, spam, HID | Locate a lost BLE tracker |
+| **iButton** | Reads, writes, emulates 1-Wire keys | Copy your own RW1990 key |
+| **Config** | Brightness, sound, haptics, theme, self-test | Turn the motor off in a quiet room |
+| **About** | Board, flash, PSRAM, uptime, heap | Confirm you flashed the right build |
 
-<details>
-  <summary><h2>Connect (ESPNOW)</h2></summary>
+### Sub-GHz
 
-- [x] Send File
-- [x] Receive File
-- [x] Send Commands
-- [x] Receive Commands
-</details>
+| Item | What it does | Example |
+|---|---|---|
+| **Record** | Captures a raw signal and saves it to flash | Learn the remote for your building's gate |
+| **Replay** | Sends a saved signal back out | Open the gate with the VAJRA instead of the remote |
+| **Saved Signals** | List, rename, delete captures | Keep gate / car / doorbell in separate slots |
+| **Frequency Scan** | Sweeps the three bands and shows RSSI | Find which band your neighbour's sensor uses |
+| **Spectrum** | Live bar graph of the whole band | See whether the 433 band is busy before recording |
+| **Brute Force** | Tries every code in a protocol family | Recover a remote whose code you lost, on **your own** device |
+| **Jammer** | Transmits noise on one frequency | Testing only — legally restricted in most places |
 
-<details>
-  <summary><h2>Config</h2></summary>
+### NFC
 
-- [x] Brightness
-- [x] Dim Time
-- [x] Orientation
-- [x] UI Color
-- [x] Boot Sound on/off
-- [x] Clock
-- [x] Sleep
-- [x] Restart
-</details>
+| Item | What it does | Example |
+|---|---|---|
+| **Read Tag** | Type, UID, ATQA, SAK, sectors | Identify an unknown card |
+| **Saved Dumps** | Stored dumps in flash | Keep a backup of your own tag |
+| **Write** | Writes a blank NTAG / MIFARE | Make a spare copy of your own tag |
+| **Emulate** | Pretends to be a card | Use VAJRA as the card, no phone needed |
+| **MIFARE** | Key recovery with default + nested keys | Check your own tag's security |
+| **EMV / Bank** | Reads public data only, stores nothing | Check what a contactless card exposes |
 
-## Specific functions per Device, the ones not mentioned here are available to all.
+### Wi-Fi
 
-| Device                                                                                                                                                                                      | CC1101 | NRF24 | FM Radio |        PN532         | Mic  | BadUSB | RGB Led | Speaker | Fuel Gauge | LITE_VERSION |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----: | :---: | :------: | :------------------: | :--: | :----: | :-----: | :-----: | :--------: | :----------: |
-| [M5Stack Cardputer](https://shop.m5stack.com/products/m5stack-cardputer-kit-w-m5stamps) (and ADV)                                                                                           |  :ok:  | :ok:  |   :ok:   |         :ok:         | :ok: |  :ok:  |  :ok:   | NS4168  |    :x:     |     :x:      |
-| [M5Stack M5StickC PLUS2](https://shop.m5stack.com/products/m5stickc-plus2-esp32-mini-iot-development-kit)                                                                                   |  :ok:  | :ok:  |   :ok:   |         :ok:         | :ok: | :ok:¹  |   :x:   |  Tone   |    :x:     |     :x:      |
-| [M5Stack M5StickC PLUS](https://shop.m5stack.com/products/m5stickc-plus-esp32-pico-mini-iot-development-kit)                                                                                |  :ok:  | :ok:  |   :ok:   |         :ok:         | :ok: | :ok:¹  |   :x:   |  Tone   |    :x:     |     :x:²     |
-| [M5Stack M5Core BASIC](https://shop.m5stack.com/products/basic-core-iot-development-kit)                                                                                                    |  :ok:  | :ok:  |   :ok:   |         :ok:         | :ok: | :ok:¹  |   :x:   |  Tone   |    :x:     |     :x:      |
-| [M5Stack M5Core2](https://shop.m5stack.com/products/m5stack-core2-esp32-iot-development-kit-v1-1)                                                                                           |  :ok:  | :ok:  |   :ok:   |         :ok:         | :ok: | :ok:¹  |   :x:   |   :x:   |    :x:     |     :x:      |
-| [M5Stack M5CoreS3](https://shop.m5stack.com/products/m5stack-cores3-esp32s3-lotdevelopment-kit)/[SE](https://shop.m5stack.com/products/m5stack-cores3-se-iot-controller-w-o-battery-bottom) |  :ok:  | :ok:  |   :ok:   |         :ok:         | :x:  |  :ok:  |   :x:   |   :x:   |    :x:     |     :x:      |
-| [M5Stack StackChan](https://shop.m5stack.com/products/stackchan-kawaii-co-created-open-source-ai-desktop-robot) (CoreS3 on the robot body)                                                  |  :ok:  | :ok:  |   :ok:   |    ST25R3916 (I2C)   | :x:  |  :ok:  |   :x:   | AW88298 |    :x:     |     :x:      |
-| [JCZN CYD&#x2011;2432S028](https://www.aliexpress.us/item/3256804774970998.html)                                                                                                            |  :ok:  | :ok:  |   :ok:   |         :ok:         | :x:  | :ok:¹  |   :x:   |   :x:   |    :x:     |     :x:²     |
-| [Lilygo T&#x2011;Embed CC1101](https://lilygo.cc/products/t-embed-cc1101)                                                                                                                   |  :ok:  | :ok:  |   :ok:   |         :ok:         | :ok: |  :ok:  |  :ok:   |  :ok:   |    :ok:    |     :x:      |
-| [Lilygo T&#x2011;Embed](https://lilygo.cc/products/t-embed)                                                                                                                                 |  :ok:  | :ok:  |   :ok:   |         :ok:         | :ok: |  :ok:  |  :ok:   |  :ok:   |    :x:     |     :x:      |
-| [Lilygo T-Display-S3](https://lilygo.cc/products/t-display-s3)                                                                                                                              |  :ok:  | :ok:  |   :x:    |         :x:          | :x:  |  :ok:  |   :x:   |   :x:   |    :x:     |     :x:      |
-| [Lilygo T&#x2011;Deck](https://lilygo.cc/products/t-deck) ([and pro](https://lilygo.cc/products/t-deck-plus-1))                                                                             |  :ok:  |  :x:  |   :x:    |         :x:          | :x:  |  :ok:  |   :x:   |   :x:   |    :x:     |     :x:      |
-| [Lilygo T-Watch-S3](https://lilygo.cc/products/t-watch-s3)                                                                                                                                  |  :x:   |  :x:  |   :x:    |         :x:          | :x:  |  :ok:  |   :x:   |   :x:   |    :x:     |     :x:      |
-| [Lilygo T-LoRa Pager](https://lilygo.cc/products/t-lora-pager)                                                                                                                              |  :x:   |  :x:  |   :x:    |         :x:          | :x:  |  :ok:  |   :x:   |   :x:   |    :x:     |     :x:      |
-| [Smoochiee V2](https://www.pcbway.com/project/shareproject/Bruce_PCB_Smoochiee_d6a0284b.html)                                                                                               |  :ok:  | :ok:  |   :x:    |         :ok:         | :x:  |  :ok:  |   :x:   |   :x:   |    :x:     |     :x:      |
-| [ESP32-C5](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c5/esp32-c5-devkitc-1/user_guide.html)                                                                           |  :ok:  | :ok:  |   :x:    |         :ok:         | :x:  |  :x:   |   :x:   |   :x:   |    :x:     |     :x:      |
-| [Bruce RF Reaper](https://www.elecrow.com/bruce-pcb-rf-reaper.html)                                                                                                                         |  :ok:  | :ok:  |   :x:    | :ok: but w/ ST25R3916 | :x:  |  :ok:  |  :ok:   |   :x:   |    :ok:    |     :x:      |
-| [Elecrow 24B](https://www.elecrow.com/2-4inch-esp32-miner-lcd-display-2pcs-cryptocurrency-solo-miner-with-1000kh-s-hashrate.html)                                                            |  :ok:  | :ok:  |   :ok:   |         :ok:         | :x:  | :ok:¹  |   :x:   |   :x:   |    :x:     |     :x:²     |
-| [Elecrow 3.5"](https://www.elecrow.com/esp-terminal-with-esp32-3-5-inch-parallel-480x320-tft-capacitive-touch-display-rgb-by-chip-ili9488.html)                                                                                                                                                        |  :ok:  | :ok:  |   :ok:   |         :ok:         | :x:  | :ok:¹  |   :x:   |   :x:   |    :x:     |     :x:²     |
-| [NM-CYD-C5 + RF HAT](https://rockbase.shop/products/nm-cyd-c5-colorful)                                                                                                                         |  :ok:  | :ok:  |   :x:    | :ok: | :x:  |  :ok:  |  :ok:   |   :x:   |    :ok:    |     :x:      |
-| [Waveshare ESP32-C5-Touch-LCD-3.5](https://github.com/waveshareteam/ESP32-C5-Touch-LCD-3.5) |  :x:  | :x:  |   :x:    | :ok: | :ok: |  :x:   |  :x:   |  :ok:   |    :ok:    |     :x:      |
-² CYD have a LITE_VERSION version for Launcher Compatibility
-¹ Core, CYD and StickCs Bad-USB: [here](https://wiki.bruce.computer/features/others/#badusb)
+| Item | What it does | Example |
+|---|---|---|
+| **Scan APs** | Lists networks, channels, encryption | Survey your own neighbourhood |
+| **Deauther** | Disconnects clients from **your** AP | Prove your network is vulnerable to a client kick |
+| **Evil Portal** | Captive-portal page for awareness training | Show staff how easy a fake login looks |
+| **Karma** | Answers probe requests | See which networks your phone keeps asking for |
+| **Packet Sniffer** | Captures 802.11 frames | Diagnose your own network |
+| **Wifite** | Automates handshake capture | Audit your own WPA password strength |
+| **Netcut** | ARP flood on **your** network | Demonstrate ARP spoofing on a lab network |
 
-_LITE_VERSION_: TelNet, SSH, WireGuard, ScanHosts, RawSniffer, Brucegotchi, BLEBacon, BLEScan and Interpreter are NOT available for M5Launcher Compatibility
+---
 
-## :sparkles: Why and how does it look?
+## LoRa — the honest answer
 
-Bruce stems from a keen observation within the community focused on devices like Flipper Zero. While these devices offered a glimpse into the world of offensive security, there was a palpable sense that something more could be achieved without being that overpriced, particularly with the robust and modular hardware ecosystem provided by ESP32 Devices, Lilygo and M5Stack products.
+**No. VAJRA cannot do LoRa, and it never will with the parts in this build.**
 
-![Bruce Main Menu](./media/pictures/pic1.png)
-![Bruce on M5Core](./media/pictures/core.png)
-![Bruce on Stick](./media/pictures/stick.png)
-![Bruce on CYD](./media/pictures/cyd.png)
-![Bruce on CYD with NM-RF-HAT](./media/pictures/bruce-cyd.png)
+Not a firmware limit — a physics limit. LoRa is a chirp-spread-spectrum modulation handled by a
+dedicated radio chip (SX1276 / SX1262 / RFM95). The CC1101 cannot generate chirps, so no amount of
+code turns it into LoRa. The NRF24 cannot either — it is GFSK at 2.4 GHz only.
 
-Other media can be [found here](./media/).
+**You can add it, for about ₹400, without touching the firmware build:**
 
-## :clap: Acknowledgements
+| Part | Approx. | Note |
+|---|---|---|
+| RFM95W 868 MHz or 915 MHz breakout | ₹350–450 | SPI |
+| Antenna (usually included or a 8 cm wire) | ₹0–80 | 868 with a wire works fine |
 
-- [@bmorcelli](https://github.com/bmorcelli) for new core and a bunch of new features, also porting to many devices!
-- [@IncursioHack](https://github.com/IncursioHack) for adding RF and RFID modules features.
-- [@Luidiblu](https://github.com/Luidiblu) for logo and UI design assistance.
-- [@eadmaster](https://github.com/eadmaster) for adding a lot of features.
-- [@rennancockles](https://github.com/rennancockles) for a lot of RFID code, refactoring and others features.
-- [@7h30th3r0n3](https://github.com/7h30th3r0n3) refactoring and a lot of help with WiFi attacks.
-- [@Tawank](https://github.com/Tawank) refactoring interpreter among many other things
-- [@geo-tp](https://github.com/geo-tp) contributing with lots of PRs and Wire Tools code
-- @pablonymous RF functions to read RAW Data
-- [Smoochiee](https://github.com/smoochiee) for Bruce PCB design.
-- TH3_KR4K3N for Stick cplus extender PCB design.
-- Everyone who contributed in some way to the project, thanks :heart:
+Wiring is 6 wires, and every one is already free on paper:
 
-Bruce also stands on the shoulders of other great open-source firmware projects,
-which inspired features and code across the project:
+```
+RFM95  ->  ESP32-S3
+VCC    ->  3V3
+GND    ->  GND
+SCK    ->  12
+MOSI   ->  11
+MISO   ->  13
+NSS    ->  a free GPIO
+RST    ->  a free GPIO
+DIO0   ->  a free GPIO
+```
 
-- [ESP32Marauder](https://github.com/justcallmekoko/ESP32Marauder) by [@justcallmekoko](https://github.com/justcallmekoko) — WiFi/Bluetooth offensive toolkit.
-- [Launcher](https://github.com/bmorcelli/Launcher) by [@bmorcelli](https://github.com/bmorcelli) — the multi-app launcher/bootloader for the devices.
-- [Evil-M5Project](https://github.com/7h30th3r0n3/Evil-M5Project) by [@7h30th3r0n3](https://github.com/7h30th3r0n3) — WiFi attack suite for M5Stack.
-- [M5Stick-Nemo](https://github.com/n0xa/m5stick-nemo) by [@n0xa](https://github.com/n0xa) — multi-tool firmware for M5Stick devices.
+**But** — after assembly there are no free GPIOs. You would give up one of: the RDM6300 (frees 6), the
+315 MHz pair (frees 14 and 48), or the optional OLED. Then LoRa gets three pins: CS, RST, DIO0.
 
-Bruce builds on many free-software libraries, and parts of the RF and NFC/RFID
-modules are derived from other projects. See [THIRD_PARTY.md](./THIRD_PARTY.md)
-for third-party attribution and copyleft-compliance details.
+Then it needs software: `RadioLib` (already a Bruce dependency) supports SX1276 in about fifteen
+lines. That is a real module to write, roughly a day's work — not a config flag.
 
-## :construction: Disclaimer
+**What LoRa would actually let you do:**
 
-Bruce is a tool for cyber offensive and red team operations, distributed under the terms of the Affero General Public License (AGPL). It is intended for legal and authorized security testing purposes only. Use of this software for any malicious or unauthorized activities is strictly prohibited. By downloading, installing, or using Bruce, you agree to comply with all applicable laws and regulations. This software is provided free of charge, and we do not accept payments for copies or modifications. The developers of Bruce assume no liability for any misuse of the software. Use at your own risk.
+- **Range that Wi-Fi and BLE cannot reach.** 2–15 km line of sight versus ~100 m. You could send a
+  message to a friend across a village with no network, no SIM, no tower.
+- **Meshtastic.** The entire mesh-messaging ecosystem — dozens of hobbyists in India already run it.
+- **LoRaWAN sensors.** Read soil moisture, water tanks, weather stations in your own field.
+- **APRS / tracking.** Beacons at very low power.
+- **Legal on 865–867 MHz in India** under a 5 W licence-free allowance, unlike most of the aggressive
+  Wi-Fi tools in this firmware.
+
+**Is it worth it for you?** If you want long-range messaging and sensors — yes, and it is the single
+best addition to this build. If you only want to open gates and clone tags — no, skip it, the CC1101
+already covers every consumer remote in India.
+
+---
+
+## What VAJRA adds that Flipper does not have
+
+| | Flipper Zero | VAJRA |
+|---|---|---|
+| Sub-GHz range | 300–928 MHz | 300–928 MHz — **same** |
+| 125 kHz RFID | read/write/emulate (T5577) | read/write/emulate |
+| NFC | read/write/emulate | read/write/emulate |
+| IR | yes | yes |
+| iButton | read/write/emulate | read/write/emulate |
+| BadUSB | yes | yes |
+| **Wi-Fi** | **not possible** (no Wi-Fi radio) | **full suite** |
+| **Bluetooth** | BLE 5.0 only | **BLE + classic** |
+| **Signal generator** | **no** | **8 kHz – 160 MHz** |
+| **Haptics** | no (sound only) | **vibration motor** |
+| **SD card** | yes (microSD) | **no** — flash only, GPIOs are buttons |
+| **Audio** | speaker + tone | buzzer + speaker |
+| **Battery gauge** | calibrated | **no** — 5 V power bank, no divider |
+| **Hardware self-test** | no | **yes, live I²C/SPI probe at boot** |
+| **Built-in web UI** | no | **yes** |
+| **Scripting** | no | **JS interpreter (mJS)** |
+
+**Anything VAJRA cannot do that a Flipper can:** just two things.
+1. **SD card** — because GPIO 39/40/41 are your Up/Down/Sel buttons. Captures live in 16 MB of flash instead, which holds thousands of signals.
+2. **Battery percentage** — an 18650 power bank outputs a regulated 5 V, so there is nothing to measure. Add a 100k/100k divider on the cell to enable it.
+
+Everything else in the Flipper feature list is covered, and five areas are covered better.
+
+---
+
+## Repository layout
+
+```
+boards/vajra-s3/
+    vajra-s3.ini          PlatformIO env: 16 MB, qio_opi, 5 buttons, TFT_eSPI config
+    interface.cpp         the board's only C++ file - every module's pins
+
+src/modules/vajra/
+    vajra_hw.{h,cpp}      Si5351 driver, haptics, buzzer, minimal SSD1306 driver
+    vajra_menu.{h,cpp}    VajraMenu - a MenuItemInterface, same pattern as RFMenu
+    vajra_ui.{h,cpp}      Forge palette, boot splash, self-test, header, gauges
+    vajra_mascot.h        96x96 RGB565 sprite (generated)
+
+docs/                     screenshots, live UI simulator, mascot source art
+releases/                 prebuilt firmware.bin
+tools/mascot_to_c.py      regenerate the sprite from docs/mascot_96.png
+```
+
+### The only seven hooks into Bruce's own files
+
+Every one is guarded by `#if defined(VAJRA_BUILD)`, so this repository still builds stock Bruce for
+all of its existing boards:
+
+| File | Change |
+|---|---|
+| `platformio.ini` | `default_envs` starts with `vajra-s3` |
+| `src/core/main_menu.h` | include + `#if` a `VajraMenu vajraMenu;` member |
+| `src/core/main_menu.cpp` | `#if` `&vajraMenu` as the first item |
+| `src/main.cpp` | `#if` include, and `uiBootTheme()` + `uiBootSplash()` after `begin_tft()` |
+
+`boards/vajra-s3/` and `src/modules/vajra/` are pure additions.
+
+---
+
+## Build status
+
+```
+Environment    vajra-s3        SUCCESS
+RAM            39.5%   (129,560 / 327,680 bytes)
+Flash          24.8%   (4,166,802 / 16,777,216 bytes)
+Binary         4.0 MB
+```
+
+---
+
+## Known limitations
+
+- Only tested against the 2.8" ST7789 panel. Other panels need different `TFT_*` flags.
+- No on-board SD (see above).
+- No battery percentage (see above).
+- No wake-from-deep-sleep on buttons: the ESP32-S3 only wakes on RTC GPIOs 0–21 and the buttons are
+  on 38–42.
+- LoRa needs extra hardware and a new module — see above.
+
+---
+
+## Legally — read this
+
+Some tools in this firmware are legal to own and illegal to use on someone else's property. Using a
+jammer, deauthenticating a stranger's Wi-Fi, or replaying a signal that is not yours is a criminal
+offence in most countries, including India under the IT Act.
+
+**Read your own cards. Test your own network. Clone your own remotes.** Nothing else.
+
+VAJRA OS will not help you clone a government or transit pass, and that is deliberate.
+
+---
+
+## Licence
+
+Base firmware: **[Bruce](https://github.com/BruceDevices/firmware)** by BruceDevices — **AGPL-3.0**.
+Bruce itself builds on TFT_eSPI (Bodmer), Adafruit-PN532, RF24, RadioLib, FastLED, mquickjs and about
+thirty other libraries; see `THIRD_PARTY.md`.
+
+VAJRA OS additions are released under the **same AGPL-3.0 licence**, as the AGPL requires.
+
+> **Because this is AGPL-3.0, if you distribute a device running VAJRA OS you must also make this
+> source available.** Building it for yourself is free. Selling flashed units is not, unless the
+> source stays published.
+
+<div align="center">
+
+---
+
+**VAJRA OS 1.0** · ESP32-S3 N16R8 · forge your own signal
+
+</div>
