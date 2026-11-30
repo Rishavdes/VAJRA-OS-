@@ -239,9 +239,23 @@ it into LoRa.
 > **SX1278 LoRa Module Ra-02 433 MHz — ₹349, SKU 1150780, in stock**
 > https://robu.in/product/sx1278-lora-module-ra-02-433mhz-wireless-spread-spectrum-transmission/
 
-**⚠️ No antenna is included** — all four customer reviews and Robu's own QnA confirm it. The board has
-a U.FL/IPEX connector, so budget ₹60–120 for a 433 MHz antenna **or** solder a 17.3 cm wire and accept
-roughly a tenth of the range. Transmitting into nothing can destroy the power amplifier.
+**"433" is a frequency, not an antenna.** 433 MHz is the band the module transmits on. The antenna is
+a **separate part** and it is **not in the box** — Robu's own page says so, and all four reviewers
+complain about it.
+
+The module has a **U.FL / IPEX** socket, so the antenna must plug into that:
+
+| Item | Price | Where |
+|---|---|---|
+| Ra-02 **433 MHz** module, SKU 1150780 | **₹349** | [Robu — in stock](https://robu.in/product/sx1278-lora-module-ra-02-433mhz-wireless-spread-spectrum-transmission/) |
+| **433 MHz antenna with uFL plug** | **₹50** | [Robocraze — in stock](https://robocraze.com/products/433mhz-antenna-with-ufl-connector) |
+
+**₹399 total.** Or solder a **17.3 cm** wire to the U.FL centre pad for ₹0 (quarter-wave; about a tenth
+of the range). Never transmit with no antenna connected — it can destroy the amplifier.
+
+Do **not** buy Robu's ₹69 "Lora Antenna 868mhz": it is the wrong band, and a reviewer on that page
+states it is actually tuned to 1120 MHz at 0.6 dBi. Robu's proper 433 MHz whip (TX433-XPA100, ₹459) is
+out of stock.
 
 **⚠️ The legal catch, which Robu's QnA leaves unanswered:** in India the licence-free LoRa band is
 **865–867 MHz**, not 433. 433 MHz is congested with every gate remote and weather sensor in the
