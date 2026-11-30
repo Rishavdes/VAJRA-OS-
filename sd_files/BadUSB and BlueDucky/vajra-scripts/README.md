@@ -1,6 +1,6 @@
 # VAJRA BadUSB scripts
 
-Thirteen scripts, three levels. Copy this folder to the SD card. On the device:
+Fourteen scripts, three levels. Copy this folder to the SD card. On the device:
 **BadUSB → pick a script → the target gets a keyboard, not a disk.**
 
 DuckyScript is plain text. Open any file here, read it, change it. There is nothing compiled
@@ -56,6 +56,7 @@ tells you what to buy instead.
 | `11-domain-takeover-15min.txt` | the network, not one machine | **one cable → the whole building**, and why the AV never fired |
 | `12-broadcast-all-pcs.txt` | nothing — it only shows a dialog box | **safe**: every PC on the LAN gets a message box, at the same time |
 | `13-lab-full-takeover.txt` | your own lab only | what a real intrusion leaves behind, and how to clean it |
+| `14-user-to-domainadmin.txt` | not knowing the admin password | **the hash is the same on every machine — so take it from the one you can log into** |
 
 ---
 
@@ -164,6 +165,62 @@ not a bug: those machines are the only ones on the network configured correctly.
 
 Script `12` prints exactly this, and only shows a dialog box, so the blast radius is a message
 someone closes.
+
+
+---
+
+## "I know my user password. I do not know the admin password."
+
+This is the most common real position, and it has a real answer.
+
+**The insight:** if every machine shares one administrator password, then the **hash** of that
+password is also the same on every machine. And the hash is sitting in the **SAM database of
+your own PC** — the one you are allowed to log into.
+
+You do not need the password. You need the hash, and you have legitimate access to a place
+where it is stored.
+
+### First, one question
+
+```
+net localgroup administrators
+```
+
+| Your username is in that list | Your username is not in that list |
+|---|---|
+| **You are already a local admin.** Windows runs you with a filtered token until you click UAC. A bypass removes the prompt — **no password needed.** | You are a standard user. A bypass will not help. You need a credential from somewhere. |
+
+**Case A is far more common than people expect.** Try it before assuming you need to steal
+anything.
+
+### The chain, in four steps
+
+```
+1  UAC bypass            -> unfiltered admin token on your own PC   (no password)
+2  service as SYSTEM     -> sc create, reg save SAM + SYSTEM       (no password)
+3  parse on your machine -> impacket-secretsdump -> the NTLM hash
+4  use the hash          -> pass-the-hash, or crack it once
+```
+
+Step 4 is where the shared password becomes expensive for the client:
+
+- **pass the hash** — `psexec -hashes :HASH Administrator@target`. No cracking. Works where the
+  built-in Administrator (RID 500) is enabled, because RID 500 is exempt from UAC remote
+  restrictions.
+- **crack once** — because the hash is identical everywhere, one successful crack gives the real
+  password for **every machine in the building**.
+
+**One hash out of one machine is the whole network**, and the reason is not a bug — it is that
+nobody changed the password after imaging.
+
+### What to put in the report
+
+> A single workstation yielded the NTLM hash of the shared local administrator account. Because
+> that password is identical across all imaged hosts, the hash authenticates to every one of them.
+> No password was cracked and no exploit was used.
+
+The fix is one sentence too: **LAPS**. Every machine gets its own random local admin password,
+stored in AD, so one hash is worth exactly one machine.
 
 
 ---

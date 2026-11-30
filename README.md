@@ -281,7 +281,7 @@ hiding the interesting half.
 
 ## BadUSB scripts
 
-Thirteen DuckyScript files ship on the SD card under
+Fourteen DuckyScript files ship on the SD card under
 [`sd_files/BadUSB and BlueDucky/vajra-scripts/`](sd_files/BadUSB%20and%20BlueDucky/vajra-scripts/).
 Plain text, commented, readable by the person being tested — that is the point.
 
@@ -308,6 +308,7 @@ and says what to replace it with:
 | `11-domain-takeover` | nothing on the host — the *network* | LAPS, SMB signing, and never reusing a local admin password |
 | `12-broadcast-all-pcs` | nothing — a dialog box only | UAC remote restrictions, and why "same password" is not enough |
 | `13-lab-full-takeover` | your own lab only | what a real intrusion leaves behind, and how to clean it |
+| `14-user-to-domainadmin` | not knowing the admin password | one hash out of one machine opens every host — and the fix is LAPS |
 
 ### One laptop is not the target. The network is.
 
