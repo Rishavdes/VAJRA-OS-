@@ -1,0 +1,23 @@
+REM ============================================================
+REM  01 NOTEPAD PING  -  beginner
+REM ============================================================
+REM   What it proves: the HID interface works at all.
+REM   On the target: opens Notepad and types one line.
+REM
+REM   If this does not type, nothing else in this folder will,
+REM   and the problem is the cable, the driver, or the USB mode
+REM   - not the script. Always run this one first.
+REM ============================================================
+
+DELAY 1200
+GUI r
+DELAY 600
+STRING notepad
+DELAY 500
+ENTER
+DELAY 900
+STRINGLN VAJRA was here - HID confirmed
+DELAY 300
+STRINGLN If you are reading this, a $100 device typed it.
+
+REM nothing left running, nothing changed on disk

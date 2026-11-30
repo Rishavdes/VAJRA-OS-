@@ -1,0 +1,38 @@
+REM ============================================================
+REM  03 WINDOWS UNINSTALL PROMPT  -  beginner
+REM ============================================================
+REM   What it proves: a single keystroke combination can remove
+REM   software, and nobody in the room notices.
+REM
+REM   This script is deliberately DESTRUCTIVE-LITE and stops at the
+REM   confirmation dialog. It opens the uninstall list, selects the
+REM   first entry, and clicks nothing further.
+REM
+REM   Use it in a demo to show why USB port locks matter. Do not
+REM   run it on a machine you do not own - the whole point of the
+REM   demo is that the next step is one more keypress away.
+REM ============================================================
+
+DELAY 1200
+GUI r
+DELAY 600
+STRING control appwiz.cpl
+DELAY 500
+ENTER
+DELAY 2500
+
+REM select the first program without uninstalling anything
+TAB
+DELAY 200
+DOWN
+DELAY 200
+
+REM stop here. The confirm dialog is the lesson.
+REM Uncomment the next line only in a lab you own:
+REM ENTER
+REM DELAY 800
+REM ENTER
+
+DELAY 1500
+REM close the window and leave no trace of the demo
+CTRL w
