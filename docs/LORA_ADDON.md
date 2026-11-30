@@ -180,40 +180,45 @@ what most Indian hobbyists use.
 
 ## Wiring
 
-The module is SPI, like everything else on VAJRA, so **it costs 3 new GPIOs**, not 6.
+The module is SPI, like everything else on VAJRA, so it costs **3 GPIOs**, not 6.
 
-```
-Ra-02          ESP32-S3        Note
-VCC    ──────  3V3            1.8-3.7 V only. NEVER 5 V.
-GND    ──────  GND
-SCK    ──────  GPIO 12        shared SPI clock
-MISO   ──────  GPIO 13        shared SPI data in
-MOSI   ──────  GPIO 11        shared SPI data out
-NSS    ──────  GPIO 22        chip select   <- new pin
-RESET  ──────  GPIO 23        reset         <- new pin
-DIO0   ──────  GPIO 24        interrupt     <- new pin
-ANT           U.FL antenna
-```
+### First: GPIO 22 / 23 / 24 do not exist on this board
 
-### Why 22 / 23 / 24 work here
+Those are the standard LoRa pins on other ESP32 boards. On an **ESP32-S3-WROOM-1 N16R8** they are
+not on the header at all — they are inside the module, reserved for the internal flash and octal
+PSRAM. Wiring there does nothing whatsoever.
 
-The ESP32-S3-WROOM-1 N16R8 **does not break out** GPIO 22–25 on its castellated pads — they are
-internal to the module and unused on this part. So on a bare module those three pins are not
-physically reachable, and you have to **remap** three of your existing signals.
+### What is actually available after the main build
 
-Pick the least painful swap:
-
-| Trade away | Frees | Cost |
+| | Pin | Note |
 |---|---|---|
-| **RDM6300 125 kHz** (GPIO 6) | 1 pin | Lose 125 kHz RFID read. Its RX is the only pin that module needs. |
-| **315 MHz receiver** (GPIO 14) | 1 pin | Lose the extra wideband receiver; CC1101 still covers 315. |
-| **PN532 RSTO** (GPIO 21) | 1 pin | Hard-reset of the NFC chip goes away; it still works on power-up reset. |
-| **Buzzer** (GPIO 47) | 1 pin | Keep haptics, lose the beep. |
+| **Free** | **3** | came from the old external-SD chip-select, no longer needed |
+| Tradeable | **21** | PN532 RSTO — the PN532 enumerates on power-up without it |
+| Tradeable | **6** | RDM6300 — but this is the entire 125 kHz reader |
 
-**Recommended:** trade RDM6300 (6), 315 RX (14) and PN532 RSTO (21). You lose the least-used radio
-and keep everything the Flipper actually does.
+Everything else on the header is assigned, and 22–25 are not reachable. That is exactly three.
 
-Full pin table after the swap lives in `docs/PIN_MAP.md`.
+```
+SX1278 / Ra-02        ESP32-S3
+VCC    ──────  3V3          1.8-3.7 V only. NEVER 5 V.
+GND    ──────  GND
+SCK    ──────  GPIO 12      shared SPI clock
+MISO   ──────  GPIO 13      shared SPI data in
+MOSI   ──────  GPIO 11      shared SPI data out
+NSS    ──────  GPIO 3
+RESET  ──────  GPIO 21
+DIO0   ──────  GPIO 6
+ANT           433 MHz spring antenna, or a 17.3 cm wire
+```
+
+### The honest price
+
+**Adding LoRa removes 125 kHz RFID.**
+
+The RDM6300 is a read-only UART reader that needs one pin. Hand that pin to LoRa and there is nowhere
+left to put it — the board is at 100 % utilisation and no pin-sharing trick gets both back.
+
+If 125 kHz access fobs matter more to you than long-range messaging, **do not add LoRa**.
 
 ---
 
@@ -250,7 +255,7 @@ Robu's "15 KM" claim is the chip's datasheet best case, not a promise.
 ```cpp
 #include <RadioLib.h>
 
-SX1278 radio = new Module(/*cs*/ 22, /*dio0*/ 24, /*reset*/ 23, /*dio1*/ RADIOLIB_NC);
+SX1278 radio = new Module(/*cs*/ 3, /*dio0*/ 6, /*reset*/ 21, /*dio1*/ RADIOLIB_NC);
 
 void loraInit() {
     radio.begin(433.0);                    // 866.0 for the 868 MHz board

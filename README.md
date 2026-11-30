@@ -275,18 +275,36 @@ turns it into LoRa.
 It is the one capability a Flipper can never have: 2–15 km line-of-sight messaging with no SIM and no
 tower, Meshtastic, sensor telemetry, APRS beacons.
 
-### Wiring — 3 pins, and three have to be given up
+### Wiring — 3 pins, and this board does not have 3 spare
 
-LoRa is SPI like everything else, so clock and data are shared with the CC1101:
+LoRa is SPI like everything else, so clock and data are shared with the CC1101. It needs three
+GPIOs of its own.
+
+**The obvious choice does not work.** GPIO 22–25 are the usual LoRa pins on other boards, but they
+are **not broken out** on an ESP32-S3-WROOM-1 N16R8 — they are inside the module, reserved for flash
+and octal PSRAM. Wiring there does nothing.
+
+The pin budget after the main build:
+
+| | Pin | Consequence |
+|---|---|---|
+| Free | **3** | comes from the old external-SD chip-select, no longer needed |
+| Trade | **21** | PN532 RSTO — the PN532 enumerates on power-up without it, so no real loss |
+| Trade | **6** | RDM6300 — **this one costs you 125 kHz RFID entirely** |
+
+So:
 
 | Signal | GPIO |
 |---|---|
-| NSS | 22 |
-| RESET | 23 |
-| DIO0 | 24 |
+| NSS | **3** |
+| RESET | **21** |
+| DIO0 | **6** |
 
-GPIO 22–25 are **not broken out** on an ESP32-S3-WROOM-1 N16R8 module, so three existing signals must
-be traded away. Recommended trade: RDM6300 (6), 315 MHz RX (14), PN532 RSTO (21).
+**The honest price: adding LoRa removes 125 kHz RFID.** The RDM6300 is a read-only UART device on a
+single pin; give that pin to LoRa and there is nowhere left to put it. There is no clever trade that
+keeps both — the board is full.
+
+If 125 kHz matters more than long range, do not add LoRa.
 
 ### Two traps
 
