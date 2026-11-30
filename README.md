@@ -356,6 +356,7 @@ docs/
     VAJRA_COMPLETE_WORKINGS.md   every radio, defensive AND offensive use, India legal position
     THREAT_MODEL.md              what this device can do in the wrong hands, and what stops it
     ENGAGEMENT.md                how a card assessment runs: audit, proof, report
+    GAPS.md                      what is refused vs what is simply not written yet
     LORA_ADDON.md                LoRa board choices, antenna traps, wiring, range
     SD_CARD_AND_BATTERY.md       onboard microSD slot wiring, battery divider
     VAJRA_OS_Live_UI.html        interactive simulator

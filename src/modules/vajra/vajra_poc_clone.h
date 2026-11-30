@@ -114,8 +114,14 @@ struct Dump {
     bool complete = false;        // every sector authenticated and read
 };
 
+// A small built-in trial list. Not key recovery - this is the shortlist every deployment
+// should have rotated away from, checked first because it settles the audit in seconds.
+struct TrialKey { uint8_t key[6]; const char *label; };
+constexpr uint8_t kTrialKeyCount = 12;
+extern const TrialKey kTrialKeys[kTrialKeyCount];
+
 // Read every sector whose key we hold. Sectors without a key are recorded, not guessed.
-// `keys` may be null - then only cards with the published default key are readable.
+// `keys` may be null - then the built-in trial list plus the factory key is used.
 Dump readDump(Adafruit_PN532 &nfc, const Engagement &eng, const uint8_t (*keys)[6], uint8_t keyCount);
 
 // Write a dump onto a blank UID-changeable card placed on the reader.

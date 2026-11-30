@@ -52,6 +52,23 @@ bool isProtectedClass(CardClass cls)
 
 } // namespace
 
+// The shortlist. Every one of these ships in sample code, dev kits or a half-finished
+// deployment, and an organisation that has not rotated away from them is not protected.
+const TrialKey kTrialKeys[kTrialKeyCount] = {
+    {{0xFF,0xFF,0xFF,0xFF,0xFF,0xFF}, "FFFFFFFFFFFF (factory)"},
+    {{0xA0,0xA1,0xA2,0xA3,0xA4,0xA5}, "A0A1A2A3A4A5 (NDEF default)"},
+    {{0xD3,0xF7,0xD3,0xF7,0xD3,0xF7}, "D3F7D3F7D3F7 (NDEF config)"},
+    {{0x00,0x00,0x00,0x00,0x00,0x00}, "000000000000"},
+    {{0x4D,0x3A,0x99,0xC3,0x51,0xDD}, "4D3A99C351DD (HID sample)"},
+    {{0x1A,0x98,0x2C,0x7E,0x45,0x9A}, "1A982C7E459A (HID sample)"},
+    {{0xB0,0xB1,0xB2,0xB3,0xB4,0xB5}, "B0B1B2B3B4B5 (transport)"},
+    {{0x71,0x4C,0x5C,0x6C,0x8E,0x1C}, "714C5C6C8E1C"},
+    {{0x5C,0x8F,0xF9,0x6A,0x32,0xB0}, "5C8FF96A32B0"},
+    {{0xAA,0xBB,0xCC,0xDD,0xEE,0xFF}, "AABBCCDDEEFF"},
+    {{0x01,0x02,0x03,0x04,0x05,0x06}, "010203040506"},
+    {{0x12,0x34,0x56,0x78,0x9A,0xBC}, "123456789ABC"},
+};
+
 // =====================================================================================
 //  survey  -  identify, then decide whether we may proceed
 // =====================================================================================
@@ -155,7 +172,12 @@ Dump readDump(
             return false;
         };
 
-        for (uint8_t i = 0; i < keyCount && !authed; i++) authed = attempt(keys[i]);
+        if (keys != nullptr && keyCount > 0) {
+            for (uint8_t i = 0; i < keyCount && !authed; i++) authed = attempt(keys[i]);
+        } else {
+            for (uint8_t i = 0; i < kTrialKeyCount && !authed; i++)
+                authed = attempt(kTrialKeys[i].key);
+        }
         if (!authed) authed = attempt(kFactoryKey);
 
         if (!authed) {
