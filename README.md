@@ -81,7 +81,7 @@ One radio can only tell you what that radio hears. Two radios on the same clock 
 | 4 | **LoRa logger** | SX1278 + DS18B20 + SD | "What is it like 2 km away?" — a field reading that leaves the device |
 | 5 | **NFC → Sub-GHz bridge** | PN532 + CC1101 | "Does this gate check anything?" — a badge tap drives a gate frame |
 | 6 | **Badge + PIN seam** | PN532 + IR | "Are the badge and the keypad actually coupled?" — often they are not |
-| 7 | **LAN recon** | ESP32-S3 Wi-Fi + SD | "What is on this network?" — subnet sweep, open ports, results to CSV |
+| 7 | **LAN recon** | ESP32-S3 Wi-Fi + SD | "What is on this network?" — subnet sweep of 445/22/80/554/23, results to CSV |
 
 ### Why the VNA one matters
 
@@ -332,6 +332,28 @@ machine, because a tool that does both by itself is a weapon rather than a repor
 
 Full notes and the before-you-run checklist:
 [`vajra-scripts/README.md`](sd_files/BadUSB%20and%20BlueDucky/vajra-scripts/README.md)
+
+---
+
+## Free hardware: a dead IP camera
+
+A Zebronics IP camera that stopped working is **a free set of parts and a free lesson**, and the
+lesson comes first:
+
+[`docs/DEAD_CAMERA_TEARDOWN.md`](docs/DEAD_CAMERA_TEARDOWN.md)
+
+**The lesson:** a "dead" camera is usually a dead *sensor*, not a dead computer. The SoC, ethernet
+PHY and Wi-Fi are still running Linux and still answering ports. Power it up, put VAJRA on the
+same router, open **Combo → LAN recon**, and see which of the five ports answer. A camera showing
+**telnet but no RTSP** has a working Linux with default credentials — which is what most dying
+Indian IP cameras look like, and it is a finding you can demonstrate with a device the size of a
+phone.
+
+**The parts:** 12 V 1 A adapter (₹150, powers the whole breadboard), the **IR LED ring** — which
+is a direct IR-blaster upgrade for VAJRA's GPIO 16 through a 2N2222 — the LDR, the microSD slot,
+five tact switches, and the shell. **The shell is the best one:** VAJRA's 240×320 panel and 2.8"
+screen fit inside a camera housing almost exactly, and a camera-shaped object on a desk raises no
+questions.
 
 ---
 

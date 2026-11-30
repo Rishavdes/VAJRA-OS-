@@ -519,11 +519,12 @@ bool runSeamCorrelator(uint32_t timeoutMs, SeamFinding &out)
 // it is that the device can answer "what is on this network" without a laptop, in the room,
 // in under a minute, and write the answer to the SD card.
 //
-// Only four ports are probed, because only four decide what a host IS:
+// Five ports are probed, because five decide what a host IS:
 //   445 SMB      -> a Windows machine that will talk to anyone
 //   22  SSH      -> something Unix, often a switch or a NAS
 //   80  HTTP     -> a web UI, usually a camera or a router
 //   554 RTSP     -> a camera, and cameras are the softest thing on any network
+//   23  TELNET   -> an old camera with a default login prompt and no encryption
 static uint16_t probeHost(uint32_t ip)
 {
     static const struct {
@@ -534,10 +535,11 @@ static uint16_t probeHost(uint32_t ip)
         {22, LAN_SSH},
         {80, LAN_HTTP},
         {554, LAN_RTSP},
+        {23, LAN_TELNET},
     };
 
     uint16_t flags = 0;
-    for (uint8_t i = 0; i < 4; i++) {
+    for (uint8_t i = 0; i < 5; i++) {
         WiFiClient c;
         // 200 ms is generous on a LAN and short enough that a /24 finishes while the
         // tester is still standing there.
@@ -586,7 +588,8 @@ bool runLanScan(LanScan &out)
         h.openPorts = flags;
         out.aliveCount++;
         if (flags & LAN_SMB) out.windowsHosts++;
-        if (flags & LAN_RTSP) out.cameras++;
+        // A camera with a dead video chip often still answers 23 and not 554.
+        if ((flags & LAN_RTSP) || (flags & LAN_TELNET)) out.cameras++;
     }
 
     return true;
@@ -598,18 +601,19 @@ bool saveLanScan(const LanScan &s, const char *path)
     File f = SD.open(path, FILE_WRITE);
     if (!f) return false;
 
-    f.println("ip,smb,ssh,http,rtsp");
+    f.println("ip,smb,ssh,http,rtsp,telnet");
     uint32_t base = s.networkBase;
     for (uint8_t i = 0; i < s.hostCount; i++) {
         const Host &h = s.hosts[i];
         f.printf(
-            "%lu.%lu.%lu.%u,%d,%d,%d,%d\n", (unsigned long)((base >> 24) & 0xFF),
+            "%lu.%lu.%lu.%u,%d,%d,%d,%d,%d\n", (unsigned long)((base >> 24) & 0xFF),
             (unsigned long)((base >> 16) & 0xFF), (unsigned long)((base >> 8) & 0xFF),
             h.lastOctet, (h.openPorts & LAN_SMB) ? 1 : 0, (h.openPorts & LAN_SSH) ? 1 : 0,
-            (h.openPorts & LAN_HTTP) ? 1 : 0, (h.openPorts & LAN_RTSP) ? 1 : 0
+            (h.openPorts & LAN_HTTP) ? 1 : 0, (h.openPorts & LAN_RTSP) ? 1 : 0,
+            (h.openPorts & LAN_TELNET) ? 1 : 0
         );
     }
-    f.println("# only 445/22/80/554 were probed; a closed row does not mean the host is empty");
+    f.println("# only 445/22/80/554/23 were probed; a closed row does not mean the host is empty");
     f.close();
     return true;
 }

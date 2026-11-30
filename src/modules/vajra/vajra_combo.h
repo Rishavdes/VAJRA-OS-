@@ -168,16 +168,18 @@ bool runSeamCorrelator(uint32_t timeoutMs, SeamFinding &out);
 struct Host {
     uint8_t lastOctet = 0;
     bool alive = false;
-    uint16_t openPorts = 0;   // bitmask over the four probes below
+    uint16_t openPorts = 0;   // bitmask over the five probes below
 };
 
-// The four ports that decide what a host is. 445 = Windows/SMB, 22 = SSH,
-// 80/8080 = something with a web UI, 554 = camera.
+// The five ports that decide what a host is. 445 = Windows/SMB, 22 = SSH,
+// 80/8080 = something with a web UI, 554 = camera, 23 = camera or switch that will
+// hand you a login prompt instead of a web form.
 enum LanPort : uint16_t {
     LAN_SMB = 1 << 0,
     LAN_SSH = 1 << 1,
     LAN_HTTP = 1 << 2,
     LAN_RTSP = 1 << 3,
+    LAN_TELNET = 1 << 4,   // 23 - an IP camera with telnet open is an unlocked door
 };
 
 struct LanScan {
