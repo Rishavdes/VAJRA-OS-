@@ -1,0 +1,12 @@
+# VAJRA OS vendors the seven libraries Bruce keeps as git submodules.
+# They are committed as plain directories here, so a plain `git clone`
+# gives you a complete, buildable tree with no `--recursive` step.
+#
+# Upstream sources (unchanged, kept for attribution):
+#   lib/DisplayDrivers     https://github.com/bmorcelli/DisplayDrivers
+#   lib/SensorLib          https://github.com/lewisxhe/SensorLib
+#   lib/XPowersLib         https://github.com/lewisxhe/XPowersLib
+#   lib/ESP32_Button       https://github.com/bmorcelli/ESP32_Button
+#   lib/RotaryEncoder      https://github.com/mathertel/RotaryEncoder
+#   lib/Adafruit-PN532     https://github.com/BruceDevices/Adafruit-PN532_Bruce
+#   lib/Adafruit-BusIO     https://github.com/BruceDevices/Adafruit-BusIO_Bruce
