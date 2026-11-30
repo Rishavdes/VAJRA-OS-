@@ -167,6 +167,9 @@ that it is incremental.
 
 Output: `.pio/build/vajra-s3/firmware.bin`
 
+> No CI is wired up in this repo — upstream Bruce's Actions files build every Bruce env, not
+> `vajra-s3`. See [`docs/CI.md`](docs/CI.md) for a drop-in workflow if you want one.
+
 > Bruce keeps seven libraries as git submodules and they arrive **empty** in a plain clone — that is
 > the single most common build failure. Here they are committed as ordinary folders, so a plain
 > `git clone` gives a complete, buildable tree with no `--recursive`.
