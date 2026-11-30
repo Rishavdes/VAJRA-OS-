@@ -355,6 +355,7 @@ src/modules/vajra/
 docs/
     VAJRA_COMPLETE_WORKINGS.md   every radio, defensive AND offensive use, India legal position
     THREAT_MODEL.md              what this device can do in the wrong hands, and what stops it
+    ENGAGEMENT.md                how a card assessment runs: audit, proof, report
     LORA_ADDON.md                LoRa board choices, antenna traps, wiring, range
     SD_CARD_AND_BATTERY.md       onboard microSD slot wiring, battery divider
     VAJRA_OS_Live_UI.html        interactive simulator
@@ -433,8 +434,27 @@ That rule is what the DESFire and iCLASS audit support in
 that still accepts a shipped default key is a card anyone can clone, and the only way an owner finds
 out is if someone they authorised checked it.
 
-VAJRA OS does not extract keys it was not given, and does not clone a card into a working credential.
-Not because the maths stopped it — because that is not the job.
+**The device finds it. The client verifies it. The owner fixes it. That is the workflow — and a
+finding nobody can demonstrate is not a finding.**
+
+So the offensive side goes one step further than an audit. With the owner present and two consent
+flags set in code, VAJRA will dump a card the client owns and reproduce it on a blank, so the client
+can walk to their own door with the copy and see it open. That is
+[`src/modules/vajra/vajra_poc_clone.cpp`](src/modules/vajra/vajra_poc_clone.cpp), and the full
+engagement model is in [`docs/ENGAGEMENT.md`](docs/ENGAGEMENT.md).
+
+What it still will not do:
+
+- extract a key the assessor was not given
+- write to the original card (code guard 5 refuses if the UID matches)
+- touch an ISO-DEP card — payment, transit, government. Those **cannot** be cloned by handheld
+  equipment; the maths holds. Offering to "demonstrate" there would be selling a client reassurance
+  about a door that is already locked.
+
+The difference matters: a DESFire transit card is protected by cryptography, so the threat does not
+exist. A MIFARE Classic building card is protected by nobody, and the only thing standing between
+the owner and a clone is that they do not know. Taking that unknown away from them, with permission,
+is the job.
 
 ---
 
