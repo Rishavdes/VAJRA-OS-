@@ -225,17 +225,25 @@ ignoring real ones.
 
   Two separate reasons, and they should not be mixed together:
 
-  1. **It is technically out of reach of this hardware and this codebase.** The PN532 has no
-     symmetric-crypto engine, no AES accelerator, and no reliable ISO-DEP / ISO 7816 path. Bruce has
-     no DESFire or iCLASS stack at all — what exists is MIFARE Classic Crypto1 (`src/modules/rfid/
-     crypto1.h`), card UID reads, and raw APDU passthrough. Breaking DESFire is not a menu entry
-     someone forgot to add; there is no code that could do it.
+  1. **The card's contents cannot be copied straight out of it.** DESFire and iCLASS protect their
+     file data behind an authenticated session, and the authentication is a real AES or 3DES
+     challenge-response — not a password on the wire. Recovering the key without having it requires
+     power or EM side-channel work with a lab oscilloscope, which is a different class of equipment
+     from a handheld.
 
-  2. **It is deliberately out of scope.** The project rule is: read what is yours. Cloning a
-     government or transit pass is refused on purpose, not because the maths defeated us.
+     What *does* work on this hardware, and is implemented in `src/modules/vajra/vajra_nfc_crypto.cpp`:
+     identifying the card (GetVersion), enumerating its applications, and testing whether it still
+     accepts a **shipped default key**. Default keys are the actual weakness in most deployments, and
+     that is what an owner needs told.
 
-  Be honest about which is which. If someone later built a DESFire stack on different hardware,
-  reason 1 would stop applying — reason 2 would not.
+  2. **Cloning into a working credential is out of scope.** Reading a card, enumerating it, and
+     auditing whether its keys are still the factory defaults is *in* scope and implemented —
+     see `src/modules/vajra/vajra_nfc_crypto.cpp`. Producing a usable clone of a transit or
+     government pass is not, regardless of how the maths goes.
+
+  Be honest about the split. The audit exists precisely because a card that still accepts a shipped
+  default key is cloneable by anyone, and the only way an owner discovers that is if someone they
+  authorised checked it first.
 - **Defeat rolling-code car remotes** in any practical way. Capturing the code is easy; using it is
   not, because the receiver moves on after one use.
 - **Crack a good WPA2 password.** With a 20-character passphrase, offline cracking is not a

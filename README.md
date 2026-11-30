@@ -405,15 +405,36 @@ Binary         4.0 MB
   spectrum screen's hardware pulse counter.
 - **125 kHz is read-only.** The RDM6300 cannot write a T5577.
 
-## Legally — read this
+## Legally — and why this stays offensive
 
 Some tools in this firmware are legal to own and illegal to use on someone else's property. Using a
 jammer, deauthenticating a stranger's Wi-Fi, or replaying a signal that is not yours is a criminal
 offence in most countries, including India under the IT Act.
 
-**Read your own cards. Test your own network. Clone your own remotes.** Nothing else.
+**That is not a reason to remove the offensive side of this device.** A security tool with only the
+defensive half is a tool that cannot find anything — and the person attacking you is not waiting for
+you to catch up. The capabilities stay, all of them, because an authorised tester who cannot reproduce
+an attack cannot prove a system is defended against it.
 
-VAJRA OS will not help you clone a government or transit pass, and that is deliberate.
+What the line actually is:
+
+| Fine | Not fine |
+|---|---|
+| Reading your own cards | Reading someone else's |
+| Auditing your own Wi-Fi | Deauthenticating a stranger's |
+| Cloning your own gate remote | Opening a gate that is not yours |
+| Telling an owner what you found and handing over the report | Using what you found |
+| Testing on hardware you own or have written permission to test | Testing anything else |
+
+**The device finds it. The owner fixes it. That is the whole workflow.**
+
+That rule is what the DESFire and iCLASS audit support in
+[`src/modules/vajra/vajra_nfc_crypto.cpp`](src/modules/vajra/vajra_nfc_crypto.cpp) exists for: a card
+that still accepts a shipped default key is a card anyone can clone, and the only way an owner finds
+out is if someone they authorised checked it.
+
+VAJRA OS does not extract keys it was not given, and does not clone a card into a working credential.
+Not because the maths stopped it — because that is not the job.
 
 ---
 
