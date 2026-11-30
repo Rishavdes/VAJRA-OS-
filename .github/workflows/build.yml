@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  vajra-s3:
+    name: VAJRA OS / vajra-s3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini', 'boards/vajra-s3/vajra-s3.ini') }}
+          restore-keys: pio-${{ runner.os }}-
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Build vajra-s3
+        run: pio run -e vajra-s3
+
+      - name: Report size
+        run: |
+          ls -lh .pio/build/vajra-s3/firmware.bin
+          ls -lh Bruce-vajra-s3.bin || true
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: VAJRA_OS_v1.0_vajra-s3
+          path: |
+            .pio/build/vajra-s3/firmware.bin
+            Bruce-vajra-s3.bin
+          retention-days: 90

@@ -26,6 +26,3 @@ lib/mquickjs_headers/mqjs_stdlib_generator.exe
 .ai
 
 # VAJRA: prebuilt firmware is published in releases/ on purpose
-# Bruce's upstream CI workflows are removed here - they build every Bruce env, not vajra-s3,
-# and pushing them needs a token with 'workflow' scope. See docs/CI.md
-.github/workflows/
