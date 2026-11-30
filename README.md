@@ -354,6 +354,7 @@ src/modules/vajra/
 
 docs/
     VAJRA_COMPLETE_WORKINGS.md   every radio, defensive AND offensive use, India legal position
+    THREAT_MODEL.md              what this device can do in the wrong hands, and what stops it
     LORA_ADDON.md                LoRa board choices, antenna traps, wiring, range
     SD_CARD_AND_BATTERY.md       onboard microSD slot wiring, battery divider
     VAJRA_OS_Live_UI.html        interactive simulator
