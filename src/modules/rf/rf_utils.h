@@ -29,6 +29,11 @@ int find_pulse_index(const std::vector<int> &indexed_durations, int duration);
 uint64_t crc64_ecma(const std::vector<int> &data);
 
 void addToRecentCodes(struct RfCodes rfcode);
+
+// The recorder's own history. Exposed so other modules can analyse real captures
+// instead of having to re-record them - the RF Audit rolling-code check is the first
+// caller, and it is useless without this.
+extern std::vector<struct RfCodes> recent_rfcodes;
 struct RfCodes selectRecentRfMenu();
 bool setMHZMenu();
 void rf_range_selection(float currentFrequency = 0.0);

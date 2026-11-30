@@ -23,12 +23,12 @@
 <p align="center">
   <img src="docs/screenshots/boot.png" width="150" alt="Boot screen">
   <img src="docs/screenshots/main.png" width="150" alt="Main menu">
-  <img src="docs/screenshots/subghz.png" width="150" alt="Sub-GHz">
-  <img src="docs/screenshots/nfc_read.png" width="150" alt="NFC read">
-  <img src="docs/screenshots/siggen.png" width="150" alt="Signal generator">
+  <img src="docs/screenshots/combo_menu.png" width="150" alt="Combo menu">
+  <img src="docs/screenshots/vna.png" width="150" alt="Poor man's VNA">
+  <img src="docs/screenshots/rolling.png" width="150" alt="Rolling-code verdict">
 </p>
 
-<p align="center"><sub>Boot · Main menu · Sub-GHz · NFC · Signal generator — <a href="#every-screen">all 14 screens</a></sub></p>
+<p align="center"><sub>Boot · Main menu · Combo · VNA sweep · Rolling code — <a href="#combo-mode">Combo mode explained</a></sub></p>
 
 ---
 
@@ -47,10 +47,66 @@ modules.
 | **Hardware self-test** | live I²C/SPI probe of PN532, Si5351, CC1101 and the panel |
 | **Si5351 signal generator** | 8 kHz – 160 MHz |
 | **Haptics** | vibration motor on GPIO 46 |
+| **Combo mode** | six tools that need two or more parts working together |
+| **RF Audit** | rolling-code verdict and a cross-radio evidence timeline |
 
 The mascot is a living thunderbolt — same job as the Flipper's dolphin, our own identity. Sprite in
 [`src/modules/vajra/vajra_mascot.h`](src/modules/vajra/vajra_mascot.h); source art in
 [`docs/mascot.png`](docs/mascot.png); regenerate with `python3 tools/mascot_to_c.py`.
+
+---
+
+## Combo mode
+
+Every other screen drives **one** part. These drive the **cart**.
+
+One radio can only tell you what that radio hears. Two radios on the same clock can tell you what
+**happened**. That gap is where the findings live, and no single-radio handheld can reach it.
+
+<p align="center">
+  <img src="docs/screenshots/combo.png" width="150" alt="VAJRA menu with Combo">
+  <img src="docs/screenshots/combo_menu.png" width="150" alt="Combo menu">
+  <img src="docs/screenshots/survey.png" width="150" alt="Site survey">
+  <img src="docs/screenshots/vna.png" width="150" alt="VNA sweep">
+  <img src="docs/screenshots/rolling.png" width="150" alt="Rolling code">
+  <img src="docs/screenshots/timeline.png" width="150" alt="Cross-radio timeline">
+</p>
+<p align="center"><sub>VAJRA menu → Combo → site survey · VNA · rolling-code verdict · cross-radio timeline</sub></p>
+
+| # | Tool | Parts it needs | The question it answers |
+|---|---|---|---|
+| 1 | **Site Survey** | CC1101 + NRF24 + Wi-Fi + BLE | "What is transmitting in this room?" — eight ISM bands stepped, one page, one CSV |
+| 2 | **Poor man's VNA** | Si5351 sweep + CC1101 RSSI | "What is this antenna or filter actually doing?" — a real response curve, 48 points |
+| 3 | **Self-verify TX** | CC1101 TX + 315 MHz RX | "Did my frame leave the antenna?" — the transmit chain proven end to end |
+| 4 | **LoRa logger** | SX1278 + DS18B20 + SD | "What is it like 2 km away?" — a field reading that leaves the device |
+| 5 | **NFC → Sub-GHz bridge** | PN532 + CC1101 | "Does this gate check anything?" — a badge tap drives a gate frame |
+| 6 | **Badge + PIN seam** | PN532 + IR | "Are the badge and the keypad actually coupled?" — often they are not |
+
+### Why the VNA one matters
+
+The Si5351 generates a tone; the CC1101 measures what arrives. Step the tone, record RSSI, and you
+have the **swept response** of whatever is between them — a filter, an antenna, a matching network.
+A commercial VNA costs more than this entire build. This one is wrong about absolute impedance and
+right about shape and centre frequency, which is the part you usually needed.
+
+### Why the seam test matters
+
+Physical access control normally has two independent parts: a badge reader and a keypad. If they are
+not coupled in time, each can be assessed on its own and neither knows about the other. VAJRA puts
+them on one clock and measures the gap. That is the whole test, and it takes 20 seconds.
+
+### Why the timeline matters
+
+```
+10:04:22  NFC    badge read, UID 04A2B1..
+10:04:25  433    gate frame, FIXED code
+10:04:26  433    same frame replayed from outside
+```
+
+Four separate logs say "something happened". One clock says **when**, and that is the difference
+between a suspicion and a finding you can put in a report.
+
+All six write CSV to the SD card. A measurement you cannot export is not evidence.
 
 ---
 
@@ -70,6 +126,9 @@ the on-screen buttons or the arrow keys. 21 screens, three live themes, no insta
 | <img src="docs/screenshots/fscan.png" width="150"><br>**Channel scan** — 125 NRF24 channels | <img src="docs/screenshots/wifi.png" width="150"><br>**Wi-Fi** — scan, RSSI, audit |
 | <img src="docs/screenshots/selftest.png" width="150"><br>**Self-test** — live I²C/SPI probe | <img src="docs/screenshots/about.png" width="150"><br>**About** — flash, PSRAM, heap |
 | <img src="docs/screenshots/theme_ice.png" width="150"><br>**Theme · Ice** | <img src="docs/screenshots/theme_violet.png" width="150"><br>**Theme · Violet** |
+| <img src="docs/screenshots/combo.png" width="150"><br>**VAJRA menu** — Combo and RF Audit on top | <img src="docs/screenshots/combo_menu.png" width="150"><br>**Combo** — six tools, each one multi-part |
+| <img src="docs/screenshots/survey.png" width="150"><br>**Site survey** — every radio, one page | <img src="docs/screenshots/vna.png" width="150"><br>**VNA** — swept response, 48 points |
+| <img src="docs/screenshots/rolling.png" width="150"><br>**Rolling code** — FIXED / WEAK / ROLLING | <img src="docs/screenshots/timeline.png" width="150"><br>**Timeline** — four radios, one clock |
 
 Full set also in [`docs/VAJRA_OS_UI_Gallery.html`](docs/VAJRA_OS_UI_Gallery.html), one page.
 

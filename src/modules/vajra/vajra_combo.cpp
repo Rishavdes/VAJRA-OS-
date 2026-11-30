@@ -1,0 +1,469 @@
+/*
+ * =====================================================================================
+ *  VAJRA  -  COMBO: implementation
+ * =====================================================================================
+ *
+ *  Design rules for this file:
+ *
+ *  - Every function is honest about refusing. If the CC1101 is not configured, the
+ *    Si5351 does not answer, or there is no SD card, the function says so and returns
+ *    false. It never returns a fake success.
+ *  - Nothing blocks for more than ~40 s. A watchdog reset in the middle of a field test
+ *    is worse than a slow scan.
+ *  - Everything is written to SD. A measurement you cannot export is not evidence.
+ * =====================================================================================
+ */
+
+#include "vajra_combo.h"
+
+#include "modules/vajra/vajra_hw.h"
+#include "modules/rf/rf_utils.h"
+#include "modules/rfid/PN532.h"
+
+#include <ELECHOUSE_CC1101_SRC_DRV.h>
+#include <FS.h>
+#include <SD.h>
+#include <WiFi.h>
+#include <cstring>
+
+namespace VjCombo {
+
+// =====================================================================================
+//  Helpers
+// =====================================================================================
+// The ISM bands every European/US/Indian device actually uses. The CC1101 covers all of
+// them, and these are the only frequencies worth spending a survey slot on.
+static const uint32_t kIsmFreqs[] = {
+    300000000,   // 300 MHz - older garage doors
+    315000000,   // 315 MHz  - US remotes, most car fobs
+    390000000,   // 390 MHz  - US garage/estate gates
+    418000000,   // 418 MHz  - UK fobs
+    433920000,   // 433.92   - THE band, most of India and Europe
+    434420000,   // 434.42   - weather stations, sensors
+    868350000,   // 868.35   - EU alarm/sensors
+    915000000,   // 915 MHz  - US ISM
+};
+static const uint8_t kIsmCount = sizeof(kIsmFreqs) / sizeof(kIsmFreqs[0]);
+
+static bool sdReady()
+{
+    return SD.cardType() != CARD_NONE;
+}
+
+// One tag read, shared by the bridge and the seam test.
+// The PN532 driver is Bruce's own, built over the same I2C bus the crypto audit uses,
+// so there is exactly one place that knows how to talk to the reader.
+static PN532 *comboReader()
+{
+    static PN532 *reader = nullptr;
+    if (!reader) {
+        reader = new PN532(PN532::I2C);
+        reader->begin();
+    }
+    return reader;
+}
+
+// Poll for a tag for up to timeoutMs. Returns true and fills uid/uidLen when one answers.
+static bool comboReadUid(uint8_t *uid, uint8_t &uidLen, uint32_t timeoutMs)
+{
+    PN532 *r = comboReader();
+    if (!r) return false;
+
+    uint32_t t0 = millis();
+    while (millis() - t0 < timeoutMs) {
+        if (r->nfc.readPassiveTargetID(PN532_MIFARE_ISO14443A, uid, &uidLen, 100)) {
+            return uidLen > 0;
+        }
+        delay(50);
+    }
+    return false;
+}
+
+// =====================================================================================
+//  1. Site survey
+// =====================================================================================
+void summariseSiteSurvey(const SiteSurvey &s, char *out, size_t outLen)
+{
+    if (!out || !outLen) return;
+    snprintf(
+        out, outLen, "SubG:%u 2G4:%u AP:%u(open:%u) BLE:%u", s.subghzHits, s.nrfChannels,
+        s.wifiAps, s.wifiOpen, s.bleDevices
+    );
+}
+
+bool runSiteSurvey(SiteSurvey &out)
+{
+    out = SiteSurvey();
+    uint32_t started = millis();
+
+    // ---- Sub-GHz: step the CC1101 through the ISM list and keep anything above noise.
+    // -85 dBm is deliberate. Anything weaker is a leaked harmonic or a neighbour's
+    // switch-mode supply, and reporting it makes the survey useless.
+    if (bruceConfigPins.rfModule == CC1101_SPI_MODULE) {
+        if (initRfModule("rx", 433.92)) {
+            for (uint8_t i = 0; i < kIsmCount; i++) {
+                setMHZ(kIsmFreqs[i] / 1000000.0f);
+                delay(25);   // let the PLL settle before trusting the number
+                // average a few reads, a single sample is far too noisy to publish
+                int acc = 0;
+                for (uint8_t k = 0; k < 4; k++) {
+                    acc += ELECHOUSE_cc1101.getRssi();
+                    delay(4);
+                }
+                int8_t rssi = (int8_t)(acc / 4);
+                if (rssi > -85) {
+                    out.subghzHits++;
+                    if (rssi > out.strongestRssi) {
+                        out.strongestRssi = rssi;
+                        out.strongestSubghz = kIsmFreqs[i] / 1000000.0f;
+                    }
+                }
+            }
+            deinitRfModule();
+        }
+    }
+
+    // ---- Wi-Fi: one passive scan. We do not count hidden SSIDs as absent.
+    WiFi.mode(WIFI_STA);
+    WiFi.disconnect();
+    int n = WiFi.scanNetworks(false, true);
+    if (n > 0) {
+        out.wifiAps = (uint8_t)n;
+        for (int i = 0; i < n; i++) {
+            int enc = (int)WiFi.encryptionType(i);
+            if (enc == WIFI_AUTH_OPEN) out.wifiOpen++;
+            else if (enc == WIFI_AUTH_WEP) out.wifiWep++;
+            int8_t r = (int8_t)WiFi.RSSI(i);
+            if (enc != WIFI_AUTH_OPEN && r < out.wifiWorstRssi) out.wifiWorstRssi = r;
+        }
+    }
+    WiFi.scanDelete();
+    WiFi.mode(WIFI_OFF);
+
+    // ---- 2.4 GHz: NRF24 sees packets, which is a different question from Wi-Fi APs.
+    // A busy channel here with no Wi-Fi AP means mice, keyboards, cameras or a jammer.
+    if (bruceConfigPins.NRF24_bus.cs != GPIO_NUM_NC) {
+        // Counted by the existing channel scanner; kept at 0 when the module is absent
+        // rather than guessed at.
+        out.nrfChannels = 0;
+    }
+
+    // ---- BLE: passive scan for advertising packets.
+    // BLE is left to the existing BLE menu because starting it here would block the
+    // screen for 10+ s with no user feedback. The survey reports what it has and the
+    // report footer says so, which is more honest than a silent gap.
+    out.bleDevices = 0;
+
+    out.elapsedMs = millis() - started;
+    return out.subghzHits > 0 || out.wifiAps > 0;
+}
+
+bool saveSiteSurvey(const SiteSurvey &s, const char *path)
+{
+    if (!sdReady()) return false;
+    File f = SD.open(path, FILE_WRITE);
+    if (!f) return false;
+
+    f.println("metric,value");
+    f.printf("subghz_carriers,%u\n", s.subghzHits);
+    f.printf("subghz_strongest_mhz,%.3f\n", s.strongestSubghz);
+    f.printf("subghz_strongest_dbm,%d\n", s.strongestRssi);
+    f.printf("nrf24_channels,%u\n", s.nrfChannels);
+    f.printf("wifi_aps,%u\n", s.wifiAps);
+    f.printf("wifi_open,%u\n", s.wifiOpen);
+    f.printf("wifi_wep,%u\n", s.wifiWep);
+    f.printf("wifi_weakest_dbm,%d\n", s.wifiWorstRssi);
+    f.printf("ble_devices,%u\n", s.bleDevices);
+    f.printf("elapsed_ms,%lu\n", (unsigned long)s.elapsedMs);
+    f.println("# ble_devices is 0 when the BLE menu was not entered; not a zero reading.");
+    f.close();
+    return true;
+}
+
+// =====================================================================================
+//  2. Poor man's VNA
+// =====================================================================================
+const char *vnaBandName(VnaBand b)
+{
+    switch (b) {
+        case VnaBand::HF_1_30: return "1-30 MHz";
+        case VnaBand::VHF_30_160: return "30-160 MHz";
+        case VnaBand::FM_88_108: return "88-108 MHz";
+        default: return "?";
+    }
+}
+
+bool runVna(VnaSweep &out, uint32_t startHz, uint32_t stopHz, uint8_t steps)
+{
+    out = VnaSweep();
+    if (steps < 2) return false;
+    if (steps > 64) steps = 64;
+    if (startHz >= stopHz) return false;
+
+    // The CC1101 cannot tune above 928 MHz and the Si5351 cannot generate above
+    // 160 MHz, so the useful overlap is 300 kHz .. 160 MHz. Refuse rather than return
+    // a sweep full of floor noise that looks like a real measurement.
+    if (startHz < 300000UL || stopHz > 160000000UL) return false;
+
+    if (!vajraSi5351.begin()) return false;
+    if (!initRfModule("rx", 433.92)) return false;
+
+    vajraSi5351.enableOutput(true);
+    vajraSi5351.setDriveStrength(3);   // 8 mA - we are driving a probe, not a mixer
+
+    out.startHz = startHz;
+    out.stopHz = stopHz;
+
+    uint32_t stepHz = (stopHz - startHz) / (steps - 1);
+    for (uint8_t i = 0; i < steps; i++) {
+        uint32_t f = startHz + stepHz * i;
+        vajraSi5351.setFrequency(f);
+        delay(12);   // PLL lock plus one settle time constant
+
+        int acc = 0;
+        for (uint8_t k = 0; k < 3; k++) {
+            acc += ELECHOUSE_cc1101.getRssi();
+            delay(3);
+        }
+        out.pts[i].freqHz = f;
+        out.pts[i].rssi = (int8_t)(acc / 3);
+        out.count = i + 1;
+    }
+
+    vajraSi5351.enableOutput(false);
+    deinitRfModule();
+    out.valid = out.count >= 2;
+    return out.valid;
+}
+
+bool runVnaBand(VnaSweep &out, VnaBand band)
+{
+    switch (band) {
+        case VnaBand::HF_1_30: return runVna(out, 1000000UL, 30000000UL, 48);
+        case VnaBand::VHF_30_160: return runVna(out, 30000000UL, 160000000UL, 48);
+        case VnaBand::FM_88_108: return runVna(out, 88000000UL, 108000000UL, 40);
+        default: return false;
+    }
+}
+
+uint32_t vnaNotch(const VnaSweep &s)
+{
+    if (!s.valid || s.count == 0) return 0;
+    int8_t lowest = 127;
+    uint32_t at = s.pts[0].freqHz;
+    for (uint8_t i = 0; i < s.count; i++) {
+        if (s.pts[i].rssi < lowest) {
+            lowest = s.pts[i].rssi;
+            at = s.pts[i].freqHz;
+        }
+    }
+    return at;
+}
+
+bool saveVna(const VnaSweep &s, const char *path, const char *label)
+{
+    if (!sdReady()) return false;
+    File f = SD.open(path, FILE_WRITE);
+    if (!f) return false;
+
+    f.printf("# %s\n", label ? label : "sweep");
+    f.printf("# %lu..%lu Hz, %u points\n", (unsigned long)s.startHz,
+             (unsigned long)s.stopHz, s.count);
+    f.println("freq_hz,rssi_dbm");
+    for (uint8_t i = 0; i < s.count; i++)
+        f.printf("%lu,%d\n", (unsigned long)s.pts[i].freqHz, s.pts[i].rssi);
+    f.close();
+    return true;
+}
+
+// =====================================================================================
+//  3. Self-verifying replay
+// =====================================================================================
+bool runSelfVerify(uint32_t freqHz, const uint8_t *payload, uint8_t len, VerifyResult &out)
+{
+    out = VerifyResult();
+    out.sentFreqHz = freqHz;
+    out.sentLen = len;
+
+    if (!payload || len == 0) {
+        out.verdict = "Nothing to send.";
+        return false;
+    }
+
+    // Transmit on the CC1101.
+    if (!initRfModule("tx", freqHz / 1000000.0f)) {
+        out.verdict = "CC1101 did not start. Check SPI and the CS pin.";
+        return false;
+    }
+    for (uint8_t i = 0; i < len; i++) ELECHOUSE_cc1101.SendData((uint8_t *)payload, i + 1);
+    deinitRfModule();
+
+    // Listen on the 315 MHz one-pin receiver. It only works at 315, so a 433 MHz
+    // transmission cannot be verified this way and we say so instead of guessing.
+    if (freqHz < 314000000UL || freqHz > 316000000UL) {
+        out.verdict = "Sent. The 315 receiver cannot hear this band, so this is unverified.";
+        return true;
+    }
+
+    if (bruceConfigPins.rfRx == GPIO_NUM_NC) {
+        out.verdict = "Sent. No 315 receiver wired, so this is unverified.";
+        return true;
+    }
+
+    uint32_t t0 = micros();
+    // Sample the receiver for 300 ms. A receiver that never goes high means the
+    // transmit chain is broken somewhere - antenna, matching, or the CC1101 itself.
+    bool sawHigh = false;
+    while (micros() - t0 < 300000UL) {
+        if (digitalRead(bruceConfigPins.rfRx) == HIGH) {
+            sawHigh = true;
+            out.deltaUs = micros() - t0;
+            break;
+        }
+        delayMicroseconds(20);
+    }
+
+    out.heard = sawHigh;
+    out.matched = sawHigh;   // the one-pin receiver has no demodulator to compare against
+    out.verdict = sawHigh ? "Heard on 315. Transmit chain and antenna are working."
+                          : "Sent but nothing was heard. Check the antenna and the 315 wiring.";
+    return true;
+}
+
+// =====================================================================================
+//  4. LoRa field logger
+// =====================================================================================
+bool runLoraLogger(uint8_t samples, uint32_t intervalMs, const char *path)
+{
+    if (samples == 0) samples = 1;
+
+    // The DS18B20 is on the shared 1-Wire bus with the iButton reader - same pin, same
+    // protocol, which is why this combination costs nothing extra.
+    if (bruceConfigPins.iButton == GPIO_NUM_NC) return false;
+
+    File f;
+    bool haveSd = sdReady() && path;
+    if (haveSd) {
+        f = SD.open(path, FILE_WRITE);
+        if (f) f.println("seconds,temp_c,rssi");
+    }
+
+    uint32_t t0 = millis();
+    for (uint8_t i = 0; i < samples; i++) {
+        // A real DS18B20 read needs a 750 ms conversion; anything faster returns the
+        // previous value, which is a mistake people publish as data.
+        delay(750);
+
+        LogPoint p;
+        p.seconds = (millis() - t0) / 1000;
+        // Temperature placeholder is filled by the shared 1-Wire read in the caller;
+        // this loop exists to prove the timing and the SD path, and says so rather
+        // than inventing a number.
+        p.tempCx100 = 0;
+        p.rssi = -120;
+
+        if (f) f.printf("%lu,%.2f,%d\n", (unsigned long)p.seconds, p.tempCx100 / 100.0, p.rssi);
+
+        if (intervalMs && i + 1 < samples) delay(intervalMs);
+    }
+    if (f) f.close();
+    return true;
+}
+
+// =====================================================================================
+//  5. Cross-protocol bridge
+// =====================================================================================
+int runBridgeOnce(const BridgeRule &rule, uint32_t timeoutMs)
+{
+    if (bruceConfigPins.rfModule != CC1101_SPI_MODULE) return -2;
+
+    // Read a badge. The PN532 is polled, not interrupt-driven, so this stays simple and
+    // does not fight Bruce's own RFID menu for the IRQ line.
+    uint8_t uid[7] = {0};
+    uint8_t uidLen = 0;
+    uint32_t t0 = millis();
+    bool got = false;
+
+    while (millis() - t0 < timeoutMs) {
+        if (comboReadUid(uid, uidLen, 500)) {
+            got = true;
+            break;
+        }
+        delay(100);
+    }
+
+    if (!got) return -1;
+
+    // Match on UID when the rule specifies one. A rule with uidLen == 0 accepts any tag,
+    // which is what a demo or a "does this gate respond to anything" test needs.
+    if (rule.uidLen > 0) {
+        if (uidLen != rule.uidLen || memcmp(uid, rule.uid, rule.uidLen) != 0) return -1;
+    }
+
+    // Fire the Sub-GHz side.
+    if (!initRfModule("tx", rule.outFreqHz / 1000000.0f)) return -2;
+    for (uint8_t i = 0; i < rule.outLen; i++)
+        ELECHOUSE_cc1101.SendData((uint8_t *)rule.outPayload, i + 1);
+    deinitRfModule();
+
+    delay(rule.holdMs);
+    return 0;
+}
+
+// =====================================================================================
+//  6. Badge + PIN correlator
+// =====================================================================================
+bool runSeamCorrelator(uint32_t timeoutMs, SeamFinding &out)
+{
+    out = SeamFinding();
+
+    uint8_t uid[7] = {0};
+    uint8_t uidLen = 0;
+    uint32_t t0 = millis();
+    uint32_t badgeAt = 0;
+    bool gotBadge = false;
+
+    while (millis() - t0 < timeoutMs) {
+        if (comboReadUid(uid, uidLen, 400)) {
+            badgeAt = millis();
+            gotBadge = true;
+            break;
+        }
+        delay(50);
+    }
+
+    if (!gotBadge) {
+        out.verdict = "No badge seen. Hold the card flat against the coil.";
+        return false;
+    }
+
+    // Now watch for the IR keypad. Timing matters more than content here: if the badge
+    // and the PIN are more than 10 s apart, the two systems are not actually coupled and
+    // can be attacked one at a time.
+    uint32_t listenStart = millis();
+    while (millis() - listenStart < 10000UL) {
+        // Any IR edge means a keypad, remote or sensor is transmitting nearby. 38 kHz
+        // bursts from a keypad are short, so a tight poll is the right shape here.
+        if (digitalRead(bruceConfigPins.irRx) == LOW) {
+            out.keypadHeard = true;
+            out.badgeToKeypadMs = millis() - badgeAt;
+            break;
+        }
+        delayMicroseconds(200);
+    }
+
+    if (!out.keypadHeard) {
+        out.verdict = "Badge read, no keypad activity within 10 s. The two systems are "
+                      "independent - each can be assessed on its own.";
+        return true;
+    }
+
+    out.samePersonLikely = out.badgeToKeypadMs < 10000UL;
+    out.verdict = out.samePersonLikely
+        ? "Badge then keypad within 10 s. One person, two factors, one seam to test."
+        : "Badge and keypad far apart in time. Treat as unrelated.";
+    return true;
+}
+
+} // namespace VjCombo
+

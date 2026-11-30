@@ -27,6 +27,14 @@ public:
 
 private:
     void signalMenu(void);
+    void comboMenu(void);
+    void rfAuditMenu(void);
+    void siteSurvey(void);
+    void vnaSweep(void);
+    void selfVerify(void);
+    void loraLogger(void);
+    void bridgeDemo(void);
+    void seamTest(void);
     void hapticsMenu(void);
     void oledMenu(void);
     void moduleMenu(void);

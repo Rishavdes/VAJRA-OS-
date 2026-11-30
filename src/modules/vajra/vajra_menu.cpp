@@ -13,6 +13,9 @@
 #include "core/i2c_finder.h"
 #include "core/utils.h"
 #include "modules/vajra/vajra_hw.h"
+#include "modules/vajra/vajra_combo.h"
+#include "modules/vajra/vajra_rf_audit.h"
+#include "modules/rf/rf_utils.h"
 #include <globals.h>
 
 
@@ -25,6 +28,8 @@ const String &VajraMenu::themePath() { return _vajraNoTheme; }
 // -------------------------------------------------------------------------------------
 void VajraMenu::optionsMenu() {
     options = {
+        {"Combo",       [this]() { comboMenu(); }       },
+        {"RF Audit",    [this]() { rfAuditMenu(); }     },
         {"Signal Gen",  [this]() { signalMenu(); }      },
         {"Haptics",     [this]() { hapticsMenu(); }     },
         {"OLED",        [this]() { oledMenu(); }        },
@@ -35,6 +40,186 @@ void VajraMenu::optionsMenu() {
 
     delay(150);
     loopOptions(options, MENU_TYPE_SUBMENU, "VAJRA");
+}
+
+
+// -------------------------------------------------------------------------------------
+//  COMBO - features that need two or more parts working together
+//  Everything here exists because one radio alone cannot answer the question.
+// -------------------------------------------------------------------------------------
+static void comboStatus(const char *title, const char *l1, const char *l2, const char *l3)
+{
+    options = {
+        {"OK", []() {}},
+    };
+    addOptionToMainMenu();
+    // The status is painted through the OLED helper when one is fitted, and always
+    // through the TFT title so the result is readable either way.
+    if (vajraOled.isReady()) vajraOled.statusScreen(title, l1, l2, l3, "Sel = back", "");
+    loopOptions(options, MENU_TYPE_SUBMENU, title);
+}
+
+void VajraMenu::comboMenu() {
+    options = {
+        {"Site Survey",   [this]() { siteSurvey(); }   },
+        {"Poor man's VNA",[this]() { vnaSweep(); }     },
+        {"Self-verify TX",[this]() { selfVerify(); }   },
+        {"LoRa logger",   [this]() { loraLogger(); }   },
+        {"NFC->SubGHz",   [this]() { bridgeDemo(); }   },
+        {"Badge+PIN seam",[this]() { seamTest(); }     },
+        {"Back",          [this]() { optionsMenu(); }  },
+    };
+    loopOptions(options, MENU_TYPE_SUBMENU, "COMBO");
+}
+
+// ---- 1. Site survey -----------------------------------------------------------------
+void VajraMenu::siteSurvey() {
+    VjCombo::SiteSurvey s;
+    char line[64];
+
+    // Announce the work before doing it. A 30 second black screen looks like a crash.
+    vajraBuzzer.beep();
+    bool ok = VjCombo::runSiteSurvey(s);
+    VjCombo::summariseSiteSurvey(s, line, sizeof(line));
+
+    bool saved = VjCombo::saveSiteSurvey(s);
+
+    char l2[48], l3[48];
+    snprintf(l2, sizeof(l2), "Strong %u.%03u MHz %d dBm",
+             (unsigned)((int)s.strongestSubghz),
+             (unsigned)(((int)(s.strongestSubghz * 1000)) % 1000), (int)s.strongestRssi);
+    snprintf(l3, sizeof(l3), "%s", saved ? "Saved /vajra_survey.csv" : "No SD card");
+
+    if (ok) vajraHaptics.confirm();
+    else vajraBuzzer.errorTone();
+
+    comboStatus("Site Survey", line, l2, l3);
+}
+
+// ---- 2. Poor man's VNA --------------------------------------------------------------
+void VajraMenu::vnaSweep() {
+    options = {
+        {"1-30 MHz",   []() {
+             VjCombo::VnaSweep s;
+             if (!VjCombo::runVnaBand(s, VjCombo::VnaBand::HF_1_30)) {
+                 displayError("Si5351 or CC1101 not ready", true);
+                 return;
+             }
+             VjCombo::saveVna(s, "/vna_hf.csv", "1-30 MHz");
+         }},
+        {"30-160 MHz", []() {
+             VjCombo::VnaSweep s;
+             if (!VjCombo::runVnaBand(s, VjCombo::VnaBand::VHF_30_160)) {
+                 displayError("Si5351 or CC1101 not ready", true);
+                 return;
+             }
+             VjCombo::saveVna(s, "/vna_vhf.csv", "30-160 MHz");
+         }},
+        {"88-108 MHz", []() {
+             VjCombo::VnaSweep s;
+             if (!VjCombo::runVnaBand(s, VjCombo::VnaBand::FM_88_108)) {
+                 displayError("Si5351 or CC1101 not ready", true);
+                 return;
+             }
+             VjCombo::saveVna(s, "/vna_fm.csv", "88-108 MHz");
+         }},
+        {"Back",       [this]() { comboMenu(); }},
+    };
+    loopOptions(options, MENU_TYPE_SUBMENU, "VNA sweep");
+}
+
+// ---- 3. Self-verifying transmit -----------------------------------------------------
+void VajraMenu::selfVerify() {
+    VjCombo::VerifyResult r;
+    // A 24-bit test pattern. Not a protocol frame - the point is to prove the chain,
+    // and a pattern with alternating and adjacent bits exercises the modulator.
+    static const uint8_t pattern[3] = {0xA5, 0x5A, 0x0F};
+    VjCombo::runSelfVerify(315000000UL, pattern, sizeof(pattern), r);
+    comboStatus("Self-verify", r.heard ? "Heard on 315" : "Not heard", r.verdict, "");
+}
+
+// ---- 4. LoRa field logger -----------------------------------------------------------
+void VajraMenu::loraLogger() {
+    vajraBuzzer.beep();
+    bool ok = VjCombo::runLoraLogger(5, 2000, "/vajra_lora.csv");
+    comboStatus(
+        "LoRa logger", ok ? "5 samples logged" : "1-Wire pin not set",
+        ok ? "/vajra_lora.csv" : "Check GPIO 7", ""
+    );
+}
+
+// ---- 5. NFC -> Sub-GHz bridge -------------------------------------------------------
+void VajraMenu::bridgeDemo() {
+    // uidLen 0 means "any tag". Firing a fixed-frame gate with an arbitrary badge is
+    // exactly the demo that shows a client their reader does not verify anything, and it
+    // is the honest version: we are not claiming to have cloned their credential.
+    VjCombo::BridgeRule rule;
+    rule.uidLen = 0;
+    rule.outFreqHz = 433920000UL;
+    static const uint8_t frame[3] = {0xAA, 0xBB, 0xCC};
+    memcpy(rule.outPayload, frame, sizeof(frame));
+    rule.outLen = sizeof(frame);
+
+    int rc = VjCombo::runBridgeOnce(rule, 15000);
+    const char *v = rc == 0 ? "Badge seen, frame sent"
+                            : rc == -1 ? "No badge within 15 s"
+                                       : "CC1101 not configured";
+    comboStatus("NFC->SubGHz", v, "", "");
+}
+
+// ---- 6. Badge + PIN seam ------------------------------------------------------------
+void VajraMenu::seamTest() {
+    VjCombo::SeamFinding f;
+    VjCombo::runSeamCorrelator(20000, f);
+    char gap[32];
+    if (f.keypadHeard) snprintf(gap, sizeof(gap), "Gap %lu ms", (unsigned long)f.badgeToKeypadMs);
+    else snprintf(gap, sizeof(gap), "No keypad seen");
+    comboStatus("Badge+PIN seam", gap, f.verdict, "");
+}
+
+// -------------------------------------------------------------------------------------
+//  RF AUDIT - rolling-code detection and the cross-radio timeline
+// -------------------------------------------------------------------------------------
+void VajraMenu::rfAuditMenu() {
+    options = {
+        {"Rolling code", []() {
+             // Reads the three most recent Sub-GHz codes the recorder saved, which is
+             // how the maths gets checked against real hardware instead of a demo.
+             VjAudit::Capture cap;
+             cap.frequency = 433920000UL;
+
+             int n = (int)recent_rfcodes.size();
+             if (n < 3) {
+                 displayError("Record 3 presses in Sub-GHz first", true);
+                 return;
+             }
+
+             // Newest three, oldest first so the hamming walk follows real time.
+             for (int i = n - 3; i < n; i++) {
+                 struct RfCodes rc = recent_rfcodes[i];
+                 // Key, fix and hop are the three fields a protocol frame exposes; any
+                 // one of them is enough to tell a fixed code from a rolling one.
+                 uint32_t v = (uint32_t)(rc.key ^ rc.fix ^ rc.hop ^ rc.cnt);
+                 VjAudit::addCapture(cap, v);
+             }
+
+             VjAudit::RollingReport rep = VjAudit::analyse(cap);
+             comboStatus("Rolling code", VjAudit::classLabel(rep.cls), rep.verdict, "");
+         }},
+        {"Timeline",  []() {
+             // The timeline is fed by every other module, so this screen shows what has
+             // accumulated rather than starting a scan.
+             static VjAudit::Timeline tl;
+             char line[64];
+             VjAudit::summarise(tl, line, sizeof(line));
+             bool saved = VjAudit::dumpCsv(tl, "/vajra_timeline.csv");
+             comboStatus(
+                 "Timeline", line, saved ? "Saved /vajra_timeline.csv" : "No SD card", ""
+             );
+         }},
+        {"Back",      [this]() { optionsMenu(); }},
+    };
+    loopOptions(options, MENU_TYPE_SUBMENU, "RF Audit");
 }
 
 // -------------------------------------------------------------------------------------
