@@ -219,9 +219,23 @@ with no custom exploit code.
 This matters as much as the attack list, because overstating the threat is how people end up
 ignoring real ones.
 
-- **Break encrypted cards.** MIFARE DESFire, iCLASS SE, and every government / transit / NCMC card
-  use AES with online authorisation. There is no clone path. VAJRA OS will not help with these, and
-  that is deliberate.
+- **Break encrypted cards.** MIFARE DESFire, iCLASS SE, and government / transit / NCMC cards use
+  AES with mutual authentication and, for anything that moves money, an online transaction the
+  terminal verifies. Copying the card's memory does not produce a working credential.
+
+  Two separate reasons, and they should not be mixed together:
+
+  1. **It is technically out of reach of this hardware and this codebase.** The PN532 has no
+     symmetric-crypto engine, no AES accelerator, and no reliable ISO-DEP / ISO 7816 path. Bruce has
+     no DESFire or iCLASS stack at all — what exists is MIFARE Classic Crypto1 (`src/modules/rfid/
+     crypto1.h`), card UID reads, and raw APDU passthrough. Breaking DESFire is not a menu entry
+     someone forgot to add; there is no code that could do it.
+
+  2. **It is deliberately out of scope.** The project rule is: read what is yours. Cloning a
+     government or transit pass is refused on purpose, not because the maths defeated us.
+
+  Be honest about which is which. If someone later built a DESFire stack on different hardware,
+  reason 1 would stop applying — reason 2 would not.
 - **Defeat rolling-code car remotes** in any practical way. Capturing the code is easy; using it is
   not, because the receiver moves on after one use.
 - **Crack a good WPA2 password.** With a 20-character passphrase, offline cracking is not a
