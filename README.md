@@ -4,7 +4,7 @@
 
 ### forge your own signal
 
-**Firmware for a handheld you build yourself — an ESP32-S3 N16R8 that does what a Flipper Zero does, plus three things it cannot.**
+**Firmware for a handheld you build yourself — an ESP32-S3 N16R8 board that does what a Flipper Zero does, plus three things it cannot.**
 
 [![Build](https://img.shields.io/badge/build-passing-00e000?style=flat-square)](https://github.com/Rishavdes/VAJRA-OS-)
 [![Env](https://img.shields.io/badge/env-vajra--s3-ffa600?style=flat-square)](boards/vajra-s3/)
@@ -14,21 +14,11 @@
 
 <img src="docs/mascot.png" width="180" alt="VAJRA mascot">
 
-**v1.0** · ESP32-S3 N16R8 · 16 MB flash · 8 MB PSRAM · flash it with one command
+**v1.0** · EdgeHax S3-PRO · ESP32-S3 N16R8 · 16 MB flash · 8 MB PSRAM
 
 </div>
 
 ---
-
-<p align="center">
-  <img src="docs/screenshots/boot.png" width="150" alt="Boot screen with mascot">
-  <img src="docs/screenshots/main.png" width="150" alt="Main menu">
-  <img src="docs/screenshots/subghz.png" width="150" alt="Sub-GHz">
-  <img src="docs/screenshots/nfc_read.png" width="150" alt="NFC read">
-  <img src="docs/screenshots/siggen.png" width="150" alt="Signal generator">
-</p>
-
-<p align="center"><sub>Boot · Main menu · Sub-GHz · NFC · Signal generator — all 14 screens below</sub></p>
 
 ---
 
@@ -39,24 +29,18 @@ in here — all the Sub-GHz work, all the RFID, all the Wi-Fi screens. Nothing w
 of that sit a board definition for this exact hardware, a new look, and a handful of VAJRA-only
 modules.
 
-```
-VAJRA OS  =  Bruce  (all radios, all protocols, all screens)
-           + vajra-s3 board      our pin map, 16 MB flash, octal PSRAM, 5 buttons
-           + Forge theme         amber-on-black, three palettes
-           + mascot boot         our own character, 96x96 sprite in flash
-           + hardware self-test  live I2C/SPI probe at 0x24, 0x60, CC1101
-           + signal generator    Si5351A, 8 kHz - 160 MHz   <- Flipper cannot do this
-           + haptics             vibration motor on GPIO 46 <- Flipper cannot do this
-           + 300-928 MHz         full Flipper band, not the 433-only shortcut
-```
+| Adds | What it is |
+|---|---|
+| **`boards/vajra-s3/`** | this board's pin map, 16 MB flash, octal PSRAM, 5 buttons |
+| **Forge theme** | amber on black, three palettes, 240×320 |
+| **Mascot boot** | a 96×96 RGB565 sprite in flash, drawn pixel by pixel |
+| **Hardware self-test** | live I²C/SPI probe of PN532, Si5351, CC1101 and the panel |
+| **Si5351 signal generator** | 8 kHz – 160 MHz |
+| **Haptics** | vibration motor on GPIO 46 |
 
-### The mascot
-
-The character is the VAJRA itself — a living thunderbolt. Same job as the Flipper's dolphin, our own
-identity. It is a genuine 96×96 RGB565 sprite stored in
-[`src/modules/vajra/vajra_mascot.h`](src/modules/vajra/vajra_mascot.h), drawn pixel by pixel on the
-boot screen. Source art in [`docs/mascot.png`](docs/mascot.png); regenerate the array any time with
-`python3 tools/mascot_to_c.py`.
+The mascot is a living thunderbolt — same job as the Flipper's dolphin, our own identity. Sprite in
+[`src/modules/vajra/vajra_mascot.h`](src/modules/vajra/vajra_mascot.h); source art in
+[`docs/mascot.png`](docs/mascot.png); regenerate with `python3 tools/mascot_to_c.py`.
 
 ---
 
@@ -79,30 +63,13 @@ the on-screen buttons or the arrow keys. 21 screens, three live themes, no insta
 
 Full set also in [`docs/VAJRA_OS_UI_Gallery.html`](docs/VAJRA_OS_UI_Gallery.html), one page.
 
-### Read this before you judge the simulator
+### The simulator is a picture, not the firmware
 
-The simulator is a **picture of the interface**, not the firmware. It runs HTML and JavaScript in a
-browser; the real device runs C++ on an ESP32. They share the same 240×320 layout, the same palette
-constants and the same menu tree — nothing more.
-
-**It cannot do anything physical.** These will never work in the browser and work fine on hardware:
-
-| In the simulator | On the real device |
-|---|---|
-| "Scanning 125 channels…" toast | NRF24 actually sweeps the band |
-| NFC screen shows a canned MIFARE tag | PN532 reads whatever tag you hold up |
-| RSSI numbers are a sine wave | CC1101 reports real dBm |
-| Saved signals list is hard-coded | Your actual captures from the SD card |
-| Spectrum bars are generated | Real RF energy |
-| Tuning the signal generator | The Si5351 actually changes frequency |
-
-Some menu entries open a small toast instead of a real screen (Bruteforce, Jammer, Wifite, and a few
-others) purely because there was no point mocking a screen you will never need to preview. On hardware
-those open the genuine Bruce screens.
-
-**So: if something looks missing or does nothing in the simulator, that is the simulator.** The
-firmware underneath is complete Bruce plus VAJRA's additions. Judge the layout in the browser; judge
-the function on the board.
+It runs HTML/JavaScript; the device runs C++. Same 240×320 layout, same palette, same menu tree —
+nothing physical. RSSI numbers are a sine wave, the NFC tag is canned, the spectrum bars are
+generated. Judge the layout in the browser, the function on the board. A few entries (Bruteforce,
+Jammer, Wifite) show a toast in the simulator purely because there was no screen worth mocking; on
+hardware they open the real Bruce screens.
 
 ---
 
@@ -199,11 +166,11 @@ that it is incremental.
 
 Output: `.pio/build/vajra-s3/firmware.bin`
 
-> No CI is wired up in this repo — upstream Bruce's Actions files build every Bruce env, not
-> `vajra-s3`. See [`docs/CI.md`](docs/CI.md) for a drop-in workflow if you want one.
+> **CI:** `.github/workflows/build.yml` builds `vajra-s3` on every push and uploads the merged
+> `.bin` as a downloadable artifact.
 
-> Bruce keeps seven libraries as git submodules and they arrive **empty** in a plain clone — that is
-> the single most common build failure. Here they are committed as ordinary folders, so a plain
+> **Submodules:** Bruce keeps seven libraries as git submodules and they arrive **empty** in a plain
+> clone — the most common build failure. Here they are committed as ordinary folders, so a plain
 > `git clone` gives a complete, buildable tree with no `--recursive`.
 
 ### Flash — identical to Bruce
@@ -321,38 +288,26 @@ be traded away. Recommended trade: RDM6300 (6), 315 MHz RX (14), PN532 RSTO (21)
 Board choices, antenna options, range table and a RadioLib sketch:
 [`docs/LORA_ADDON.md`](docs/LORA_ADDON.md)
 
-## What VAJRA adds that Flipper does not have
+## VAJRA vs Flipper Zero
 
 | | Flipper Zero | VAJRA |
 |---|---|---|
-| Sub-GHz range | 300–928 MHz | 300–928 MHz — **same** |
-| 125 kHz RFID | read/write/emulate (T5577) | **read** (RDM6300) — write needs a T5577 writer, see below |
-| NFC | read/write/emulate | read/write/emulate |
+| Sub-GHz | 300–928 MHz | 300–928 MHz — same |
+| NFC 13.56 MHz | read / write / emulate | read / write / emulate |
+| RFID 125 kHz | read / write / emulate | **read only** — RDM6300 cannot write T5577 |
 | IR | yes | yes |
-| iButton | read/write/emulate | read/write/emulate |
+| iButton 1-Wire | read / write / emulate | read / write / emulate |
 | BadUSB | yes | yes |
-| **Wi-Fi** | **not possible** (no Wi-Fi radio) | **full suite** |
-| **Bluetooth** | BLE 5.0 only | **BLE + classic** |
-| **Signal generator** | **no** | **8 kHz – 160 MHz** |
-| **Haptics** | no (sound only) | **vibration motor** |
-| **SD card** | microSD | **microSD** — onboard slot, SDMMC 1-bit |
-| **Audio** | speaker + tone | buzzer + speaker |
-| **Battery gauge** | calibrated | **no** — 5 V power bank, no divider |
-| **Hardware self-test** | no | **yes, live I²C/SPI probe at boot** |
-| **Built-in web UI** | no | **yes** |
-| **Scripting** | no | **JS interpreter (mJS)** |
+| microSD | yes | yes — onboard slot, SDMMC 1-bit |
+| Battery gauge | yes | yes — 100k/100k divider on GPIO 48 |
+| **Wi-Fi** | not possible, no radio | **full suite** |
+| **Bluetooth** | BLE 5.0 | **BLE + classic** |
+| **Signal generator** | no | **8 kHz – 160 MHz** |
+| **Haptics** | no, sound only | **vibration motor** |
+| **Hardware self-test** | no | **live probe at boot** |
 
-**VAJRA does everything a Flipper Zero does.** There are no gaps left.
-
-| Feature | Flipper Zero | VAJRA | How |
-|---|---|---|---|
-| microSD card | ✔ | **✔ GPIO 3** | The card shares MOSI/MISO/SCK with the radios and only needs a CS line of its own |
-| Battery percentage | ✔ | **✔ GPIO 48** | 100k/100k divider on the cell, `ANALOG_BAT_PIN` — Bruce's own gauge does the rest |
-| Everything else | ✔ | ✔ | The CC1101, PN532, RDM6300, IR, 1-Wire, HID and BLE are all equivalent or better |
-
-Details: [`docs/SD_CARD_AND_BATTERY.md`](docs/SD_CARD_AND_BATTERY.md)
-
-Everything else in the Flipper feature list is covered, and five areas are covered better.
+Flipper parity is complete except 125 kHz **writing** — the RDM6300 is a reader. T5577 write/emulate
+needs a separate writer, tracked in [`docs/VAJRA_COMPLETE_WORKINGS.md`](docs/VAJRA_COMPLETE_WORKINGS.md).
 
 ---
 
@@ -372,7 +327,7 @@ src/modules/vajra/
 docs/
     VAJRA_COMPLETE_WORKINGS.md   every radio, defensive AND offensive use, India legal position
     LORA_ADDON.md                LoRa board choices, antenna traps, wiring, range
-    SD_CARD_AND_BATTERY.md       how the last two gaps were actually closed
+    SD_CARD_AND_BATTERY.md       onboard microSD slot wiring, battery divider
     VAJRA_OS_Live_UI.html        interactive simulator
     VAJRA_OS_UI_Gallery.html     every screen as a still image
     mascot.png, mascot_96.png    character source art
@@ -400,8 +355,8 @@ all of its existing boards:
 
 ```
 Environment    vajra-s3        SUCCESS
-RAM            39.5%   (129,560 / 327,680 bytes)
-Flash          24.8%   (4,166,802 / 16,777,216 bytes)
+RAM            39.6%   (129,848 / 327,680 bytes)
+Flash          25.1%   (4,217,426 / 16,777,216 bytes)
 Binary         4.0 MB
 ```
 
@@ -416,9 +371,10 @@ Binary         4.0 MB
   violations. The only unused GPIO numbers (22–25) are not broken out on an N16R8 module at all.
   Anything new must go on I²C or trade a pin away.
 - LoRa needs extra hardware and a new module. See [`docs/LORA_ADDON.md`](docs/LORA_ADDON.md).
-- The 315 MHz transmitter on GPIO 48 was retired to make room for the battery ADC. The CC1101 already
-  transmits 300–348 MHz, so nothing you could transmit before is impossible now. The 315 **receiver**
-  is kept.
+- **315 MHz receiver is disabled** and CC1101 GDO2 is unwired — both pins belong to the onboard SD
+  slot. The CC1101 already covers 300–348 MHz, so the receiver was redundancy; GDO2 only drove the
+  spectrum screen's hardware pulse counter.
+- **125 kHz is read-only.** The RDM6300 cannot write a T5577.
 
 ## Legally — read this
 

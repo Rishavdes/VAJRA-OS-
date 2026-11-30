@@ -1,10 +1,11 @@
-# Adding the SD card and the battery gauge
+# SD card and battery gauge
 
-Both were listed as "impossible" in the first draft. Neither was. Here is exactly what changed.
+Reference for the two features that tripped up the first pin budget: the onboard microSD
+slot, and reading the 18650's voltage from the ADC.
 
 ---
 
-## 1. SD card — solved, and the slot was already on the board
+## 1. SD card — the onboard slot
 
 ### Correction to the first draft
 
@@ -86,7 +87,7 @@ Verified: `pio run -e vajra-s3` → SUCCESS, `SD_MMC.cpp.o` compiled into the im
 
 ## 2. Battery percentage — solved, GPIO 48
 
-### Why it was called impossible
+### Why a 5 V tap does not work
 
 The 18650 power-bank module outputs a **regulated 5 V**. Measuring that tells you nothing about the
 cell. Correct. But the *cell itself* is right there, and it is 0–4.2 V — perfectly measurable.
@@ -134,8 +135,7 @@ GPIO 48 used to drive the separate **315 MHz transmitter**. That is now gone, on
   CC1101's narrower front end misses. Receive coverage did not change.
 - GPIO 48 is **ADC1**, which keeps working while Wi-Fi is on. (ADC2 does not — a classic ESP32 trap.)
 
-Net result: you lose a redundant transmitter and gain a real battery reading. Nothing you could
-actually do before has become impossible.
+Net result: you lose a redundant transmitter and gain a real battery reading.
 
 ### If you would rather keep the 315 TX
 
