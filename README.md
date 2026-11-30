@@ -20,6 +20,16 @@
 
 ---
 
+<p align="center">
+  <img src="docs/screenshots/boot.png" width="150" alt="Boot screen">
+  <img src="docs/screenshots/main.png" width="150" alt="Main menu">
+  <img src="docs/screenshots/subghz.png" width="150" alt="Sub-GHz">
+  <img src="docs/screenshots/nfc_read.png" width="150" alt="NFC read">
+  <img src="docs/screenshots/siggen.png" width="150" alt="Signal generator">
+</p>
+
+<p align="center"><sub>Boot · Main menu · Sub-GHz · NFC · Signal generator — <a href="#every-screen">all 14 screens</a></sub></p>
+
 ---
 
 ## What this is
