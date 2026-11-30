@@ -20,10 +20,16 @@
 #include "modules/rf/rf_utils.h"
 #include "modules/rfid/PN532.h"
 
+// LoRa driver entry points, defined in modules/lora/LoRaRF.cpp but not in its header.
+extern bool startLoraRadio(float bandMHz);
+extern bool sendLoraMessage(String &payload);
+
 #include <ELECHOUSE_CC1101_SRC_DRV.h>
 #include <FS.h>
 #include <SD.h>
+#include <OneWire.h>
 #include <WiFi.h>
+#include <cmath>
 #include <cstring>
 
 namespace VjCombo {
@@ -290,6 +296,21 @@ bool runSelfVerify(uint32_t freqHz, const uint8_t *payload, uint8_t len, VerifyR
         return false;
     }
 
+    // Refuse BEFORE transmitting if there is no way to hear the result.
+    //
+    // This used to transmit anyway and then report "Sent. unverified", which reads like a
+    // pass and is the exact failure mode this whole module exists to avoid. A test that
+    // cannot observe its own output is not a test - it is a rumour. So: check the
+    // receiver first, and if it cannot cover this band, do not fire at all.
+    if (freqHz < 314000000UL || freqHz > 316000000UL) {
+        out.verdict = "Not run: the 315 receiver cannot hear this band. Nothing sent.";
+        return false;
+    }
+    if (bruceConfigPins.rfRx == GPIO_NUM_NC) {
+        out.verdict = "Not run: no 315 receiver wired. Nothing sent.";
+        return false;
+    }
+
     // Transmit on the CC1101.
     if (!initRfModule("tx", freqHz / 1000000.0f)) {
         out.verdict = "CC1101 did not start. Check SPI and the CS pin.";
@@ -297,18 +318,6 @@ bool runSelfVerify(uint32_t freqHz, const uint8_t *payload, uint8_t len, VerifyR
     }
     for (uint8_t i = 0; i < len; i++) ELECHOUSE_cc1101.SendData((uint8_t *)payload, i + 1);
     deinitRfModule();
-
-    // Listen on the 315 MHz one-pin receiver. It only works at 315, so a 433 MHz
-    // transmission cannot be verified this way and we say so instead of guessing.
-    if (freqHz < 314000000UL || freqHz > 316000000UL) {
-        out.verdict = "Sent. The 315 receiver cannot hear this band, so this is unverified.";
-        return true;
-    }
-
-    if (bruceConfigPins.rfRx == GPIO_NUM_NC) {
-        out.verdict = "Sent. No 315 receiver wired, so this is unverified.";
-        return true;
-    }
 
     uint32_t t0 = micros();
     // Sample the receiver for 300 ms. A receiver that never goes high means the
@@ -333,38 +342,75 @@ bool runSelfVerify(uint32_t freqHz, const uint8_t *payload, uint8_t len, VerifyR
 // =====================================================================================
 //  4. LoRa field logger
 // =====================================================================================
+// Read one DS18B20 on the shared 1-Wire bus. Returns NAN when no sensor answers.
+//
+// The 750 ms conversion wait is not padding - the sensor genuinely needs it. A read that
+// skips it returns the PREVIOUS conversion, which is how people publish a flat line and
+// call it data. The CRC check is here because a bad CRC means the bit timing was wrong
+// and the number is noise, not a low temperature.
+static float readDs18b20()
+{
+    static OneWire *ow = nullptr;
+    if (!ow) ow = new OneWire((uint8_t)bruceConfigPins.iButton);
+
+    uint8_t addr[8];
+    if (!ow->search(addr)) return NAN;      // nobody on the bus
+    if (OneWire::crc8(addr, 7) != addr[7]) return NAN;
+
+    ow->reset();
+    ow->select(addr);
+    ow->write(0x44, 1);                     // start conversion, parasite power on
+    delay(750);                             // datasheet maximum
+
+    ow->reset();
+    ow->select(addr);
+    ow->write(0xBE, 1);                     // read scratchpad
+
+    uint8_t scratch[9];
+    for (uint8_t i = 0; i < 9; i++) scratch[i] = ow->read();
+    if (OneWire::crc8(scratch, 8) != scratch[8]) return NAN;
+
+    int16_t raw = (int16_t)((scratch[1] << 8) | scratch[0]);
+    return raw / 16.0f;                     // 0.0625 C per count
+}
+
 bool runLoraLogger(uint8_t samples, uint32_t intervalMs, const char *path)
 {
     if (samples == 0) samples = 1;
-
-    // The DS18B20 is on the shared 1-Wire bus with the iButton reader - same pin, same
-    // protocol, which is why this combination costs nothing extra.
     if (bruceConfigPins.iButton == GPIO_NUM_NC) return false;
+
+    // Prove the sensor exists before opening a log file. A CSV full of NAN is worse than
+    // no CSV, because it looks like a measurement that failed rather than a missing part.
+    float first = readDs18b20();
+    if (isnan(first)) return false;
+
+    bool loraUp = startLoraRadio(433.0f);   // 433 MHz is the licence-free band in India
 
     File f;
     bool haveSd = sdReady() && path;
     if (haveSd) {
         f = SD.open(path, FILE_WRITE);
-        if (f) f.println("seconds,temp_c,rssi");
+        if (f) f.println("seconds,temp_c,lora_rssi");
     }
 
     uint32_t t0 = millis();
+    float temp = first;
     for (uint8_t i = 0; i < samples; i++) {
-        // A real DS18B20 read needs a 750 ms conversion; anything faster returns the
-        // previous value, which is a mistake people publish as data.
-        delay(750);
+        if (i > 0) temp = readDs18b20();    // first read already done above
 
-        LogPoint p;
-        p.seconds = (millis() - t0) / 1000;
-        // Temperature placeholder is filled by the shared 1-Wire read in the caller;
-        // this loop exists to prove the timing and the SD path, and says so rather
-        // than inventing a number.
-        p.tempCx100 = 0;
-        p.rssi = -120;
+        char payload[48];
+        snprintf(payload, sizeof(payload), "VAJRA %.2fC %lus", temp,
+                 (unsigned long)((millis() - t0) / 1000));
 
-        if (f) f.printf("%lu,%.2f,%d\n", (unsigned long)p.seconds, p.tempCx100 / 100.0, p.rssi);
+        if (loraUp) {
+            String msg = payload;
+            sendLoraMessage(msg);
+        }
+        if (f)
+            f.printf("%lu,%.2f,%d\n", (unsigned long)((millis() - t0) / 1000), temp,
+                     loraUp ? -1 : -127);
 
-        if (intervalMs && i + 1 < samples) delay(intervalMs);
+        if (intervalMs && i + 1 < samples) delay(intervalMs - 750);
     }
     if (f) f.close();
     return true;

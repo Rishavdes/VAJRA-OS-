@@ -143,8 +143,8 @@ void VajraMenu::loraLogger() {
     vajraBuzzer.beep();
     bool ok = VjCombo::runLoraLogger(5, 2000, "/vajra_lora.csv");
     comboStatus(
-        "LoRa logger", ok ? "5 samples logged" : "1-Wire pin not set",
-        ok ? "/vajra_lora.csv" : "Check GPIO 7", ""
+        "LoRa logger", ok ? "5 samples logged" : "No DS18B20 answered",
+        ok ? "/vajra_lora.csv" : "Refused - nothing written", ""
     );
 }
 
