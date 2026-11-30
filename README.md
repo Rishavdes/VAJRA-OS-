@@ -6,7 +6,7 @@
 
 **Firmware for a handheld you build yourself — an ESP32-S3 N16R8 that does what a Flipper Zero does, plus three things it cannot.**
 
-[![Build](https://img.shields.io/badge/build-passing-00e000?style=flat-square)](https://github.com/)
+[![Build](https://img.shields.io/badge/build-passing-00e000?style=flat-square)](https://github.com/Rishavdes/VAJRA-OS-)
 [![Env](https://img.shields.io/badge/env-vajra--s3-ffa600?style=flat-square)](boards/vajra-s3/)
 [![Chip](https://img.shields.io/badge/ESP32--S3-N16R8-ffa600?style=flat-square)](#hardware)
 [![Base](https://img.shields.io/badge/base-Bruce%20AGPL--3.0-ffa600?style=flat-square)](https://github.com/BruceDevices/firmware)
@@ -14,7 +14,21 @@
 
 <img src="docs/mascot.png" width="180" alt="VAJRA mascot">
 
+**v1.0** · ESP32-S3 N16R8 · 16 MB flash · 8 MB PSRAM · flash it with one command
+
 </div>
+
+---
+
+<p align="center">
+  <img src="docs/screenshots/boot.png" width="150" alt="Boot screen with mascot">
+  <img src="docs/screenshots/main.png" width="150" alt="Main menu">
+  <img src="docs/screenshots/subghz.png" width="150" alt="Sub-GHz">
+  <img src="docs/screenshots/nfc_read.png" width="150" alt="NFC read">
+  <img src="docs/screenshots/siggen.png" width="150" alt="Signal generator">
+</p>
+
+<p align="center"><sub>Boot · Main menu · Sub-GHz · NFC · Signal generator — all 14 screens below</sub></p>
 
 ---
 
@@ -48,10 +62,22 @@ boot screen. Source art in [`docs/mascot.png`](docs/mascot.png); regenerate the 
 
 ## See it before you build it
 
-| File | What it is |
+Open [`docs/VAJRA_OS_Live_UI.html`](docs/VAJRA_OS_Live_UI.html) — a real 240×320 screen you can drive with
+the on-screen buttons or the arrow keys. 21 screens, three live themes, no install, no internet.
+
+### Every screen
+
+| | |
 |---|---|
-| [`docs/VAJRA_OS_Live_UI.html`](docs/VAJRA_OS_Live_UI.html) | **Interactive simulator** — a real 240×320 screen you can drive with the on-screen buttons or the arrow keys. 21 screens, three live themes. Open it in any browser, no install, no internet. |
-| [`docs/VAJRA_OS_UI_Gallery.html`](docs/VAJRA_OS_UI_Gallery.html) | Every screen as a still image, one page. |
+| <img src="docs/screenshots/boot.png" width="150"><br>**Boot** — mascot draws pixel by pixel | <img src="docs/screenshots/main.png" width="150"><br>**Main menu** — 12 tools, amber on black |
+| <img src="docs/screenshots/subghz.png" width="150"><br>**Sub-GHz** — record / replay / saved | <img src="docs/screenshots/capture.png" width="150"><br>**Capture** — raw waveform, live |
+| <img src="docs/screenshots/replay.png" width="150"><br>**Replay** — pick a saved signal | <img src="docs/screenshots/nfc_read.png" width="150"><br>**NFC** — UID, type, sector map |
+| <img src="docs/screenshots/siggen.png" width="150"><br>**Signal Gen** — 8 kHz–160 MHz | <img src="docs/screenshots/spectrum.png" width="150"><br>**Spectrum** — sweep, peak hold |
+| <img src="docs/screenshots/fscan.png" width="150"><br>**Channel scan** — 125 NRF24 channels | <img src="docs/screenshots/wifi.png" width="150"><br>**Wi-Fi** — scan, RSSI, audit |
+| <img src="docs/screenshots/selftest.png" width="150"><br>**Self-test** — live I²C/SPI probe | <img src="docs/screenshots/about.png" width="150"><br>**About** — flash, PSRAM, heap |
+| <img src="docs/screenshots/theme_ice.png" width="150"><br>**Theme · Ice** | <img src="docs/screenshots/theme_violet.png" width="150"><br>**Theme · Violet** |
+
+Full set also in [`docs/VAJRA_OS_UI_Gallery.html`](docs/VAJRA_OS_UI_Gallery.html), one page.
 
 ### Read this before you judge the simulator
 
@@ -129,7 +155,7 @@ Single source of truth: [`boards/vajra-s3/interface.cpp`](boards/vajra-s3/interf
 # one-time
 pip install platformio
 
-git clone https://github.com/<you>/vajra-os.git
+git clone https://github.com/Rishavdes/VAJRA-OS-.git
 cd vajra-os
 
 # compile
