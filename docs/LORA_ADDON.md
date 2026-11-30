@@ -23,20 +23,81 @@ not already over.
 | Packet engine | CRC, up to 256 bytes |
 | Package includes | **1 × module only** |
 
-### ⚠️ The one thing nobody tells you
+### ⚠️ "433" is not an antenna — it is a frequency
 
-**No antenna is included.** All four customer reviews say it, and Robu's own QnA says it twice:
-*"Please note that no antenna is provided with the module. Need to purchase separately."*
+To be completely clear, because this trips everyone up:
 
-The board has a **U.FL / IPEX** connector. Options:
-
-| Option | Cost | Verdict |
+| | What it is | Where it is |
 |---|---|---|
-| 433 MHz **spring/whip antenna with IPEX** pigtail | ₹60–120 | **Buy this.** Only way you get the 2–15 km range. |
-| Solder a 17.3 cm wire to the IPEX centre pad | ₹0 | Works for bench tests, roughly 1/10 the range |
-| Nothing | ₹0 | **Do not transmit.** You can destroy the PA. |
+| **433** | A **frequency**, 433 MHz — the radio band the module transmits on | Printed on the module |
+| **Antenna** | A **separate physical part** that radiates the signal | **Not in the box** |
 
-Rule of thumb: 433 MHz quarter-wave = **17.3 cm**. That is your wire length if you improvise.
+The antenna is not optional and it is not included. It must also be **tuned for 433 MHz** — an antenna
+cut for 2.4 GHz Wi-Fi will not work, and it is the wrong physical length.
+
+### The module has a U.FL / IPEX connector
+
+That is a tiny press-fit socket, about 2 mm across, on the edge of the board. Your antenna must either:
+
+- plug straight into it (**U.FL / IPEX / MHF1 plug**), or
+- go through a **U.FL-to-SMA pigtail** so you can use a normal screw-on antenna
+
+### Antenna — buy this one (verified in stock)
+
+> **433 MHz Antenna with uFL connector — ₹50, Robocraze**
+> https://robocraze.com/products/433mhz-antenna-with-ufl-connector
+>
+> 3 dBi · 50 Ω · 26 mm spiral element · 150 mm total · **uFL (I-PEX) plug — goes straight into the module**
+
+Robocraze ships pan-India and has cash on delivery above ₹500. This is a **second cart** — it is not
+on Robu.
+
+### If you would rather not open a second cart
+
+Solder a **17.3 cm** piece of wire to the centre pad of the U.FL socket.
+
+- 433 MHz quarter-wave = 300 / 433 / 4 ≈ **17.3 cm**
+- Costs ₹0, works immediately
+- Expect roughly **a tenth** of the range of a real antenna
+
+**Never power the module's transmitter with no antenna connected.** The power amplifier has nowhere to
+put the energy and will overheat.
+
+### About those 868 MHz antennas on Robu — do not buy this one
+
+Robu sells a "Lora Antenna 868mhz" for ₹69. Two things wrong with it:
+
+1. It is **868 MHz**, so it is the wrong band for the 433 MHz module.
+2. A reviewer on that exact page says: *"The antenna is tuned to 1120 MHz and not 868 MHz."*
+   Robu's own QnA confirms peak gain is only **0.6 dBi**. It is a Wi-Fi/Raspberry Pi rubber duck,
+   mis-sold as a LoRa antenna.
+
+Robu's proper **433 MHz antenna TX433-XPA100 (₹459)** is an SMA-male whip and is **out of stock**.
+Even if it were in stock you would need the U.FL→SMA pigtail as well. Skip it.
+
+### Full shopping list
+
+| Item | Price | Where |
+|---|---|---|
+| SX1278 Ra-02 **433 MHz** module, SKU 1150780 | **₹349** | [Robu — in stock](https://robu.in/product/sx1278-lora-module-ra-02-433mhz-wireless-spread-spectrum-transmission/) |
+| 433 MHz antenna, uFL plug | **₹50** | [Robocraze — in stock](https://robocraze.com/products/433mhz-antenna-with-ufl-connector) |
+| **Total** | **₹399** | |
+
+### What else is actually in stock on Robu (checked, live)
+
+| Product | Price | Band | Verdict |
+|---|---|---|---|
+| **Ra-02 433 MHz, SKU 1150780** | **₹349** | 433 | **Buy this.** Cheapest, SPI, exactly what the code expects |
+| EBYTE E32-433T30D-V8, 1 W, SMA antenna included | ₹1311 | 433 | In stock, but it is a **UART** module — the wrong interface, and 1 W is illegal to run |
+| M5Stack LoRa 868 MHz v1.2 (SX1262, SMA) | ₹2049 | 868 | In stock, **legal band in India**, but 6× the price and an M5Stack form factor |
+| SeeedStudio Grove LoRa Radio 868 MHz | ₹2119 | 868 | In stock, legal band, but Grove connector and expensive |
+| Ra-02 433 MHz, SKU 1121428 / SKU 319670 | ₹519 / ₹749 | 433 | **Out of stock** |
+| E32-868T30D | ₹1870 | 868 | **Out of stock** |
+
+**So the only cheap, in-stock, India-buyable, SPI LoRa option right now is the ₹349 Ra-02 at 433 MHz.**
+
+If the legal 868 MHz band matters more to you than ₹1700, the M5Stack module at ₹2049 is the
+in-stock path. Your call.
 
 ### ⚠️ The legal point, honestly
 
