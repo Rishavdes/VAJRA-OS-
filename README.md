@@ -175,6 +175,38 @@ timestamp. Never the payload — receiving is legal, rebroadcasting what people 
 
 ---
 
+## CC1101: antenna, burning, and both radios at once
+
+![CC1101 truth](docs/cc1101-truth.png)
+
+**The module does not ship with an antenna.** The board carries a gold SMA socket, a level
+shifter, a 3.3 V regulator and an SMD matching network — no wire, no coil, no stick. Bare, it
+reaches about **30–50 cm**. A 17 cm wire on the socket is what turns it into a radio.
+
+**The wire cannot burn it.** The chip delivers +10 dBm into any impedance, including a badly
+matched wire; a wrong length only costs range. What does kill these boards, in order:
+
+| Cause | Effect |
+|---|---|
+| **5 V on VCC** | destroyed in under a second. Most boards shift the *data* pins, none shift VCC |
+| Transmitting with no antenna at all | runs hot, loses power over months — not instant death |
+| A wire of the wrong length | nothing. Slightly less range |
+
+**Both radios at once: yes, and nothing extra to buy.** The ESP32-S3 has two independent SPI
+buses. CC1101 keeps CSN 10 / SI 11 / SO 13 / SCK 12 / GDO0 9. NRF24 moves to SPI3 with CSN 5 /
+CE 4 plus two free GPIOs (35, 36 or 37). Fifteen wires, one 3.3 V rail.
+
+**What a dish + VAJRA captures**, by band: 433 MHz gate and shutter remotes, car locking,
+water-tank alarms, TPMS · 315 MHz older car remotes · 868/915 MHz sensors · 2.4 GHz over NRF24
+only · **950–2150 MHz and Ku band: no, that is what the LNB was for.**
+
+**The mesh node is not a second VAJRA.** A roof node is a headless ESP32-S3 + CC1101 in a
+waterproof box at **₹1,250**, with no screen and no buttons. One VAJRA in your hand is the
+screen you read the map on. Putting a full VAJRA on every roof wastes money and power for
+nothing.
+
+---
+
 ## Wiring — every wire, every pin
 
 ![VAJRA wiring diagram](docs/wiring.png)
