@@ -245,6 +245,31 @@ touched. The network is built from cheap nodes on roofs, not from other people's
 
 ---
 
+## LNB — could it ever send a signal back?
+
+![LNB return path](docs/lnb-return.png)
+
+Yes, 11 GHz Ku is what the dish collects and yes, the set-top box has a receiver for the
+result. But that receiver is the end of a one-way street. Inside the LNB the chain runs
+**dish feed → LNA → mixer (with a 9.75/10.6 GHz local oscillator) → IF amplifier → coax out**.
+Every arrow points outward. There is no path that turns a 950–2150 MHz signal arriving on the
+coax back into Ku band and out through the dish. That hardware does not exist in a TV LNB.
+
+The only thing that travels *up* the coax is DC power and a 22 kHz tone — from the set-top box
+to the LNB, to select polarity and band. Not data, and not in a direction you can read.
+
+**Three things that genuinely do exist, and what each one actually gives you:**
+
+| Method | Gets you | Costs |
+|---|---|---|
+| **Tap** — F-splitter or clamp coupler on the coax | receive only; the splitter also eats 3–4 dB and can break their TV | touching their cable needs their permission |
+| **Bounce** — their dish acting as a passive reflector for 433 MHz | a passive return path, no electronics | one bounce, no data, no idea where it came from |
+| **VSAT** — a real two-way Ku link | actual bidirectional satellite | BUC ₹40k–90k, 2 m dish ₹15k–30k, transponder lease in lakhs, WPC/SACFA clearance |
+
+Dish TV is one-way by design. The machine that would send anything back is not installed.
+
+---
+
 ## Wiring — every wire, every pin
 
 ![VAJRA wiring diagram](docs/wiring.png)
