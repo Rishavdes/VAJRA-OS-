@@ -42,6 +42,30 @@ image generators cannot spell, and a wrong menu is a wrong screenshot.</sub></p>
 
 ---
 
+## Dish antenna → VAJRA, in pictures
+
+![Dish to VAJRA](docs/dish-to-vajra.png)
+
+A DD Free Dish dish will not connect to VAJRA as it is, and the reason is one small gap:
+the box on the dish's arm (the LNB) re-broadcasts everything at 950–2150 MHz, while the
+CC1101 stops at 928 MHz. **Take that box off** and the dish becomes a passive reflector that
+works on VAJRA's own frequencies.
+
+| | |
+|---|---|
+| **Wire length for 433 MHz** | **17.3 cm** — gate remotes, the Freedish remote, water tank alarms |
+| **Wire length for 2.4 GHz** | **3.1 cm** — Wi-Fi, NRF24 |
+| **Gain, 90 cm dish at 433 MHz** | ~9.6 dBi, wide beam, no aiming needed |
+| **Gain, 90 cm dish at 2.4 GHz** | ~24.7 dBi, 9.5° beam — must be aimed precisely |
+
+**But the dish needs a clear view of the sky.** For learning, skip it: one piece of wire cut
+to 17.3 cm and plugged into the CC1101 gives about 5× the stock antenna's range, indoors,
+for ₹0.
+
+Full explainer, five picture panels: [`docs/dish-to-vajra.svg`](docs/dish-to-vajra.svg)
+
+---
+
 ## Wiring — every wire, every pin
 
 ![VAJRA wiring diagram](docs/wiring.png)
