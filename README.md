@@ -21,6 +21,14 @@
 ---
 
 <p align="center">
+  <img src="docs/vajra_assembled.png" width="100%" alt="VAJRA assembled on a breadboard">
+</p>
+
+<p align="center"><sub>The build, assembled. Hardware is a photograph; the screen is rendered from
+<a href="src/modules/vajra/vajra_ui.h">the same palette constants</a> and warped onto the panel —
+image generators cannot spell, and a wrong menu is a wrong screenshot.</sub></p>
+
+<p align="center">
   <img src="docs/screenshots/boot.png" width="150" alt="Boot screen">
   <img src="docs/screenshots/main.png" width="150" alt="Main menu">
   <img src="docs/screenshots/combo_menu.png" width="150" alt="Combo menu">
@@ -29,6 +37,34 @@
 </p>
 
 <p align="center"><sub>Boot · Main menu · Combo · VNA sweep · Rolling code — <a href="#combo-mode">Combo mode explained</a></sub></p>
+
+---
+
+## What it looks like
+
+![VAJRA assembled](docs/vajra_assembled.png)
+
+Ten parts, one breadboard, no enclosure — because the enclosure is the last thing you build and
+the first thing you regret rebuilding.
+
+| On the board | What it is |
+|---|---|
+| **black board, left** | ESP32-S3 N16R8, dual USB-C, microSD slot |
+| **2.8" panel, centre** | the real VAJRA menu — `Sub-GHz` selected, amber on black |
+| **blue square, back-left** | PN532 NFC reader, copper coil visible |
+| **green board, right** | CC1101 with a **straight 17 cm whip** on SMA |
+| **blue board, back** | NRF24L01, second antenna |
+| **small black board** | Si5351A clock generator, silver crystal can |
+| **six buttons** | the 38–42 cluster plus select |
+| **green cell, right** | 18650 in a holder, wired to the rails |
+
+**About this image, honestly:** the hardware is a photograph. The **screen is not** — it is
+rendered from the palette and row layout in
+[`vajra_ui.cpp`](src/modules/vajra/vajra_ui.cpp) and warped onto the panel with a perspective
+transform ([`tools/composite_screen.py`](tools/composite_screen.py)). Three attempts at getting a
+generator to draw the menu produced "RADIO CONFIG / ANTENNA TUNE / BATTERY / EXIT", which is not
+this firmware. A screenshot of a menu that does not exist is worse than no screenshot, so the
+menu is drawn by the same code that draws it on the device.
 
 ---
 
