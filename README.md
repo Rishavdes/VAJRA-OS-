@@ -66,6 +66,35 @@ Full explainer, five picture panels: [`docs/dish-to-vajra.svg`](docs/dish-to-vaj
 
 ---
 
+## Dish → VAJRA, part 2: direction, transmit, and the LNB
+
+![Dish to VAJRA part 2](docs/dish-to-vajra-part2.png)
+
+Part 1 answered *will it work*. This one answers the three questions that came next.
+
+**1. Which way must it point?** A dish hears in one direction only — the direction its mouth
+faces. Not because it is weak, but because it is pointed. A 90 cm dish at 433 MHz has a 54°
+cone, so a rough aim is enough. At 2.4 GHz the cone is 9.5°, so it must be aimed precisely.
+
+**2. Can it transmit?** Yes. It usually does not, for a boring reason: VAJRA transmits about
++10 dBm, and a roof-to-shack coax run throws away several dB before the signal ever reaches the
+dish. The dish is a good ear and a bad mouth.
+
+**3. Then how do you make it talk?**
+
+| | Method | Range | Catch |
+|---|---|---|---|
+| **A** | Put the CC1101 itself at the focus — no cable at all | a few hundred metres | needs power and USB on the roof |
+| **B** | 2.4 GHz plus a small amplifier (~+33 dB) | 1 km+ | must be aimed exactly; 433 MHz above 10 mW needs a WPC licence |
+| **C** | Listen on the dish, talk from a 17 cm wire indoors | hear far, talk near | nothing to buy, nothing illegal |
+
+**The LNB.** A grey plastic tube the size of a torch battery, on the arm in front of the dish:
+white cap facing the dish, threaded F-stub at the back for the coax. One clamp, two screws.
+Ten seconds to remove, and it goes back on if you ever want the TV again.
+Real photographs of a DD Free Dish are in `docs/img/`.
+
+---
+
 ## Wiring — every wire, every pin
 
 ![VAJRA wiring diagram](docs/wiring.png)
