@@ -207,6 +207,44 @@ nothing.
 
 ---
 
+## Vajra network — one dish of mine, everyone else's left alone
+
+![Vajra network](docs/vajra-network.png)
+
+**Correction first: the CC1101 on the cart ships with its antenna.** FlyRobo SKU 1993, ₹577 —
+CC1101 *SMA Antenna* Wireless Transceiver Module. Board **and** antenna. Nothing extra to buy;
+the 17 cm wire only exists if you want more range.
+
+**What a working neighbour dish does with your signal.** Its LNB is a 950–2150 MHz receiver. Your
+433 MHz is not radio to it, it is noise, and it gets filtered. If you transmit *inside* 950–2150
+MHz the LNB does receive you — and forwards you to the set-top box, not back to you. For that
+dish to send anything back, its LNB has to come off or its coax has to be cut, and either one
+kills the neighbour's TV. **He will not allow that, and that is the whole blocker.**
+
+**Two planes, not one.**
+
+| Plane | Band | Status |
+|---|---|---|
+| Up: dish → satellite | 11 GHz Ku → LNB → 950–2150 MHz | already works, nothing to build |
+| Down: dish → dish | 433 MHz | **this is the missing link** |
+
+**Higher frequency does go further — but it stops at 2.4 GHz on an ESP32.**
+
+| Band | Antenna | Open-field range |
+|---|---|---|
+| 433 MHz | 17 cm wire, 2 dBi | 150 – 250 m |
+| 2.4 GHz | NRF24 PA+LNA, 20 dBi | 500 – 800 m |
+| 5.8 GHz | 37 cm dish, 26 dBi | 600 – 900 m (needs a 5.8 GHz radio the S3 does not have) |
+
+So for a 20 m house-to-house hop, 433 MHz is already 40× more than needed, and it sees walls
+better than anything higher.
+
+**The chain that actually works:** your dish is the first node. Every second house gets a
+₹1,250 box — ESP32-S3 + CC1101 with its own antenna + a waterproof case. Nobody's TV is
+touched. The network is built from cheap nodes on roofs, not from other people's dishes.
+
+---
+
 ## Wiring — every wire, every pin
 
 ![VAJRA wiring diagram](docs/wiring.png)
