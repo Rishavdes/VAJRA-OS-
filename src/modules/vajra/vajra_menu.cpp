@@ -69,6 +69,7 @@ void VajraMenu::comboMenu() {
         {"NFC->SubGHz",   [this]() { bridgeDemo(); }   },
         {"Badge+PIN seam",[this]() { seamTest(); }     },
         {"LAN recon",     [this]() { lanRecon(); }     },
+        {"Camera check",  [this]() { camCheck(); }     },
         {"Back",          [this]() { optionsMenu(); }  },
     };
     loopOptions(options, MENU_TYPE_SUBMENU, "COMBO");
@@ -203,6 +204,73 @@ void VajraMenu::lanRecon() {
     else vajraBuzzer.errorTone();
 
     comboStatus("LAN recon", line, l3, "");
+}
+
+
+// ---- 8. Camera check ---------------------------------------------------------------
+// Answers, in order: is there a device, what is it, and does it hand out video to anyone?
+// No login, no brute force, no stream. One page and one RTSP OPTIONS request.
+void VajraMenu::camCheck() {
+    if (WiFi.status() != WL_CONNECTED) {
+        displayError("Join a Wi-Fi network first", true);
+        return;
+    }
+
+    IPAddress me = WiFi.localIP();
+    uint32_t base = ((uint32_t)me[0] << 24) | ((uint32_t)me[1] << 16) | ((uint32_t)me[2] << 8);
+    char line[64], l2[64], l3[48];
+    int found = 0;
+    int open_streams = 0;
+
+    vajraBuzzer.beep();
+
+    for (uint16_t host = 1; host < 255 && found < 16; host++) {
+        uint32_t ip = base | host;
+
+        // Only look at hosts that answered on 554 or 80 - the two things a camera is.
+        WiFiClient probe;
+        bool isCam = probe.connect(IPAddress(ip), 554, 150);
+        if (isCam) probe.stop();
+        if (!isCam) {
+            WiFiClient web;
+            isCam = web.connect(IPAddress(ip), 80, 150);
+            if (isCam) web.stop();
+        }
+        if (!isCam) continue;
+
+        found++;
+
+        VjCombo::Banner b;
+        VjCombo::grabBanner(ip, 80, b);
+        const char *vendor = VjCombo::matchCameraVendor(b);
+
+        char url[64] = {0};
+        int rtsp = VjCombo::probeRtspOpen(ip, url, sizeof(url));
+        if (rtsp == 1) open_streams++;
+
+        // Name it on screen only when there is something worth naming.
+        if (vendor || rtsp == 1) {
+            snprintf(line, sizeof(line), "%lu.%lu.%lu.%u %s",
+                     (unsigned long)((ip >> 24) & 0xFF), (unsigned long)((ip >> 16) & 0xFF),
+                     (unsigned long)((ip >> 8) & 0xFF), (unsigned long)host,
+                     vendor ? vendor : "camera");
+            snprintf(l2, sizeof(l2), "%s", b.server[0] ? b.server : b.title);
+            snprintf(l3, sizeof(l3), "%s", rtsp == 1 ? "OPEN STREAM - no password"
+                                                     : rtsp == 0 ? "password required" : "no rtsp");
+            comboStatus("Camera found", line, l2, l3);
+        }
+    }
+
+    if (found == 0) {
+        displayError("No camera responded on 80 or 554", true);
+        return;
+    }
+
+    char sum[64];
+    snprintf(sum, sizeof(sum), "%d device(s), %d open stream(s)", found, open_streams);
+    comboStatus("Camera check", sum,
+                open_streams ? "Anyone on this network can watch" : "all streams need a password",
+                "");
 }
 
 // -------------------------------------------------------------------------------------

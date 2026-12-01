@@ -36,6 +36,7 @@ private:
     void bridgeDemo(void);
     void seamTest(void);
     void lanRecon(void);
+    void camCheck(void);
     void hapticsMenu(void);
     void oledMenu(void);
     void moduleMenu(void);

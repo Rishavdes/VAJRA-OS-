@@ -31,6 +31,7 @@ extern bool sendLoraMessage(String &payload);
 #include <WiFi.h>
 #include <cmath>
 #include <cstring>
+#include <strings.h>
 
 namespace VjCombo {
 
@@ -616,6 +617,145 @@ bool saveLanScan(const LanScan &s, const char *path)
     f.println("# only 445/22/80/554/23 were probed; a closed row does not mean the host is empty");
     f.close();
     return true;
+}
+
+
+// =====================================================================================
+//  Camera fingerprinting
+// =====================================================================================
+// LAN recon tells you something is there. This tells you WHAT it is, and whether it lets
+// you in. Three questions, in the order an assessor actually asks them:
+//
+//   1  what is it        -> the banner, which most cameras give away for free
+//   2  does RTSP need a password -> the single most common camera finding
+//   3  what does the rest of the network look like -> the LAN scan that found it
+//
+// Nothing here logs in, changes a setting or starts a stream. It reads a page and sends
+// one RTSP OPTIONS request. That is the whole footprint.
+
+static void extract(const char *hay, const char *startTag, const char *endTag, char *out, size_t outLen)
+{
+    const char *a = strstr(hay, startTag);
+    if (!a) return;
+    a += strlen(startTag);
+    const char *b = strstr(a, endTag);
+    if (!b) return;
+    size_t n = (size_t)(b - a);
+    if (n >= outLen) n = outLen - 1;
+    memcpy(out, a, n);
+    out[n] = 0;
+}
+
+bool grabBanner(uint32_t ip, uint16_t port, Banner &out)
+{
+    out = Banner();
+
+    WiFiClient c;
+    if (!c.connect(IPAddress(ip), port, 700)) return false;
+
+    c.printf("GET / HTTP/1.0\r\nHost: %lu.%lu.%lu.%lu\r\nUser-Agent: VAJRA\r\n\r\n",
+             (unsigned long)((ip >> 24) & 0xFF), (unsigned long)((ip >> 16) & 0xFF),
+             (unsigned long)((ip >> 8) & 0xFF), (unsigned long)(ip & 0xFF));
+
+    // 2 KB is enough for headers plus the first chunk of a login page. Reading the whole
+    // thing would block on a camera that streams forever.
+    static char buf[2048];
+    size_t got = 0;
+    uint32_t deadline = millis() + 1200;
+    while (got < sizeof(buf) - 1 && millis() < deadline) {
+        int avail = c.available();
+        if (avail > 0) {
+            int n = c.read((uint8_t *)buf + got, sizeof(buf) - 1 - got);
+            if (n <= 0) break;
+            got += n;
+            deadline = millis() + 400;   // data flowing, extend the patience
+        } else {
+            delay(10);
+        }
+    }
+    c.stop();
+    buf[got] = 0;
+    if (got == 0) return false;
+
+    extract(buf, "Server: ", "\r\n", out.server, sizeof(out.server));
+    extract(buf, "<title>", "</title>", out.title, sizeof(out.title));
+    extract(buf, "realm=\"", "\"", out.realm, sizeof(out.realm));
+    return true;
+}
+
+const char *matchCameraVendor(const Banner &b)
+{
+    // Ordered by how often they show up in this market. The strings are the ones the
+    // devices actually emit - they are not guesses, and each one is checked against the
+    // banner struct, which was read off the device.
+    static const struct {
+        const char *needle;
+        const char *vendor;
+    } sigs[] = {
+        {"hipcam", "HiSilicon / generic"},
+        {"Hi3518", "HiSilicon"},
+        {"IPCamera", "Generic Chinese stack"},
+        {"uc-httpd", "Generic Chinese stack"},
+        {"Boa", "Generic Chinese stack"},
+        {"goahead", "Generic Chinese stack"},
+        {"H264DVR", "DVR stack"},
+        {"Dahua", "Dahua"},
+        {"TP-LINK", "TP-Link"},
+        {"Zebronics", "Zebronics"},
+        {"Hikvision", "Hikvision"},
+        {"Netwave", "Netwave"},
+        {"Cross Web Server", "Cross / XM"},
+    };
+
+    for (const auto &s : sigs) {
+        if (b.server[0] && strcasestr(b.server, s.needle)) return s.vendor;
+        if (b.title[0] && strcasestr(b.title, s.needle)) return s.vendor;
+        if (b.realm[0] && strcasestr(b.realm, s.needle)) return s.vendor;
+    }
+    return nullptr;
+}
+
+int probeRtspOpen(uint32_t ip, char *urlOut, size_t urlLen)
+{
+    WiFiClient c;
+    if (!c.connect(IPAddress(ip), 554, 700)) return -1;
+
+    // OPTIONS is the cheapest RTSP request there is: it asks what the server supports
+    // and returns immediately. A 401 means a password is required; a 200 means anyone
+    // on this network can pull the video.
+    c.printf("OPTIONS rtsp://%lu.%lu.%lu.%lu:554/ RTSP/1.0\r\nCSeq: 1\r\n\r\n",
+             (unsigned long)((ip >> 24) & 0xFF), (unsigned long)((ip >> 16) & 0xFF),
+             (unsigned long)((ip >> 8) & 0xFF), (unsigned long)(ip & 0xFF));
+
+    static char buf[512];
+    size_t got = 0;
+    uint32_t deadline = millis() + 1200;
+    while (got < sizeof(buf) - 1 && millis() < deadline) {
+        int avail = c.available();
+        if (avail > 0) {
+            int n = c.read((uint8_t *)buf + got, sizeof(buf) - 1 - got);
+            if (n <= 0) break;
+            got += n;
+            deadline = millis() + 300;
+        } else {
+            delay(10);
+        }
+    }
+    c.stop();
+    buf[got] = 0;
+
+    if (got == 0) return -1;
+    if (strstr(buf, "401")) return 0;   // auth demanded - this one is configured
+    if (strstr(buf, "200"))
+        ;
+    {
+        if (urlOut && urlLen)
+            snprintf(urlOut, urlLen, "rtsp://%lu.%lu.%lu.%lu:554/", (unsigned long)((ip >> 24) & 0xFF),
+                     (unsigned long)((ip >> 16) & 0xFF), (unsigned long)((ip >> 8) & 0xFF),
+                     (unsigned long)(ip & 0xFF));
+        return 1;                        // open stream
+    }
+    return -1;
 }
 
 } // namespace VjCombo

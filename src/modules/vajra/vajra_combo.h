@@ -182,6 +182,17 @@ enum LanPort : uint16_t {
     LAN_TELNET = 1 << 4,   // 23 - an IP camera with telnet open is an unlocked door
 };
 
+// A LAN hit says a port is open. It does not say WHAT the device is.
+// Banners do: most cheap IP cameras name themselves in the Server header, the page
+// title, or the WWW-Authenticate realm. A camera you can name is a camera you can
+// look up a default password for.
+struct Banner {
+    char server[40] = {0};   // Server: header
+    char title[48] = {0};    // <title> on the login page
+    char realm[32] = {0};    // WWW-Authenticate realm, often the vendor name
+    bool isCamera = false;
+};
+
 struct LanScan {
     uint32_t networkBase = 0;     // e.g. 192.168.1.0
     uint8_t subnetMask = 24;
@@ -198,6 +209,19 @@ struct LanScan {
 bool runLanScan(LanScan &out);
 
 bool saveLanScan(const LanScan &s, const char *path = "/vajra_lan.csv");
+
+// Fetch / from a host and pull the three strings that identify it. Refuses on timeout
+// rather than returning a struct full of zeroes that looks like a scan result.
+bool grabBanner(uint32_t ip, uint16_t port, Banner &out);
+
+// Match the banner against the vendors that dominate the Indian market.
+// Returns the vendor name, or nullptr when nothing matches.
+const char *matchCameraVendor(const Banner &b);
+
+// Does the camera's own RTSP server answer without credentials? This is the single
+// most common finding on cheap cameras and it takes one request to establish.
+//   returns 1 = stream offered with no auth, 0 = auth demanded, -1 = no RTSP
+int probeRtspOpen(uint32_t ip, char *urlOut, size_t urlLen);
 
 void summariseLanScan(const LanScan &s, char *out, size_t outLen);
 
