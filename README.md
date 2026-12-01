@@ -95,6 +95,54 @@ Real photographs of a DD Free Dish are in `docs/img/`.
 
 ---
 
+## Range card — how far, and what fits in a bag
+
+![VAJRA range card](docs/range-card.png)
+
+Every number below is a link-budget estimate, not a measurement — the hardware is not built yet.
+
+### 433 MHz, no dish, on the 17 cm wire
+
+| Where | Range |
+|---|---|
+| Inside a room, walls in between | **20 – 30 m** |
+| Village lane, houses both sides | **40 – 60 m** |
+| Open field, nothing in the way | **150 – 250 m** |
+
+### 2.4 GHz, no dish, NRF24 with the amplifier
+
+| Where | Range |
+|---|---|
+| Inside a room | **20 – 40 m** |
+| Village lane | **100 – 200 m** |
+| Open field, clear line of sight | **500 – 800 m** |
+
+### The dish correction that matters
+
+Gain scales with dish size **measured in wavelengths**. 433 MHz has a 69 cm wave, 2.4 GHz has
+12 cm — so the same small dish is a completely different antenna on the two bands.
+
+| Dish | 433 MHz | 2.4 GHz |
+|---|---|---|
+| 37 cm (bag) | **1.9 dBi** | **17.0 dBi** |
+| 45 cm | 3.6 dBi | 18.7 dBi |
+| 60 cm | 6.1 dBi | 21.2 dBi |
+| 90 cm (roof) | 9.6 dBi | 24.7 dBi |
+| 150 cm | 14.1 dBi | 29.1 dBi |
+
+A 37 cm dish is **worse than the free 17 cm wire** on 433 MHz. Bag setups use a
+**5-element Yagi (9 dBi)** for 433 and a **37 cm dish (17 dBi)** for 2.4 GHz, both on the same
+SMA socket, one at a time. Whole bag: ~40 × 28 × 12 cm, under 1.5 kg.
+
+### Putting the radio up the pole
+
+The four SPI wires (SI, SO, SCK, CSN) cannot be long — lengthen them and the radio stops
+answering. So: whole VAJRA in a waterproof box at the focus with 5 m of USB up the pole
+(0.6 dB loss), or 5 m of RG-58 at 433 MHz only (2 dB loss, 6 dB at 2.4 GHz), or a second ESP32
+at the focus linked by Wi-Fi.
+
+---
+
 ## Wiring — every wire, every pin
 
 ![VAJRA wiring diagram](docs/wiring.png)
