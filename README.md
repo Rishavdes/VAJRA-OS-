@@ -143,6 +143,38 @@ at the focus linked by Wi-Fi.
 
 ---
 
+## Village dish mesh — can every roof become a node?
+
+![Village dish mesh](docs/dish-mesh.png)
+
+Yes, with limits. Remove the LNB (unchanged), put a VAJRA node at the focus, and each house
+becomes one listening point. Nodes hand the map back to each other over **Wi-Fi (ESP-NOW)**, not
+over the dish — the dish listens, Wi-Fi carries the result. Do not mix the two jobs.
+
+**Per node: about ₹1,250.** ESP32-S3 N16R8 ₹849 + CC1101 ₹250 + weatherproof box and cable
+₹150. The dish and the LNB removal cost nothing, because the dish is already on the roof.
+
+| Scale | Nodes | Coverage |
+|---|---|---|
+| College project | 3 | ~1 km |
+| One village | 6 – 10 | 2 – 4 km |
+| A small town | 20+ | needs mains power and internet at every node |
+
+**Only three things travel between nodes:** frequency, signal strength, and a count with a
+timestamp. Never the payload — receiving is legal, rebroadcasting what people say is not
+(Indian Telegraph Act, s.24). Get consent from the houses a node sits on.
+
+**The three things that break it:**
+
+1. **Coordinates.** A node that does not know where it is turns the map into noise. GPS (₹400)
+   or place the nodes by hand on a drawing.
+2. **Dish direction.** A dish hears in one direction. If node 1 faces north and node 4 faces
+   west, the map has a hole in the middle. Face them all the same way, or map one direction at
+   a time.
+3. **Law.** Receive, count, map. Do not record or share the contents.
+
+---
+
 ## Wiring — every wire, every pin
 
 ![VAJRA wiring diagram](docs/wiring.png)
