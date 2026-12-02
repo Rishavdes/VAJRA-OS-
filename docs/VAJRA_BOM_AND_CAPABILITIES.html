@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAJRA — Bill of Materials &amp; Capability Matrix</title>
+<style>
+  :root{
+    --ink:#12100e; --bg:#f7f5f0; --card:#ffffff; --line:#ddd8ce;
+    --amber:#e08a00; --green:#117a3d; --red:#c62828; --blue:#1f5fbf; --grey:#6b6b6b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+       font-size:15px;line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 22px 80px}
+  header{border-bottom:3px solid var(--ink);padding-bottom:18px;margin-bottom:26px}
+  h1{margin:0;font-size:40px;letter-spacing:-.5px}
+  .sub{color:var(--grey);font-size:15px;margin-top:6px}
+  .meta{margin-top:14px;font-size:13px;color:var(--grey);font-family:ui-monospace,Menlo,monospace}
+  h2{font-size:23px;margin:44px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+  h3{font-size:17px;margin:26px 0 8px}
+  p{margin:8px 0}
+  .lead{color:var(--grey)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;background:var(--card)}
+  th{background:#efece5;text-align:left;padding:9px 10px;font-size:12px;letter-spacing:.4px;
+     text-transform:uppercase;border-bottom:2px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid #eeeae1;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .pill{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;
+        font-weight:700;letter-spacing:.3px;white-space:nowrap}
+  .p-core{background:#e8f1ff;color:#14428f}
+  .p-radio{background:#eaf6ee;color:#0d5c2e}
+  .p-io{background:#fdf1e0;color:#8a5300}
+  .p-cons{background:#f0eee9;color:#5c574d}
+  .bar{display:inline-block;letter-spacing:1px;color:var(--amber)}
+  .bar .off{color:#d8d3c8}
+  .grp{margin:22px 0 6px;font-weight:700;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--grey)}
+  .callout{background:#fff8e6;border-left:5px solid var(--amber);padding:14px 16px;margin:18px 0;
+           border-radius:0 8px 8px 0}
+  .callout.good{background:#eef8f1;border-left-color:var(--green)}
+  .callout.bad{background:#fdeeee;border-left-color:var(--red)}
+  .callout b{display:block;margin-bottom:4px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .box h4{margin:0 0 8px;font-size:15px}
+  ul{margin:6px 0 6px 18px;padding:0}
+  li{margin:3px 0}
+  .tag{font-size:11px;color:var(--grey);font-family:ui-monospace,Menlo,monospace}
+  footer{margin-top:50px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--grey);font-size:12.5px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}h1{font-size:29px}table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>VAJRA — Bill of Materials &amp; Capability Matrix</h1>
+  <div class="sub">Every line in the two carts, what it actually does inside the device, and what the finished unit can do against a real target.</div>
+  <div class="meta">ESP32-S3 N16R8 · 30 line items · ₹4,827.94 · hardware not yet built or tested · 2 Dec 2026</div>
+</header>
+
+<h2>1 · What you are actually building</h2>
+<p class="lead">A handheld whose value is not any single module but the fact that ten of them share one clock, one screen, one SD card and one battery. A phone can do Wi-Fi. A ₹300 remote copier can do 433. Nothing cheap does all of it in a pocket, offline, with the results on one CSV.</p>
+
+<div class="two">
+  <div class="box">
+    <h4>The brain does four jobs at once</h4>
+    <ul>
+      <li><b>Radio host</b> — Wi-Fi 2.4 GHz and BLE 5 on-chip</li>
+      <li><b>USB device</b> — appears as a keyboard (BadUSB)</li>
+      <li><b>Bus master</b> — SPI for 3 radios + SD, I²C for NFC and clock gen</li>
+      <li><b>Logger</b> — every tool writes CSV to microSD</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>What the modules give you that the chip cannot</h4>
+    <ul>
+      <li><b>CC1101</b> — 300–928 MHz, the band where Indian gates live</li>
+      <li><b>NRF24</b> — 2.4 GHz packet sniffing and injection</li>
+      <li><b>PN532</b> — 13.56 MHz read / write / emulate</li>
+      <li><b>RDM6300</b> — 125 kHz fobs, read only</li>
+      <li><b>Si5351</b> — a signal source and a VNA partner</li>
+    </ul>
+  </div>
+</div>
+
+<h2>2 · Every cart line, and its job</h2>
+
+<div class="grp">Robu.in — 19 lines · ₹3,331.94</div>
+<table>
+<thead><tr><th>#</th><th>Item</th><th>₹</th><th>Type</th><th>What it does inside VAJRA</th><th>Wire</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>ESP32-S3 DevKit N16R8</b></td><td class="num">849.00</td><td><span class="pill p-core">core</span></td><td>16 MB flash, 8 MB octal PSRAM, dual USB-C, onboard microSD. Wi-Fi + BLE + USB HID + every bus.</td><td class="mono">—</td></tr>
+<tr><td>2</td><td><b>PN532 NFC/RFID V3</b></td><td class="num">279.00</td><td><span class="pill p-radio">radio</span></td><td>13.56 MHz: reads UID, dumps MIFARE Classic sectors, writes NTAG, emulates a card. I²C mode.</td><td class="mono">SDA 8 · SCL 18 · IRQ 17 · RSTO 21</td></tr>
+<tr><td>3</td><td><b>NRF24L01 Mini</b></td><td class="num">94.00</td><td><span class="pill p-radio">radio</span></td><td>2.4 GHz, PCB antenna. Short-range sniffer, channel scan, MouseJack tests at close quarters.</td><td class="mono">CSN 5 · CE 4</td></tr>
+<tr><td>4</td><td><b>Si5351A clock generator</b></td><td class="num">249.00</td><td><span class="pill p-radio">radio</span></td><td>8 kHz – 160 MHz sine output. Signal source, and the transmitter half of the poor-man's VNA.</td><td class="mono">SDA 8 · SCL 18</td></tr>
+<tr><td>5</td><td>18650 cell 2000 mAh</td><td class="num">349.00</td><td><span class="pill p-io">power</span></td><td>Runtime. Real draw with Wi-Fi + CC1101 is 250–400 mA, so 4–6 hours.</td><td class="mono">—</td></tr>
+<tr><td>6</td><td>Tactile switch 6×6, pack of 10</td><td class="num">19.00</td><td><span class="pill p-io">input</span></td><td>Five buttons. Replace with a 5-way rocker (FlyRobo ₹95) for the same pins and a real d-pad feel.</td><td class="mono">38–42</td></tr>
+<tr><td>7</td><td>IR module kit</td><td class="num">69.00</td><td><span class="pill p-radio">radio</span></td><td>38 kHz receiver — learns any remote. The LED is the transmit side.</td><td class="mono">RX 15 · TX 16</td></tr>
+<tr><td>8</td><td>2N2222 ×20</td><td class="num">11.94</td><td><span class="pill p-cons">consumable</span></td><td>Sink for the 5 V loads: buzzer, vibration motor, IR LED. 3.3 V GPIO cannot drive them directly.</td><td class="mono">—</td></tr>
+<tr><td>9</td><td>MB102 breadboard</td><td class="num">69.00</td><td><span class="pill p-cons">build</span></td><td>The prototype. Not in the final device — the final device is soldered or on perfboard.</td><td class="mono">—</td></tr>
+<tr><td>10–11</td><td>Jumper wires M-M, M-F</td><td class="num">150.00</td><td><span class="pill p-cons">build</span></td><td>Wiring. Buy more than you think — 80+ connections because SPI and I²C are shared buses.</td><td class="mono">—</td></tr>
+<tr><td>12</td><td>Power bank case (18650)</td><td class="num">169.00</td><td><span class="pill p-io">power</span></td><td>Hold the cell, produces 5 V. VAJRA's own board then regulates to 3.3 V.</td><td class="mono">—</td></tr>
+<tr><td>13</td><td>Header 1×40, 3-pack</td><td class="num">18.00</td><td><span class="pill p-cons">build</span></td><td>Breaks the modules out. Minimum line value forces qty 2 — keep it.</td><td class="mono">—</td></tr>
+<tr><td>14</td><td>Heat shrink 3 mm</td><td class="num">12.00</td><td><span class="pill p-cons">build</span></td><td>Strain relief on solder joints. Cheap insurance against a dead ₹577 radio.</td><td class="mono">—</td></tr>
+<tr><td>15</td><td>DS18B20 probe</td><td class="num">99.00</td><td><span class="pill p-io">sensor</span></td><td>1-Wire temperature. Drives the LoRa field logger — and proves the 1-Wire bus works.</td><td class="mono">DQ 7</td></tr>
+<tr><td>16</td><td>RW1990 blank ×2</td><td class="num">52.00</td><td><span class="pill p-radio">radio</span></td><td>1-Wire iButton keys you can <b>write</b>. Read and write only — 1-Wire has no emulate mode.</td><td class="mono">DQ 7</td></tr>
+<tr><td>17</td><td><b>NRF24L01+ PA+LNA, SMA</b></td><td class="num">169.00</td><td><span class="pill p-radio">radio</span></td><td>The long-range 2.4 GHz path: +20 dBm, external antenna, 500–800 m. Different job from the Mini, not a duplicate.</td><td class="mono">CSN 5 · CE 4</td></tr>
+<tr><td>18</td><td><b>2.8" TFT 240×320</b></td><td class="num">629.00</td><td><span class="pill p-io">output</span></td><td>The entire UI. ST7789 over SPI, shares the bus with both radios.</td><td class="mono">CS 1 · DC 2 · MOSI 11 · SCK 12</td></tr>
+<tr><td>19</td><td><b>5 V passive buzzer</b> <span class="tag">missing — add</span></td><td class="num">45.00</td><td><span class="pill p-io">output</span></td><td>Audible confirm/error. Passive, so it can make different tones. Without it every alert is silent.</td><td class="mono">47</td></tr>
+</tbody>
+</table>
+
+<div class="grp">FlyRobo.in — 12 lines · ₹1,496.00</div>
+<table>
+<thead><tr><th>#</th><th>Item</th><th>₹</th><th>Type</th><th>What it does inside VAJRA</th><th>Wire</th></tr></thead>
+<tbody>
+<tr><td>20–21</td><td>Heat shrink 5 mm, 8 mm</td><td class="num">50.00</td><td><span class="pill p-cons">build</span></td><td>Same job, thicker bundles and the battery leads.</td><td class="mono">—</td></tr>
+<tr><td>22</td><td><b>LoRa SX1278 433 MHz</b></td><td class="num">340.00</td><td><span class="pill p-radio">radio</span></td><td>2–5 km text/telemetry, no SIM, no tower. Costs you 125 kHz RFID — it takes GPIO 6.</td><td class="mono">NSS 3 · RST 21 · DIO0 6</td></tr>
+<tr><td>23</td><td>3.3 V adapter for NRF24</td><td class="num">37.00</td><td><span class="pill p-core">required</span></td><td>Regulator for the PA+LNA module. Feed it 5 V directly and it dies instantly.</td><td class="mono">—</td></tr>
+<tr><td>24</td><td><b>315 MHz TX+RX kit</b></td><td class="num">85.00</td><td><span class="pill p-radio">radio</span></td><td>The receiver is the only witness that proves a CC1101 frame actually left the antenna.</td><td class="mono">RX → 45</td></tr>
+<tr><td>25</td><td><b>RDM6300 125 kHz</b></td><td class="num">266.00</td><td><span class="pill p-radio">radio</span></td><td>Reads EM4100 fobs — the cheapest apartment-gate cards in India. Read only; no writer in this cart.</td><td class="mono">TX 6</td></tr>
+<tr><td>26</td><td><b>CC1101 SMA</b></td><td class="num">577.00</td><td><span class="pill p-radio">radio</span></td><td>300–928 MHz transceiver, +10 dBm, <b>antenna included</b>. The single most important radio here.</td><td class="mono">SI 11 · SO 13 · SCK 12 · CS 10 · GDO0 9</td></tr>
+<tr><td>27</td><td>Resistors: 1 kΩ, 10 kΩ, 220 Ω, 4.7 kΩ</td><td class="num">108.00</td><td><span class="pill p-cons">consumable</span></td><td>Base drive for the 2N2222, GPIO 46 pull-down (mandatory), LED limits, 1-Wire pull-up.</td><td class="mono">—</td></tr>
+<tr><td>28</td><td>5 mm IR LED, pack of 10</td><td class="num">33.00</td><td><span class="pill p-radio">radio</span></td><td>The IR blaster. 3 packs because one LED with a lens reaches 10–12 m; spares matter.</td><td class="mono">16</td></tr>
+</tbody>
+</table>
+
+<div class="callout good">
+  <b>Verdict on the carts</b>
+  Zero duplicate modules. One item is genuinely missing (buzzer, ₹45). One line is a build-only consumable you will not use in the final device (breadboard). Everything else earns its place in the finished unit.
+</div>
+
+<h2>3 · What it can do — rated honestly</h2>
+<p class="lead">Rated from an attacker's point of view: what you walk away with, how long it takes, and what has to be true first. Stars are real-world usefulness in a building or a shop, not novelty.</p>
+
+<table>
+<thead><tr><th>Capability</th><th>Module</th><th>Range</th><th>Time</th><th>What you walk away with</th><th>Impact</th></tr></thead>
+<tbody>
+<tr><td><b>BadUSB keystroke injection</b></td><td>ESP32 USB</td><td>plug-in</td><td>30 s</td><td>Code execution as the logged-in user on any Windows box that accepts a USB keyboard, locked or unlocked.</td><td><span class="bar">★★★★★</span></td></tr>
+<tr><td><b>433 replay, fixed code</b></td><td>CC1101</td><td>150–250 m</td><td>2 min</td><td>A working copy of a gate, shutter or doorbell remote. Roughly two thirds of cheap Indian remotes are fixed-code.</td><td><span class="bar">★★★★<span class="off">★</span></span></td></tr>
+<tr><td><b>Rolling-code verdict</b></td><td>CC1101</td><td>100 m</td><td>5 min</td><td>The truth about a car fob: FIXED (clonable), WEAK, or ROLLING (a replay will not work — and you can say so in a report).</td><td><span class="bar">★★★★<span class="off">★</span></span></td></tr>
+<tr><td><b>MIFARE Classic dump</b></td><td>PN532</td><td>4 cm</td><td>5–20 min</td><td>Every sector of an unhardened building card, then a working clone on a blank. Default keys still ship on a lot of Indian installs.</td><td><span class="bar">★★★★<span class="off">★</span></span></td></tr>
+<tr><td><b>125 kHz fob read</b></td><td>RDM6300</td><td>3 cm</td><td>10 s</td><td>The ID of an EM4100 fob. Read only — cloning needs a T5577 blank and a writer, which this cart does not have.</td><td><span class="bar">★★<span class="off">★★★</span></span></td></tr>
+<tr><td><b>WPA handshake / PMKID</b></td><td>ESP32 Wi-Fi</td><td>30–80 m</td><td>15 min + crack</td><td>A capture you crack on a GPU later. Success is entirely a function of the password, not the tool.</td><td><span class="bar">★★★<span class="off">★★</span></span></td></tr>
+<tr><td><b>Evil Portal</b></td><td>ESP32 Wi-Fi</td><td>30–50 m</td><td>5 min</td><td>Credentials from anyone who joins a fake captive portal. Human-dependent, not technical.</td><td><span class="bar">★★★<span class="off">★★</span></span></td></tr>
+<tr><td><b>Deauth / beacon spam</b></td><td>ESP32 Wi-Fi</td><td>30–80 m</td><td>minutes</td><td>Proof a network can be knocked over. Denial only — no data. Illegal on anyone else's network.</td><td><span class="bar">★★<span class="off">★★★</span></span></td></tr>
+<tr><td><b>MouseJack (2.4 GHz input)</b></td><td>NRF24 PA+LNA</td><td>50–200 m</td><td>20 min</td><td>Keystrokes injected through an unencrypted wireless keyboard or mouse dongle. Needs the target to use one.</td><td><span class="bar">★★★★<span class="off">★</span></span></td></tr>
+<tr><td><b>IR learn + replay</b></td><td>IR kit</td><td>8–12 m</td><td>30 s</td><td>Control of a TV, AC or projector. Low value alone, useful as a step in a physical-access story.</td><td><span class="bar">★★<span class="off">★★★</span></span></td></tr>
+<tr><td><b>iButton read / write</b></td><td>RW1990 + 1-Wire</td><td>contact</td><td>1 min</td><td>A written RW1990 key that opens a 1-Wire lock. Cannot be emulated — Dallas 1-Wire has no card mode.</td><td><span class="bar">★★★<span class="off">★★</span></span></td></tr>
+<tr><td><b>BLE HID keyboard</b></td><td>ESP32 BLE</td><td>10 m</td><td>1 min</td><td>Typing on a phone or laptop <i>after</i> the user accepts the pairing. No pairing, no access.</td><td><span class="bar">★★<span class="off">★★★</span></span></td></tr>
+<tr><td><b>BLE GATT write</b></td><td>ESP32 BLE</td><td>10–20 m</td><td>20 min</td><td>Control of cheap BLE devices with no auth — locks, bands, scooters. Phones are not in this category.</td><td><span class="bar">★★★<span class="off">★★</span></span></td></tr>
+<tr><td><b>LAN recon</b></td><td>Wi-Fi + SD</td><td>same net</td><td>3 min</td><td>Live hosts and five interesting ports, as CSV. Not nmap — it is a sweep, not a fingerprint.</td><td><span class="bar">★★★<span class="off">★★</span></span></td></tr>
+<tr><td><b>Sub-GHz spectrum / survey</b></td><td>CC1101</td><td>in room</td><td>30 s</td><td>What is transmitting and how strong — the recon that decides what to attack next.</td><td><span class="bar">★★★<span class="off">★★</span></span></td></tr>
+<tr><td><b>Poor man's VNA</b></td><td>Si5351 + CC1101</td><td>bench</td><td>2 min</td><td>The swept response of an antenna or filter, 48 points. Shape and centre frequency, not impedance.</td><td><span class="bar">★★<span class="off">★★★</span></span></td></tr>
+<tr><td><b>LoRa telemetry link</b></td><td>SX1278</td><td>2–5 km</td><td>setup</td><td>A comms channel with no SIM and no tower. Offensive value is as infrastructure, not as an attack.</td><td><span class="bar">★★★<span class="off">★★</span></span></td></tr>
+<tr><td><b>Signal generator</b></td><td>Si5351</td><td>bench</td><td>1 min</td><td>A clean 8 kHz–160 MHz tone to inject into a circuit under test. Test gear, not a weapon.</td><td><span class="bar">★★<span class="off">★★★</span></span></td></tr>
+<tr><td><b>Jamming (any band)</b></td><td>CC1101 / NRF24</td><td>100 m</td><td>seconds</td><td>Nothing but noise and a criminal offence. Present because the hardware can, listed so you know the line.</td><td><span class="bar"><span class="off">★★★★★</span></span></td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+  <b>Read the stars as a priority list, not a scoreboard</b>
+  Four things carry almost all the real value: BadUSB, fixed-code 433 replay, a MIFARE Classic dump with default keys, and MouseJack. The other fourteen are supporting evidence, setup, or theatre. A pentest report built on the top four is a real report; one built on the bottom six is a demo.
+</div>
+
+<h2>4 · The five attacks that actually land</h2>
+
+<div class="two">
+  <div class="box">
+    <h4>1 · BadUSB — 30 seconds, highest impact</h4>
+    <p>Any PC that accepts a USB keyboard is a PC you can type on. Six lines of DuckyScript open a shell, add a local admin, or write a file to the Desktop. On Windows 11 with default settings, a locked screen only adds one keystroke.</p>
+    <p class="tag">Needs: physical access. Fails on: USB blocked by policy, or a user watching the port.</p>
+  </div>
+  <div class="box">
+    <h4>2 · Fixed-code 433 — the Indian gate problem</h4>
+    <p>Record the remote once, replay it forever. The verdict screen tells you which kind of remote you are holding before you waste an afternoon: FIXED clones, ROLLING does not.</p>
+    <p class="tag">Needs: within 150 m, one press of the original. Fails on: rolling codes, and most car fobs.</p>
+  </div>
+  <div class="box">
+    <h4>3 · MIFARE Classic — the building card</h4>
+    <p>Tap a card, recover the keys, dump sectors, write a blank. If the installer never changed the default keys — common — this is ten minutes of work, and the clone opens the door.</p>
+    <p class="tag">Needs: 4 cm and the card. Fails on: DESFire, iCLASS SE, and any card with real crypto.</p>
+  </div>
+  <div class="box">
+    <h4>4 · MouseJack — wireless input</h4>
+    <p>An unencrypted keyboard dongle accepts keystrokes from anything on the right channel. NRF24 with the PA+LNA module reaches across a floor.</p>
+    <p class="tag">Needs: the target uses a vulnerable dongle. Fails on: Bluetooth keyboards, and patched receivers.</p>
+  </div>
+  <div class="box">
+    <h4>5 · Wi-Fi handshake + portal</h4>
+    <p>Two different plays. Capture a handshake and crack it offline for the password, or stand up a portal and let people type their credentials in. The second is the one that works on humans.</p>
+    <p class="tag">Needs: a client that connects, or a person who trusts a pop-up.</p>
+  </div>
+  <div class="box">
+    <h4>The combo nobody sells</h4>
+    <p>Four radios on one clock: badge tap at 10:04:22, gate frame at 10:04:25, replay at 10:04:26. Separately that is three logs. Together it is a timeline you can hand a client — and that is the actual product of this device.</p>
+    <p class="tag">Needs: all three radios working. This is why the modules share a board.</p>
+  </div>
+</div>
+
+<h2>5 · Where it stops — physics, not firmware</h2>
+<table>
+<thead><tr><th>Limit</th><th>Why</th><th>What would fix it</th></tr></thead>
+<tbody>
+<tr><td>Nothing above 928 MHz on its own radios</td><td>CC1101 ceiling; NRF24 covers only 2.4 GHz</td><td>RTL-SDR (receive only) or a HackRF (₹19,715, transmit too)</td></tr>
+<tr><td>No 5 GHz Wi-Fi attacks</td><td>ESP32-S3 radio is 2.4 GHz only</td><td>A laptop with a 5 GHz card</td></tr>
+<tr><td>No Bluetooth Classic / A2DP</td><td>No BR/EDR radio in the chip</td><td>Nothing at this price; it is not a firmware gap</td></tr>
+<tr><td>No USB mass storage attack</td><td>The S3 is a USB <i>device</i>; HID only</td><td>A separate BadUSB board with MSC firmware</td></tr>
+<tr><td>No 125 kHz <b>write</b></td><td>RDM6300 is a reader</td><td>A T5577 blank + a 125 kHz writer (₹200–500)</td></tr>
+<tr><td>No iButton <b>emulation</b></td><td>Dallas 1-Wire has no card mode</td><td>Nothing — the protocol has no such state</td></tr>
+<tr><td>No nmap, no Metasploit</td><td>FreeRTOS, not Linux</td><td>Wait for a Linux handheld, or carry the laptop</td></tr>
+<tr><td>No phone takeover by BLE</td><td>Pairing is the user's decision; OS sandbox holds</td><td>Nothing public, at any price</td></tr>
+</tbody>
+</table>
+
+<h2>6 · So how good is it, really</h2>
+<table>
+<thead><tr><th></th><th>VAJRA</th><th>Flipper Zero</th><th>Laptop + adapters</th></tr></thead>
+<tbody>
+<tr><td>433 / 315 capture + replay</td><td>yes</td><td>yes</td><td>needs an SDR</td></tr>
+<tr><td>NFC read / write / emulate</td><td>yes</td><td>yes</td><td>needs a reader</td></tr>
+<tr><td>125 kHz</td><td>read only</td><td>read / write / emulate</td><td>needs a reader</td></tr>
+<tr><td>BadUSB</td><td>yes</td><td>yes</td><td>any ₹300 rubber ducky</td></tr>
+<tr><td>Wi-Fi suite</td><td><b>full</b></td><td>no radio</td><td>better, but not pocketable</td></tr>
+<tr><td>2.4 GHz sniffing (MouseJack)</td><td><b>yes</b></td><td>no</td><td>needs hardware</td></tr>
+<tr><td>Signal generator / VNA</td><td><b>yes</b></td><td>no</td><td>₹40,000 instrument</td></tr>
+<tr><td>Field time</td><td>4–6 h</td><td>weeks</td><td>2–3 h</td></tr>
+<tr><td>Arrest risk in a bag</td><td>looks like a project</td><td>looks like a hacking toy</td><td>looks like a laptop</td></tr>
+</tbody>
+</table>
+
+<div class="callout good">
+  <b>The honest summary</b>
+  Against a building — a gate, a door, a front desk PC, an office Wi-Fi — this device covers four of the five things that actually get you in, and does it from a pocket with the evidence already on an SD card. Against a phone, a modern car, a 5 GHz network or a bank card, it does nothing at all. Both halves of that sentence are the point.
+</div>
+
+<div class="callout bad">
+  <b>The line</b>
+  Every capability above is a criminal offence when pointed at hardware you do not own or have not been paid to test — jamming, deauthing a stranger's Wi-Fi, replaying someone's gate, and cloning an access card included. The device finds it; the owner fixes it.
+</div>
+
+<footer>
+  VAJRA OS · ESP32-S3 N16R8 · bill of materials for ₹4,827.94 · hardware not yet purchased or tested · firmware builds, radios unverified on silicon.
+  Prices and SKUs checked 2 Dec 2026 at Robu.in and FlyRobo.in.
+</footer>
+
+</div>
+</body>
+</html>

@@ -355,6 +355,7 @@ The full engagement model is in [`docs/ENGAGEMENT.md`](docs/ENGAGEMENT.md); the 
 
 | Page | What is in it |
 |---|---|
+| [`docs/VAJRA_BOM_AND_CAPABILITIES.html`](docs/VAJRA_BOM_AND_CAPABILITIES.html) | every cart line and its job, capability matrix rated by impact |
 | [`docs/COMBO.md`](docs/COMBO.md) | how each combo tool runs, and where it can lie |
 | [`docs/USAGE.md`](docs/USAGE.md) | every menu and what it does in practice |
 | [`docs/HARDWARE.md`](docs/HARDWARE.md) | the onboard microSD slot and the radio bus |
