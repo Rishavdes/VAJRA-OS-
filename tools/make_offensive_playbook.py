@@ -221,7 +221,7 @@ def build():
 
     jobs = [
         ("RF recon", "RTL-SDR + dish: 950–1766 MHz ka\nwaterfall — kaunsa band vyast hai,\nkaunsa khaali. Pentest ka pehla step.", BLUE),
-        ("Far-field Wi-Fi", "Dish ko 2.4 GHz par use nahi kar sakte.\nPar 20 dBi panel lagao to 1–2 km se\napna router detect karo.", BLUE),
+        ("Far-field Wi-Fi", "Dish 2.4 GHz par kaam nahi karti. Laptop\n+ 5 dBi antenna se 300–500 m tak\napna network scan karo.", BLUE),
         ("Long-range C2", "VAJRA + LoRa (SX1278): 2–5 km\ntelemetry — bina SIM, bina tower,\napne nodes ke beech.", GREEN),
         ("Own STB forensics", "Apne box ka firmware UART se dump,\nIR codes, iCAS behaviour padhna —\nclient ko dikhane ke liye.", AMBER),
         ("Weather-sat imagery", "NOAA 137 MHz: asli baadal photo.\nSite survey ke report mein map\nke saath lagti hai.", GREEN),
@@ -250,11 +250,11 @@ def build():
           "Sab optional. Har cheez ka pin aur price neeche — VAJRA ka pin budget poora bhara hua hai.")
 
     adds = [
-        ("GPS module (NEO-6M)", "war-driving ke liye har scan par lat/long", "₹450 · UART, TX 6 / RX 3"),
-        ("20 dBi 2.4 GHz panel", "Wi-Fi recon 1–2 km tak", "₹900 · SMA pigtail"),
-        ("5 dBi 433 antenna", "CC1101 ka range 2× (150–250 m → 400–500 m)", "₹350 · SMA"),
-        ("W5500 Ethernet", "wired LAN recon, Wi-Fi ke bina", "₹350 · SPI, CS 3"),
-        ("3000 mAh + TP4056", "8 ghante ka field run", "₹250"),
+        ("GPS module (NEO-6M)", "war-driving: har scan par lat/long", "₹289 · Robu 1270231"),
+        ("5 dBi 2.4 GHz antenna", "Wi-Fi recon 300–500 m (omni, sab disha)", "₹261 · Robu SKU 778990"),
+        ("433 MHz antenna (3 dBi)", "CC1101 thoda behtar, magnet base", "₹459 · Robu 1119169"),
+        ("W5500 Ethernet", "wired LAN recon, Wi-Fi ke bina", "₹455 · Robu 699627"),
+        ("TP4056 (Type-C)", "18650 charging board", "₹19 · Robu 835842"),
         ("32 GB microSD", "loot: handshakes, CSV, dumps", "₹350"),
         ("USB-A OTG adapter", "BadUSB ko har laptop par", "₹90"),
         ("Second ESP32 (node)", "door ka remote sensor node", "₹849"),
@@ -263,8 +263,8 @@ def build():
     for i, (part, why, cost) in enumerate(adds):
         s.rect(px + 40, ay, pw - 80, 44, fill=CARD if i % 2 == 0 else "#ffffff", stroke=LINE, rx=7, sw=1)
         s.text(px + 62, ay + 29, part, 18, INK, "800")
-        s.text(px + 520, ay + 29, why, 17, GREY)
-        s.text(px + 1090, ay + 29, cost, 17, BLUE, "700")
+        s.text(px + 430, ay + 29, why, 17, GREY)
+        s.text(px + 1000, ay + 29, cost, 16, BLUE, "700")
         ay += 48
 
     y += h5 + 40
