@@ -133,10 +133,20 @@ numbers are generated. Judge the layout in the browser and the function on the b
 ### Buttons
 
 The five controls are GPIO 38–42. A 6 mm tact switch works but feels wrong in a handheld: no
-detent, no way to find a button blind, and four identical keys to memorise. The cheapest fix that
-changes nothing in firmware is a **5-way navigation switch** (SKQUCAA010, ₹60–120) — same five
-GPIOs, same mapping, one part under the thumb. Options, weights and the encoder trade (it costs
-two GPIOs and can cost you 125 kHz RFID) are in [`docs/buttons.svg`](docs/buttons.svg).
+detent, no way to find a button blind, and four identical keys to memorise. The fix that changes
+nothing in firmware is a **5-way rocker module** — four directions plus a centre press on one
+part, same five GPIOs, same mapping:
+
+| Module pin | Goes to |
+|---|---|
+| COM | GND |
+| UP / DOWN / LEFT / RIGHT | GPIO 40 / 41 / 38 / 39 |
+| PUSH | GPIO 42 |
+
+Part: FlyRobo *Five Direction Navigation Button Module*, SKU 2955, ₹95. The bare Alps SKQUCAA010
+switch is a ₹480 import; this module is the same switch on a breakout. Other options (EC11
+encoder, TTP223 touch, mechanical keypads) and the encoder's real cost — two GPIOs, and GPIO 6
+takes 125 kHz RFID with it — are in [`docs/buttons.svg`](docs/buttons.svg).
 
 ### Pin map
 

@@ -92,7 +92,7 @@ def build():
 
     # ---------------- 1 today ----------------
     st = y
-    panel(s, px, st, pw, 660, 1, "Aaj kya hai — 5 tact buttons, GPIO 38–42",
+    panel(s, px, st, pw, 600, 1, "Aaj kya hai — 5 tact buttons, GPIO 38–42",
           "Har button ek GPIO. Kaam karta hai, par ungli ko raasta nahi batata.")
 
     # drawing: 5 buttons
@@ -117,26 +117,26 @@ def build():
         s.text(px + 60, py + i * 54 + 30, k, 18, RED, "800")
         s.text(px + 220, py + i * 54 + 30, v, 18, GREY)
 
-    y = st + 660 + 40
+    y = st + 600 + 40
 
     # ---------------- 2 options ----------------
-    h2 = 700
+    h2 = 730
     panel(s, px, y, pw, h2, 2, "Chaar options — feel, pins, price",
           "Pins sabse zaroori column hai: board par ek bhi free GPIO nahi bacha.")
 
     opts = [
-        ("A", "5-way navigation switch", "SKQUCAA010 joystick module\n(ek part, chaar disha + press)",
+        ("A", "5D rocker module", "FlyRobo SKU 2955 — ek part,\nchaar disha + press, 7-pin",
          "Flipper jaisa d-pad feel,\nungli andhere mein raasta\ndhoondh leti hai", "5 GPIO — same 38–42",
-         "₹60–120", GREEN, True),
+         "₹95", GREEN, True),
         ("B", "EC11 rotary encoder", "ghumaao + dabaao\n(click, detent)",
          "premium feel, list scroll\nnatural lagta hai", "3 GPIO (A, B, SW)",
-         "₹80–150", BLUE, False),
+         "₹69 Robocraze", BLUE, False),
         ("C", "Capacitive touch TTP223", "glass ke neeche 5 pad,\nkoi moving part nahi",
          "flat, waterproof, modern", "5 GPIO — same 38–42",
-         "₹25 × 5", AMBER, False),
-        ("D", "Kailh Choc / rubber keypad", "low-profile mechanical\nswitch + cap",
+         "₹19 / 2 pcs", AMBER, False),
+        ("D", "Mechanical / rubber keypad", "low-profile switch\n+ cap",
          "asli click, 20 M press", "5 GPIO — same 38–42",
-         "₹40 × 5 + caps", BLUE, False),
+         "₹40–80 each", BLUE, False),
     ]
     cw = (pw - 80 - 3 * 20) / 4
     for i, (l, name, what, feel, pins, cost, col, rec) in enumerate(opts):
@@ -160,13 +160,15 @@ def build():
         s.text(bx + 20, y + 572, "PRICE", 14, GREY, "800")
         s.text(bx + 90, y + 572, cost, 17, BLUE, "800")
 
-    s.text(px + 40, y + 650, "Aur ek option: 12 mm through-hole tact + cap (₹15 × 5) — sasta, par feel 6 mm se thoda hi behtar hota hai.",
+    s.text(px + 40, y + 646, "Note: bare Alps SKQUCAA010 switch ₹480 ka import hai — FlyRobo ka ready module ₹95, wahi switch, header ke saath.",
+           18, INK, "600")
+    s.text(px + 40, y + 676, "Aur ek option: 12 mm through-hole tact + cap (local ₹15 × 5) — sasta, par feel 6 mm se thoda hi behtar.",
            18, GREY)
 
     y += h2 + 40
 
     # ---------------- 3 recommended wiring ----------------
-    h3 = 640
+    h3 = 770
     panel(s, px, y, pw, h3, 3, "Recommended — 5-way switch, wahi 5 GPIO, zero rewiring",
           "Firmware ke liye kuch nahi badalta: har disha ek button hai, bas ab ek hi part mein.")
 
@@ -183,7 +185,7 @@ def build():
 
     # pin table
     tx = px + 470
-    s.rect(tx, wy + 20, 700, 360, fill=CARD, stroke=LINE, rx=12)
+    s.rect(tx, wy + 20, 700, 460, fill=CARD, stroke=LINE, rx=12)
     s.text(tx + 28, wy + 58, "WIRING", 16, GREY, "800")
     s.text(tx + 360, wy + 58, "FIRMWARE MEIN", 16, GREY, "800")
     rows = [
@@ -200,8 +202,11 @@ def build():
         s.text(tx + 200, yy, b, 18, BLUE, "800")
         s.text(tx + 400, yy, c, 17, GREY)
 
-    s.rect(px + 40, y + 540, pw - 80, 64, fill="#eaf5ee", stroke=GREEN, rx=10, sw=2)
-    s.text(px + 64, y + 580, "Faayda: same 5 GPIO, same firmware calls, ek part — aur debounce code mein pehle se hai.",
+    s.line(tx + 24, wy + 352, tx + 676, wy + 352, LINE, 2)
+    s.text(tx + 28, wy + 384, "USE: COM → GND, baaki 5 → GPIO 38–42.", 16, INK, "700")
+    s.text(tx + 28, wy + 408, "INPUT_PULLUP; press par pin LOW.", 16, GREY)
+    s.rect(px + 40, y + 664, pw - 80, 64, fill="#eaf5ee", stroke=GREEN, rx=10, sw=2)
+    s.text(px + 64, y + 704, "Faayda: same 5 GPIO, same firmware calls, ek part — aur debounce code mein pehle se hai.",
            19, INK, "600")
 
     y += h3 + 40
