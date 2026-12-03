@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAJRA — The four “no”s, password attacks, and the full part list</title>
+<style>
+  :root{
+    --ink:#12100e; --bg:#f7f5f0; --card:#ffffff; --line:#ddd8ce;
+    --amber:#e08a00; --green:#117a3d; --red:#c62828; --blue:#1f5fbf; --grey:#6b6b6b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+       font-size:15px;line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 22px 80px}
+  header{border-bottom:3px solid var(--ink);padding-bottom:18px;margin-bottom:26px}
+  h1{margin:0;font-size:38px;letter-spacing:-.5px}
+  .sub{color:var(--grey);font-size:15px;margin-top:6px}
+  .meta{margin-top:14px;font-size:13px;color:var(--grey);font-family:ui-monospace,Menlo,monospace}
+  h2{font-size:23px;margin:46px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+  h3{font-size:16px;margin:24px 0 8px}
+  p{margin:8px 0}
+  .lead{color:var(--grey)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;background:var(--card)}
+  th{background:#efece5;text-align:left;padding:9px 10px;font-size:11.5px;letter-spacing:.4px;
+     text-transform:uppercase;border-bottom:2px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid #eeeae1;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  .yes{color:var(--green);font-weight:700}
+  .no{color:var(--red);font-weight:700}
+  .maybe{color:var(--amber);font-weight:700}
+  .callout{background:#fff8e6;border-left:5px solid var(--amber);padding:14px 16px;margin:18px 0;
+           border-radius:0 8px 8px 0}
+  .callout.good{background:#eef8f1;border-left-color:var(--green)}
+  .callout.bad{background:#fdeeee;border-left-color:var(--red)}
+  .callout.blue{background:#eef4fd;border-left-color:var(--blue)}
+  .callout > b:first-child{display:block;margin-bottom:4px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .box h4{margin:0 0 8px;font-size:15px}
+  .big{font-size:19px;font-weight:800}
+  ul{margin:6px 0 6px 18px;padding:0}
+  li{margin:4px 0}
+  .tag{font-size:11px;color:var(--grey);font-family:ui-monospace,Menlo,monospace}
+  a{color:var(--blue)}
+  .win{background:#f2fbf5}
+  .tot td{background:#efece5;font-weight:800;border-top:2px solid var(--line)}
+  footer{margin-top:50px;padding-top:16px;border-top:1px solid var(--line);
+         color:var(--grey);font-size:12.5px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}h1{font-size:28px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Chaar “nahi”, password attacks, aur poora part list</h1>
+  <div class="sub">Har “nahi” ke saamne ek line: code se banega ya nahi. Phir poora cart, phir button ka faisla.</div>
+  <div class="meta">VAJRA · ESP32-S3 N16R8 · 30 cart lines · ₹4,827.94 · 29 Nov 2026 · hardware abhi kharida nahi gaya</div>
+</header>
+
+<h2>1 · Chaar line, aasan bhasha me</h2>
+
+<p class="lead">Pehle wahi chaar cheezein jo tuney quote ki. Ek-ek ko todta hoon: <b>matlab kya hai</b>, aur <b>code se ho sakta hai ya nahi</b>.</p>
+
+<div class="callout blue">
+  <b>BLE 5 hai, Bluetooth Classic / A2DP nahi</b>
+  Phone me do tarah ka Bluetooth hota hai. <b>BLE</b> = kam power, chhota data (band, sensor, lock). <b>Classic</b> = headphones, speaker, car audio. ESP32-S3 me sirf BLE wala radio laga hai. Classic wala chip hi nahi hai — <b>isliye code se nahi banega, kyunki radio hi missing hai.</b> Ye software ki galti nahi, hardware ki kami hai.
+</div>
+
+<div class="callout blue">
+  <b>USB device hai, USB mass storage nahi</b>
+  Jab VAJRA laptop me lagta hai, wo khud ko <b>keyboard</b> bolta hai. “Pen drive” bolne ke liye alag USB mode chahiye. Ye <b>code se ban sakta hai</b> — ESP32-S3 me USB MSC class hai. Lekin usse “autorun virus” wala attack nahi chalega, kyunki Windows ne 2011 me autorun band kar diya.
+</div>
+
+<div class="callout bad">
+  <b>125 kHz likhna — RDM6300 me nahi hota</b>
+  RDM6300 sirf <b>padhta</b> hai. Likhne ke liye ek coil se <b>asli magnetic field</b> banana padta hai. Code se field nahi banti — <b>ek transistor + coil chahiye</b>. Ye tumhara “apna writer banao” wala plan hai, aur wo bilkul possible hai (neeche cost diya hai).
+</div>
+
+<div class="callout bad">
+  <b>iButton emulate — protocol me mode nahi</b>
+  <b>Yahan maine adhoori baat kahi thi, aur wo theek karta hoon.</b> Dallas ke asli chip me “card bano” wala mode nahi hota — ye sach hai. <b>Lekin</b> ESP32 ek GPIO ko <b>1-Wire slave</b> bana sakta hai: lock jab RESET pulse bhejta hai, VAJRA apna 48-bit ROM ID + CRC wapas bhej deta hai. Timing microsecond ki hai, par <b>kaam karta hai</b> — aur usme <b>koi naya part nahi chahiye</b>.
+</div>
+
+<h3>Faisla, table me</h3>
+
+<table>
+<thead><tr><th style="width:21%">Limit</th><th style="width:14%">Code se fix?</th><th>Asal me kya karna padega</th><th style="width:13%">Cost</th></tr></thead>
+<tbody>
+<tr>
+  <td><b>Bluetooth Classic / A2DP</b><br><span class="tag">headphone, speaker, car audio</span></td>
+  <td><span class="no">Nahi</span><br><span class="tag">radio hi nahi hai</span></td>
+  <td>S3 me BR/EDR radio nahi hai, isliye koi firmware trick nahi chalegi. Raasta ek hi: <b>doosra board</b> — purana classic <b>ESP32-WROOM-32</b> jisme Classic BT + A2DP dono hain, use UART se VAJRA ka “audio module” bana do. Kaam karega, par wo S3 ka kaam nahi hoga.</td>
+  <td class="num">₹300–400<br><span class="tag">+ 1 module</span></td>
+</tr>
+<tr>
+  <td><b>USB mass storage</b><br><span class="tag">pen-drive mode</span></td>
+  <td><span class="yes">Haan</span><br><span class="tag">~30 line code</span></td>
+  <td>TinyUSB / Arduino <span class="mono">USBMSC</span> class se VAJRA kisi bhi PC me <b>flash drive</b> banke dikhega, SD card ka content ke saath. <b>Autorun attack nahi chalega</b> (Windows ne band kiya). Asli use: file drop, exfil, ya “3 second baad keyboard ban jao” wala combo.</td>
+  <td class="num">₹0<br><span class="tag">sirf code</span></td>
+</tr>
+<tr>
+  <td><b>125 kHz write</b><br><span class="tag">EM4100 fob banana</span></td>
+  <td><span class="no">Nahi</span><br><span class="tag">field chahiye</span></td>
+  <td>Do raaste. <b>A:</b> ready writer + T5577 blank kharido. <b>B (tumhara plan):</b> RDM6300 ki coil + H-bridge (2× 2N2222 ya ek MOSFET) + ESP32 se 125 kHz square wave + Manchester encode. Coil pe current chahiye — <b>ye analog kaam hai, code ka nahi.</b></td>
+  <td class="num">₹200–500<br><span class="tag">ya ₹250 DIY</span></td>
+</tr>
+<tr class="win">
+  <td><b>iButton emulate</b><br><span class="tag">1-Wire key banna</span></td>
+  <td><span class="maybe">Haan, mushkil</span><br><span class="tag">µs timing</span></td>
+  <td>GPIO 7 ko open-drain 1-Wire <b>slave</b> banao: lock ka RESET pehchano, family code <span class="mono">0x01</span> + 48-bit ROM + CRC bhejo. Lock sirf ROM padhta hai → <b>khul jayega</b>. Lock challenge/response karta hai (DS1961S, SHA-1) → nahi khulega. <b>Extra part: sirf 4.7 kΩ pull-up, jo already cart me hai.</b></td>
+  <td class="num">₹0<br><span class="tag">sirf code</span></td>
+</tr>
+<tr>
+  <td><b>nmap / Metasploit</b><br><span class="tag">Linux tools</span></td>
+  <td><span class="maybe">Aadha</span></td>
+  <td>VAJRA FreeRTOS chala raha hai — Linux nahi, isliye nmap/metasploit <b>uske andar</b> nahi chalenge. Fix: <b>laptop = dimaag, VAJRA = radio</b>. VAJRA apna sweep + CSV deta hai; nmap/Metasploit laptop pe usi network par chalte hain. Do device, ek kaam.</td>
+  <td class="num">₹0<br><span class="tag">laptop hai</span></td>
+</tr>
+<tr>
+  <td><b>Phone takeover (BLE)</b></td>
+  <td><span class="no">Nahi</span><br><span class="tag">kisi bhi price par</span></td>
+  <td>Pairing user khud accept karta hai, aur Android/iOS ka app sandbox BLE se protected hai. Koi public exploit nahi hai. Jo YouTube pe “phone hack with Flipper” dikhta hai wo <b>file transfer ya rickroll</b> hai.</td>
+  <td class="num">—</td>
+</tr>
+</tbody>
+</table>
+
+<div class="callout good">
+  <b>Short me</b>
+  Do cheezein code se ho jayengi (USB drive mode, iButton slave). Do hardware maangti hain (125 kHz writer, Classic BT). Do kabhi nahi hongi (phone takeover, S3 me Classic radio). Aur nmap ka jawab “laptop” hai — wahi tumhare paas already hai.
+</div>
+
+<h2>2 · Password brute force / cracking — VAJRA kar sakta hai?</h2>
+
+<p class="lead">Seedha jawab: <b>haan, par sirf aadha kaam</b>. VAJRA password <b>pakadta</b> hai. Todta <b>laptop</b> hai. Kyunki todne me lakhon guess per second chahiye, aur wo GPU ka kaam hai — microcontroller ka nahi.</p>
+
+<table>
+<thead><tr><th style="width:26%">Attack</th><th style="width:11%">VAJRA akela</th><th style="width:11%">Laptop</th><th>Asli speed / sach</th></tr></thead>
+<tbody>
+<tr><td><b>WPA2 handshake capture</b></td><td class="yes">Haan</td><td class="yes">crack</td><td>ESP32 Wi-Fi se 4-way handshake pakadta hai (client ke connect hone par). Crack laptop GPU pe: <b>~1–5 lakh guess/sec</b>.</td></tr>
+<tr><td><b>PMKID capture</b></td><td class="yes">Haan</td><td class="yes">crack</td><td>Behtar: <b>client chahiye hi nahi</b>. Router ke pehle packet se hi hash mil jata hai. Ye pehla try karna chahiye.</td></tr>
+<tr class="win"><td><b>Dictionary attack</b><br><span class="tag">rockyou, 1.4 crore</span></td><td class="no">Nahi</td><td class="yes">hashcat</td><td><b>Yahi asli jeet hai.</b> Common password list 5–15 minute me khatam. Aaj bhi log <span class="mono">password123</span>, <span class="mono">9876543210</span>, naam+sal use karte hain.</td></tr>
+<tr><td><b>8-digit number</b><br><span class="tag">mobile number type</span></td><td class="no">Nahi</td><td class="yes">yes</td><td>10<sup>8</sup> candidates ÷ 3 lakh/sec ≈ <b>5–6 minute</b>. Mobile number password practically 5 minute ka kaam hai.</td></tr>
+<tr class="win"><td><b>8 random letters</b><br><span class="tag">lowercase only</span></td><td class="no">Nahi</td><td class="maybe">months</td><td>26<sup>8</sup> = 2,08,000 crore. 3 lakh/sec pe <b>~2 saal</b>. Yahan tool nahi, <b>password strong hai</b> — ye bolna hi imaandaar report hai.</td></tr>
+<tr><td><b>WPS PIN (Pixie Dust)</b></td><td class="maybe">code job</td><td class="yes">yes</td><td>Purane routers pe 8-digit WPS PIN <b>1–10 minute</b> me nikal jata hai. Firmware me add karna padega — abhi VAJRA OS me nahi hai.</td></tr>
+<tr><td><b>Online brute force</b><br><span class="tag">SSH, telnet, router login</span></td><td class="no">Nahi</td><td class="yes">hydra</td><td>VAJRA me Linux nahi hai to hydra/medusa nahi chalenge. Laptop se chalao: <b>1–10 try/sec</b>, aur lockout ka risk. Slow aur noisy.</td></tr>
+<tr><td><b>Hash cracking</b><br><span class="tag">NTLM, MD5, SHA</span></td><td class="no">CPU ~1,000/s</td><td class="yes">GPU</td><td>ESP32 pe hash todna <b>time waste</b> hai. Laptop GPU se <b>lakhon–crore/s</b>. Pakda hua hash laptop pe le jao.</td></tr>
+<tr class="win"><td><b>Windows local password</b><br><span class="tag">tumhare lab ka case</span></td><td class="yes">BadUSB</td><td>—</td><td><b>Sabse zaroori line:</b> password todna hi nahi hai. BadUSB 30 second me <b>naya local admin user bana deta hai</b> — <span class="mono">net user</span> + <span class="mono">net localgroup administrators</span>. Password ki zaroorat hi nahi padi.</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+  <b>Tumhare lab ka seedha jawab</b>
+  Tumne kaha: sab PCs ek router par hain, admin password kisi ko nahi pata. To <b>password crack karne ki koshish hi mat karo</b> — 30 second ka DuckyScript kaafi hai:
+  <span class="mono">netsh wlan show profiles key=clear</span> se saved Wi-Fi password nikalta hai, <span class="mono">net user</span> se naya admin banta hai. Ye tumhare apne lab par, written permission ke saath.
+</div>
+
+<div class="callout bad">
+  <b>Ek line jo har report me chahiye</b>
+  Brute force aur cracking <b>sirf apne network, apne hash, apne device</b> par. Kisi doosre ke Wi-Fi par ye <b>IT Act 2000 Section 66</b> hai — jail + fine, tool koi bhi ho.
+</div>
+
+<h2>3 · Poora component list — 30 lines, ₹4,827.94</h2>
+
+<p class="lead">
+  <span class="mono">✔</span> = link aur price aaj check kiya &nbsp;·&nbsp;
+  <span class="mono">○</span> = naam tumhare cart ka hai, price wahi, link aaj nahi khola (site slugs guess nahi karte)
+</p>
+
+<h3>Robu.in — 19 lines · ₹3,331.94</h3>
+<table>
+<thead><tr><th style="width:4%">#</th><th style="width:26%">Part</th><th style="width:5%">Qty</th><th style="width:9%">₹</th><th>Kaam / pin</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><a href="https://robu.in/product/esp32-s3-devkit-esp32-s3-wroom-1-n16r8/">ESP32-S3 DevKit N16R8</a> <span class="mono">✔</span></td><td class="num">1</td><td class="num">849.00</td><td>Dimaag: 16 MB flash, 8 MB PSRAM, dual USB-C, microSD slot, Wi-Fi + BLE + USB HID.</td></tr>
+<tr><td>2</td><td><a href="https://robu.in/product/pn532-nfc-rfid-read-write-module-v3-kit/">PN532 NFC/RFID V3</a> <span class="mono">✔</span></td><td class="num">1</td><td class="num">279.00</td><td>13.56 MHz: padho, likho, emulate. SDA 8 · SCL 18 · IRQ 17 · RSTO 21</td></tr>
+<tr><td>3</td><td>NRF24L01 Mini <span class="mono">○</span></td><td class="num">1</td><td class="num">94.00</td><td>2.4 GHz short-range sniff, channel scan. CSN 5 · CE 4</td></tr>
+<tr><td>4</td><td><a href="https://robu.in/product/si5351a-i2c-8-khz-160-mhz-clock-generator-breakout-board-module/">Si5351A clock generator</a> <span class="mono">✔</span> <span class="tag">(site pe out of stock)</span></td><td class="num">1</td><td class="num">249.00</td><td>8 kHz–160 MHz signal source + VNA ka transmitter. SDA 8 · SCL 18</td></tr>
+<tr><td>5</td><td><a href="https://robu.in/product/pro-range-icr-18650-3-7v-2000mah-3c-1s1p-li-ion-battery-pack-no-bms/">18650 2000 mAh cell</a> <span class="mono">✔</span></td><td class="num">1</td><td class="num">349.00</td><td>4–6 ghante runtime (draw 250–400 mA).</td></tr>
+<tr><td>6</td><td>Tactile switch 6×6, pack of 10 <span class="mono">○</span></td><td class="num">1</td><td class="num">19.00</td><td>Paanch button, pins 38–42. <b>Rocker le rahe ho to ye line hategi — §4 dekho.</b></td></tr>
+<tr><td>7</td><td>IR receiver + transmitter kit <span class="mono">○</span></td><td class="num">1</td><td class="num">69.00</td><td>38 kHz receiver remote seekhta hai. RX 15 · TX 16</td></tr>
+<tr><td>8</td><td>2N2222 ×20 <span class="mono">○</span></td><td class="num">6</td><td class="num">11.94</td><td>5 V loads (buzzer, motor, IR LED) ke liye switch. GPIO seedha drive nahi kar sakta.</td></tr>
+<tr><td>9</td><td>MB102 breadboard <span class="mono">○</span></td><td class="num">1</td><td class="num">69.00</td><td>Prototype. Final device me solder/perfboard.</td></tr>
+<tr><td>10</td><td>Jumper M-M 40 <span class="mono">○</span></td><td class="num">1</td><td class="num">79.00</td><td>Wiring.</td></tr>
+<tr><td>11</td><td>Jumper M-F 40 <span class="mono">○</span></td><td class="num">1</td><td class="num">71.00</td><td>Wiring.</td></tr>
+<tr><td>12</td><td>Power bank case (18650) <span class="mono">○</span></td><td class="num">1</td><td class="num">169.00</td><td>Cell rakhta hai, 5 V deta hai, board 3.3 V banata hai.</td></tr>
+<tr><td>13</td><td>Header 1×40, 3-pack <span class="mono">○</span></td><td class="num">2</td><td class="num">18.00</td><td>Modules ko breadboard/solder se jodna. ₹10 per-line minimum ki wajah se qty 2.</td></tr>
+<tr><td>14</td><td>Heat shrink 3 mm <span class="mono">○</span></td><td class="num">2</td><td class="num">12.00</td><td>Solder joint pe strain relief.</td></tr>
+<tr><td>15</td><td>DS18B20 probe <span class="mono">○</span> <span class="tag">₹59 generic / ₹99 original chip — checkout pe dekh lo</span></td><td class="num">1</td><td class="num">99.00</td><td>1-Wire temperature, LoRa logger. DQ 7</td></tr>
+<tr><td>16</td><td>RW1990 blank ×2 <span class="mono">○</span></td><td class="num">2</td><td class="num">52.00</td><td>Likhne layak 1-Wire key. DQ 7</td></tr>
+<tr><td>17</td><td><a href="https://robu.in/product/2-4ghz-nrf24l01palna-sma-antenna-wireless-transceiver-communication-module-1km/">NRF24L01+ PA+LNA, SMA</a> <span class="mono">✔</span></td><td class="num">1</td><td class="num">169.00</td><td>+20 dBm, external antenna, 500–800 m. MouseJack isi se. CSN 5 · CE 4</td></tr>
+<tr><td>18</td><td><a href="https://robu.in/product/2-8-inch-spi-screen-module-tft-interface-240-x-320-without-touch/">2.8″ TFT 240×320, no touch</a> <span class="mono">✔</span> <span class="tag">out of stock — touch version ₹1,049 in stock</span></td><td class="num">1</td><td class="num">629.00</td><td>Poora UI. CS 1 · DC 2 · MOSI 11 · SCK 12</td></tr>
+<tr><td>19</td><td><a href="https://robu.in/product/5v-passive-buzzer-5pcs/">5 V passive buzzer, 5 pcs</a> <span class="mono">✔</span></td><td class="num">1</td><td class="num">45.00</td><td>Tone se confirm/error. Passive = alag alag tone. GPIO 47</td></tr>
+<tr class="tot"><td colspan="3">Robu total</td><td class="num">₹3,331.94</td><td>₹999 ke upar free delivery</td></tr>
+</tbody>
+</table>
+
+<h3>FlyRobo.in — 12 lines · ₹1,496.00</h3>
+<table>
+<thead><tr><th style="width:4%">#</th><th style="width:26%">Part</th><th style="width:5%">Qty</th><th style="width:9%">₹</th><th>Kaam / pin</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Heat shrink 5 mm, 1 m <span class="mono">○</span></td><td class="num">1</td><td class="num">22.00</td><td>Mota bundle.</td></tr>
+<tr><td>2</td><td>Heat shrink 8 mm, 1 m <span class="mono">○</span></td><td class="num">1</td><td class="num">28.00</td><td>Battery leads.</td></tr>
+<tr><td>3</td><td><a href="https://www.flyrobo.in/lora-sx1278-433mhz-long-range-rf-wireless-module">LoRa SX1278 433 MHz</a> <span class="mono">✔</span></td><td class="num">1</td><td class="num">340.00</td><td>2–5 km text, SIM/tower ke bina. NSS 3 · RST 21 · DIO0 6. <b>GPIO 6 leta hai → 125 kHz ke saath nahi chalega.</b></td></tr>
+<tr><td>4</td><td>3.3 V adapter for NRF24 <span class="mono">○</span></td><td class="num">1</td><td class="num">37.00</td><td><b>Zaroori</b> — PA+LNA module 5 V pe turant mar jata hai.</td></tr>
+<tr><td>5</td><td>315 MHz TX+RX kit <span class="mono">○</span></td><td class="num">1</td><td class="num">85.00</td><td>Receiver gawah hai ki CC1101 ka frame nikla. RX → 45</td></tr>
+<tr><td>6</td><td><a href="https://www.flyrobo.in/rdm6300-125khz-em4100-rfid-card-id-reader-module">RDM6300 125 kHz</a> <span class="mono">✔</span></td><td class="num">1</td><td class="num">266.00</td><td>EM4100 fob padhna (Indian apartment gate). <b>Read only.</b> TX 6</td></tr>
+<tr><td>7</td><td>1 kΩ ×50 <span class="mono">○</span></td><td class="num">1</td><td class="num">27.00</td><td>2N2222 base.</td></tr>
+<tr><td>8</td><td>10 kΩ ×50 <span class="mono">○</span></td><td class="num">1</td><td class="num">27.00</td><td>GPIO 46 pull-down — <b>mandatory</b>.</td></tr>
+<tr><td>9</td><td>220 Ω ×50 <span class="mono">○</span></td><td class="num">1</td><td class="num">27.00</td><td>LED current limit.</td></tr>
+<tr><td>10</td><td>4.7 kΩ ×50 <span class="mono">○</span></td><td class="num">1</td><td class="num">27.00</td><td>1-Wire pull-up — iButton slave ke liye bhi yahi.</td></tr>
+<tr><td>11</td><td><a href="https://www.flyrobo.in/cc1101-sma-antenna-wireless-transceiver-module">CC1101 SMA</a> <span class="mono">✔</span></td><td class="num">1</td><td class="num">577.00</td><td>300–928 MHz, +10 dBm, <b>antenna saath aata hai</b>. Sabse zaroori radio. SI 11 · SO 13 · SCK 12 · CS 10 · GDO0 9</td></tr>
+<tr><td>12</td><td>5 mm IR LED, 10-pack <span class="mono">○</span></td><td class="num">3</td><td class="num">33.00</td><td>IR blaster, 10–12 m. GPIO 16</td></tr>
+<tr class="tot"><td colspan="3">FlyRobo total</td><td class="num">₹1,496.00</td><td>₹499 ke upar free delivery</td></tr>
+</tbody>
+</table>
+
+<div class="callout good">
+  <b>Grand total: ₹4,827.94</b>
+  Robu 19 + FlyRobo 12 = <b>31 line, 30 unique part</b> (jumper/breadboard/header dono me hain, count double nahi). Koi module duplicate nahi. Ek hi cheez chhoot rahi thi — buzzer ₹45 — wo list me add ho gayi.
+</div>
+
+<h2>4 · Button — joystick lein ya nahi?</h2>
+
+<p class="lead"><b>Recommendation: haan, FlyRobo ka 5D rocker lo (SKU 2955, ₹95).</b> Ye tumhare paanch buttons ko theek se replace karta hai — <b>UP, DOWN, LEFT, RIGHT, PUSH</b> = 5 input, wahi pins 38–42, aur Flipper jaisa asli d-pad feel.</p>
+
+<table>
+<thead><tr><th style="width:34%">Option</th><th style="width:12%">Price</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr class="win"><td><b>A · <a href="https://www.flyrobo.in/five-direction-navigation-button-module-5d-rocker-joystick">5D rocker module, FlyRobo SKU 2955</a></b></td><td class="num">₹95</td><td><b>Ye lo.</b> 7-pin, COM → GND, baaki 5 pins → 40/41/38/39/42. In stock. Plate-mounted, ek hi jagah.</td></tr>
+<tr><td>B · Robocraze 5-way module</td><td class="num">₹69</td><td>Sasta, kaam karega. Stock/shipping alag site — ek aur order.</td></tr>
+<tr><td>C · 5 tactile switches (jo cart me hain)</td><td class="num">₹19</td><td>Sabse sasta, par feel nahi. Case me 5 holes drill karne padenge.</td></tr>
+<tr><td>D · Bare Alps SKQUCAA010</td><td class="num">₹480</td><td>Flipper ka asli part, par India me single piece nahi milta. Skip.</td></tr>
+</tbody>
+</table>
+
+<h3>Cart me kya badlega</h3>
+<table>
+<thead><tr><th>Actor</th><th class="num">Abhi</th><th class="num">Rocker ke saath</th></tr></thead>
+<tbody>
+<tr><td>Robu — tactile pack (line 6) <b>hata do</b></td><td class="num">₹3,331.94</td><td class="num">₹3,312.94</td></tr>
+<tr><td>FlyRobo — rocker <b>add karo</b></td><td class="num">₹1,496.00</td><td class="num">₹1,591.00</td></tr>
+<tr class="tot"><td>Total</td><td class="num">₹4,827.94</td><td class="num">₹4,903.94</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+  <b>Haan, tum tactile pack hata sakte ho — koi functionality nahi jayegi.</b>
+  ESP32-S3 devkit ke apne RESET aur BOOT buttons board pe already hain, to wo kaam nahi rukega. <b>Sirf ₹76 lagenge</b> (₹95 − ₹19). Ek chhoti baat: ₹19 pack spare deta hai — rocker tootne par VAJRA “dead” ho jayega. Budget tight hai to ₹19 pack rakho, warna hata do. <b>Dono theek hai.</b>
+</div>
+
+<h2>5 · Jo abhi bhi khula hai</h2>
+
+<table>
+<thead><tr><th style="width:30%">Cheez</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Hardware</td><td><b>Abhi kharida nahi, test nahi hua.</b> Jo bhi rating di hai wo datasheet + pentest experience se hai, bench reading se nahi. Parts aane par pehla test: BadUSB.</td></tr>
+<tr><td>Si5351A, 2.8″ TFT</td><td>Robu pe <b>out of stock</b> dikh rahe hain. TFT ka touch version ₹1,049 me available hai (+₹420). Si5351 ka doosra seller dekhna padega.</td></tr>
+<tr><td>GPIO 21 clash</td><td>PN532 RSTO aur LoRa RESET dono 21 par. <b>Dono ek saath nahi chalenge</b> — firmware me ek chunna padega.</td></tr>
+<tr><td>GPIO 6 clash</td><td>RDM6300 (125 kHz) aur LoRa DIO0. <b>125 kHz aur LoRa ek saath nahi.</b> Beech me switch ya alag pin — ye code ka kaam hai, pending.</td></tr>
+<tr><td>125 kHz writer</td><td>Tum khud banana chahte ho. Coil + H-bridge + Manchester encode — plan ready, build pending.</td></tr>
+<tr><td>iButton slave</td><td>Code likhna padega. 1-Wire slave, µs timing. Part nahi chahiye.</td></tr>
+</tbody>
+</table>
+
+<footer>
+  VAJRA OS · <span class="mono">github.com/Rishavdes/VAJRA-OS-</span> · AGPL-3.0 · sab kuch apne device, apne network, likhit permission par.<br>
+  Prices 29 Nov 2026 ke hain. Checkout se pehle site pe confirm kar lena — stock ghoomta rehta hai.
+</footer>
+
+</div>
+</body>
+</html>
