@@ -357,6 +357,7 @@ The full engagement model is in [`docs/ENGAGEMENT.md`](docs/ENGAGEMENT.md); the 
 |---|---|
 | [`docs/VAJRA_BOM_AND_CAPABILITIES.html`](docs/VAJRA_BOM_AND_CAPABILITIES.html) | every cart line and its job, capability matrix rated by impact |
 | [`docs/VAJRA_ANSWERS_AND_PARTS.html`](docs/VAJRA_ANSWERS_AND_PARTS.html) | the four "no"s: what code fixes and what needs hardware |
+| [`docs/VAJRA_CHIP_AND_PIN_FIX.html`](docs/VAJRA_CHIP_AND_PIN_FIX.html) | is there a better chip, what new Bluetooth versions change, and the pin-conflict fix |
 | [`docs/COMBO.md`](docs/COMBO.md) | how each combo tool runs, and where it can lie |
 | [`docs/USAGE.md`](docs/USAGE.md) | every menu and what it does in practice |
 | [`docs/HARDWARE.md`](docs/HARDWARE.md) | the onboard microSD slot and the radio bus |
