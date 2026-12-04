@@ -60,9 +60,15 @@ void MassStorage::setupUsbCallback() {
     uint32_t secSize = SD.sectorSize();
     uint32_t numSectors = SD.numSectors();
 
-    msc.vendorID("ESP32");
-    msc.productID("BRUCE");
-    msc.productRevision("1.0");
+    /* USB identity. The three lengths are hard limits in the Arduino core
+     * (cores/esp32/USBMSC.h): vendor 8 chars, product 16, revision 4. The
+     * strings are truncated with cplstr(), so anything longer is silently cut -
+     * "VAJRA OS" fits, "VAJRA OS 2.0" would not. A host caches these, so the
+     * drive may keep showing the old name until it is re-plugged or the USB
+     * stack is reset. */
+    msc.vendorID("VAJRA");
+    msc.productID("VAJRA OS");
+    msc.productRevision("2.0");
 
     msc.onRead(usbReadCallback);
     msc.onWrite(usbWriteCallback);
