@@ -359,7 +359,9 @@ The full engagement model is in [`docs/ENGAGEMENT.md`](docs/ENGAGEMENT.md); the 
 | [`docs/VAJRA_ANSWERS_AND_PARTS.html`](docs/VAJRA_ANSWERS_AND_PARTS.html) | the four "no"s: what code fixes and what needs hardware |
 | [`docs/VAJRA_CHIP_AND_PIN_FIX.html`](docs/VAJRA_CHIP_AND_PIN_FIX.html) | is there a better chip, what new Bluetooth versions change, and the pin-conflict fix |
 | [`docs/VAJRA_PHONE_DASHBOARD.html`](docs/VAJRA_PHONE_DASHBOARD.html) | the phone console - open it on a phone, every control is live |
-| [`docs/VAJRA_CONSOLE_FINAL.html`](docs/VAJRA_CONSOLE_FINAL.html) | **the final console** - home dashboard, playbook runner, case recorder, command palette, milk and night themes |
+| [`docs/VAJRA_CONSOLE_FINAL.html`](docs/VAJRA_CONSOLE_FINAL.html) | **the final console** - 34 tools, arm-gated transmit, live spectrum polled from the CC1101, case recorder, milk + ink themes; the same code path runs against the board over BLE or Wi-Fi |
+| [`docs/VAJRA_CONSOLE_FINAL_MILK_HOME.png`](docs/VAJRA_CONSOLE_FINAL_MILK_HOME.png) / [`INK_HOME.png`](docs/VAJRA_CONSOLE_FINAL_INK_HOME.png) | the console in both themes |
+| [`docs/VAJRA_CONSOLE_FINAL_INK_SPECTRUM.png`](docs/VAJRA_CONSOLE_FINAL_INK_SPECTRUM.png) | live spectrum, waterfall and peak ladder |
 | [`docs/VAJRA_CONSOLE_GLASS.html`](docs/VAJRA_CONSOLE_GLASS.html) | the same console, redesigned - milky glass, custom dropdowns, live spectrum |
 | [`docs/COMBO.md`](docs/COMBO.md) | how each combo tool runs, and where it can lie |
 | [`docs/USAGE.md`](docs/USAGE.md) | every menu and what it does in practice |
