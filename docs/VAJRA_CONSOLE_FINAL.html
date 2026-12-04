@@ -235,6 +235,10 @@ button.sm{min-height:38px;padding:8px 12px;font-size:12px;border-radius:12px}
 .peak span{font-size:10px;font-family:ui-monospace,Menlo,monospace;padding:4px 8px;border-radius:8px;
   background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);color:var(--ink-soft);transition:.25s}
 [data-theme="ink"] .peak span{background:rgba(255,245,225,.08);border-color:rgba(255,240,215,.14)}
+.locknote{font-size:11px;color:var(--crimson);margin-top:9px;padding:8px 10px;border-radius:10px;
+  background:rgba(173,52,44,.08);border:1px dashed rgba(173,52,44,.35);line-height:1.4;display:none}
+.locknote.on{display:block}
+[data-theme="ink"] .locknote{color:#ff9b91;background:rgba(255,120,110,.1)}
 .peak span.hot{background:rgba(200,134,44,.18);border-color:rgba(200,134,44,.45);color:#7a4c0d}
 [data-theme="ink"] .peak span.hot{color:#f5cd8a}
 
@@ -381,7 +385,7 @@ nav button.on .ic{transform:translateY(-1px) scale(1.08)}
         <div class="stat"><div class="k">Battery</div><div class="v" id="battpct">78%</div></div>
         <div class="stat"><div class="k">Link</div><div class="v" id="rtt">—</div></div>
         <div class="stat"><div class="k">Lock</div><div class="v" id="lock">safe</div></div>
-        <div class="stat"><div class="k">Frames</div><div class="v" id="frames">0</div></div>
+        <div class="stat"><div class="k">TX</div><div class="v" id="frames">0</div></div>
       </div>
     </div>
   </div>
@@ -476,6 +480,9 @@ nav button.on .ic{transform:translateY(-1px) scale(1.08)}
           <div class="armtxt"><b id="armlabel">Disarmed</b>Hold PUSH 2 s on the device to arm.</div>
         </div>
         <div class="btns" style="margin-top:12px">
+          <button class="ghost sm wide" id="simarmbtn" onclick="onDeviceArmed(true)">Demo · simulate device arm</button>
+        </div>
+        <div class="btns" style="margin-top:12px">
           <button class="dan wide" onclick="panic()">Panic — stop all radios</button>
         </div>
       </div>
@@ -523,6 +530,56 @@ nav button.on .ic{transform:translateY(-1px) scale(1.08)}
           <button class="pri" id="replaybtn" onclick="send('subghz.replay')" disabled>Replay</button>
           <button class="ghost" onclick="send('subghz.save')">Save to SD</button>
         </div>
+        <div class="locknote" id="replaylock">Locked · arm on the device to transmit</div>
+      </div>
+
+      <div class="eyebrow">Transmit · CC1101 <span class="count" id="txcount">0 sent</span></div>
+      <div class="card glass sheen">
+        <h3><span class="glyph">⇈</span>Transmit <span class="badge" id="txbadge">locked</span></h3>
+        <p>The CC1101 transmits as well as receives. Choose what to send, how many times, and how hard.</p>
+
+        <label class="fld">Frame source</label>
+        <div class="sel" id="txsrc">
+          <div class="sel-btn" onclick="toggleSel('txsrc')" tabindex="0">
+            <span id="txsrclabel">Last captured frame</span><span class="caret">▾</span>
+          </div>
+          <div class="sel-menu" role="listbox">
+            <button role="option" aria-selected="true" onclick="pickSrc(this)">Last captured frame<span class="tick">✓</span></button>
+            <button role="option" onclick="pickSrc(this)">/SUBGHZ/gate_433.sub<span class="tick">✓</span></button>
+            <button role="option" onclick="pickSrc(this)">/SUBGHZ/shutter_315.sub<span class="tick">✓</span></button>
+            <button role="option" onclick="pickSrc(this)">Raw code · type it below<span class="tick">✓</span></button>
+          </div>
+        </div>
+
+        <label class="fld">Raw code (24-bit, optional)</label>
+        <input class="pinput" id="rawcode" placeholder="0x1A2B3C" autocomplete="off"
+               style="width:100%;font:inherit;font-weight:700;background:rgba(255,255,255,.7);
+                      border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:46px;color:var(--ink)">
+
+        <label class="fld">Repeats</label>
+        <div class="btns" id="reps">
+          <button class="ghost" onclick="setRep(this,1)">1×</button>
+          <button class="ghost" onclick="setRep(this,3)">3×</button>
+          <button class="ghost" data-on="1" onclick="setRep(this,5)">5×</button>
+          <button class="ghost" onclick="setRep(this,10)">10×</button>
+        </div>
+
+        <label class="fld">Power</label>
+        <div class="btns" id="pows">
+          <button class="ghost" onclick="setPow(this,10)">+10 dBm</button>
+          <button class="ghost" onclick="setPow(this,5)">+5 dBm</button>
+          <button class="ghost" data-on="1" onclick="setPow(this,0)">0 dBm</button>
+        </div>
+
+        <div class="kv" style="margin-top:12px"><span class="k">Will send</span><span class="v" id="txwhat">—</span></div>
+        <div class="kv"><span class="k">Last transmit</span><span class="v" id="txlast">—</span></div>
+
+        <div class="btns" style="margin-top:12px">
+          <button class="pri" id="txbtn" onclick="doTx()" disabled>Transmit</button>
+          <button class="ghost" id="txtestbtn" onclick="doTxTest()" disabled>Test burst</button>
+          <button class="ghost sm wide" onclick="send('subghz.tx.status')">TX status</button>
+        </div>
+        <div class="locknote" id="txlock">Locked · arm on the device to transmit</div>
       </div>
     </section>
 
@@ -669,6 +726,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 let mode='demo', dev=null, rxCh=null, ws=null, seq=1, armed=false, last=null, rxOn=false;
 let pending=new Map(), lastRssi=null;
+let txSrc='Last captured frame', txRepeat=5, txPow=0, txCount=0;
 
 /* ---------------- theme ---------------- */
 function applyTheme(t){
@@ -725,6 +783,8 @@ const TOOLS=[
   {t:'Tune 433.92 MHz',     p:'sub', f:()=>send('subghz.tune',{freq:433920000})},
   {t:'Tune 915 MHz',        p:'sub', f:()=>send('subghz.tune',{freq:915000000})},
   {t:'Replay last frame',   p:'sub', f:()=>send('subghz.replay')},
+  {t:'Transmit frame',      p:'sub', f:()=>doTx()},
+  {t:'Transmit test burst', p:'sub', f:()=>doTxTest()},
   {t:'NFC read UID',        p:'nfc', f:()=>send('nfc.read')},
   {t:'NFC dump keys',       p:'nfc', f:()=>send('nfc.dump')},
   {t:'NFC emulate',         p:'nfc', f:()=>send('nfc.emulate')},
@@ -844,6 +904,14 @@ function demoReply(m){
       return ok(m,{sent:1,freq:last?.freq||433920000});
     case 'subghz.capture': return ok(m,{frame:'0x1A2B3C',bits:24,verdict:'FIXED'});
     case 'subghz.save': return ok(m,{file:'/SUBGHZ/433_92_2026-11-29.sub'});
+    case 'subghz.tx':
+      if(!armed) return {id:m.id,ok:false,error:'not_armed'};
+      return ok(m,{tx:1,repeat:m.args.repeat||1,power:m.args.power||0,
+                   frame:(m.args.code||'0x1A2B3C'),src:m.args.src||'last'});
+    case 'subghz.tx.test':
+      if(!armed) return {id:m.id,ok:false,error:'not_armed'};
+      return ok(m,{tx:1,repeat:1,power:m.args.power||0,frame:'0x000001',src:'test'});
+    case 'subghz.tx.status': return ok(m,{tx:txCount,armed,power:txPow,repeat:txRepeat});
     case 'nfc.read': return ok(m,{uid:'A3 7F 2C 19',type:'MIFARE Classic 1K',sectors:16});
     case 'nfc.dump': return ok(m,{keys:'default',found:15,of:16,file:'/NFC/a37f2c19.mfd'});
     case 'nfc.emulate': return ok(m,{emulating:'A3 7F 2C 19'});
@@ -900,8 +968,15 @@ function applyReply(r){
     setRssi(Math.max(...d.peaks.map(p=>p.r)));
     toast(d.peaks.length+' peaks found'); haptic(12);
   }
-  if(d.frame){ $('sf-f').textContent=d.frame+' · '+d.bits+' bit';
-    $('sf-v').textContent=d.verdict; }
+  if(d.frame && d.bits!==undefined){          /* a capture, not a tx echo */
+    $('sf-f').textContent=d.frame+' · '+d.bits+' bit';
+    $('sf-v').textContent=d.verdict;
+  }
+  if(d.frame){                                /* capture and tx both carry a code */
+    last={...(last||{}), frame:d.frame};
+    if(d.freq) last.freq=d.freq;
+    updateTxUI();
+  }
   if(d.uid){ $('n-uid').textContent=d.uid; $('n-type').textContent=d.type; }
   if(d.sectors) $('n-sec').textContent=d.sectors;
   if(d.found!==undefined) $('n-sec').textContent=d.found+'/'+d.of+' sectors · '+d.keys+' keys';
@@ -913,13 +988,20 @@ function applyReply(r){
      <span class="v ${n.auth==='OPEN'?'warn':''}">${n.rssi} dBm · ${n.auth}</span></div>`).join('');
   if(d.devices) $('ble-list').innerHTML=d.devices.map(n=>
     `<div class="kv"><span class="k">${esc(n.name)}</span><span class="v">${n.rssi} dBm</span></div>`).join('');
-  if(d.sent){ $('frames').textContent=(+$('frames').textContent||0)+d.sent; toast('Sent '+d.sent+' frame'); haptic(10); }
+  if(d.sent){ $('frames').textContent=(+$('frames').textContent||0)+(d.tx?0:d.sent); toast('Sent '+d.sent+' frame'); haptic(10); }
   if(d.file) toast('Saved · '+d.file);
   if(d.payload) toast('Typing · '+d.payload);
   if(d.injected) toast('Injected · '+d.injected);
   if(d.packets) toast(d.packets+' packets · '+d.note);
   if(d.hash) toast('PMKID captured');
   if(d.stopped) toast('Radios stopped · '+d.stopped.join(', '));
+  if(d.tx){
+    txCount += d.tx;
+    $('txlast').textContent = new Date().toLocaleTimeString()+' · '+d.frame;
+    updateTxUI();
+    toast('Transmitted '+d.frame+' · '+d.repeat+'× · '+(d.power>0?'+':'')+d.power+' dBm');
+    haptic(18);
+  }
 }
 
 /* ---------------- arm / panic ---------------- */
@@ -945,6 +1027,59 @@ function paintArm(){
   $('armlabel').textContent = armed ? 'Armed' : 'Disarmed';
   $('lock').textContent = armed ? 'ARMED' : 'safe';
   $('replaybtn').disabled=!armed;
+  updateTxUI();
+}
+
+/* ---------------- transmit ---------------- */
+function setRep(btn,n){
+  txRepeat=n;
+  document.querySelectorAll('#reps button').forEach(b=>{b.classList.remove('pri');b.classList.add('ghost')});
+  btn.classList.add('pri'); btn.classList.remove('ghost');
+  updateTxUI(); haptic(6);
+}
+function setPow(btn,dbm){
+  txPow=dbm;
+  document.querySelectorAll('#pows button').forEach(b=>{b.classList.remove('pri');b.classList.add('ghost')});
+  btn.classList.add('pri'); btn.classList.remove('ghost');
+  updateTxUI(); haptic(6);
+}
+function pickSrc(btn){
+  document.querySelectorAll('#txsrc .sel-menu button').forEach(b=>b.removeAttribute('aria-selected'));
+  btn.setAttribute('aria-selected','true');
+  txSrc=btn.textContent.replace('✓','').trim();
+  $('txsrclabel').textContent=txSrc;
+  $('txsrc').classList.remove('open');
+  updateTxUI();
+}
+function updateTxUI(){
+  const on=armed;
+  $('txbtn').disabled=!on; $('txtestbtn').disabled=!on;
+  $('txlock').classList.toggle('on',!on);
+  $('replaylock').classList.toggle('on',!on);
+  $('txbadge').textContent = on ? 'live' : 'locked';
+  $('txsrc' + '');
+  const raw=$('rawcode').value.trim();
+  const power=(txPow>0?'+':'')+txPow+' dBm';
+  if(txSrc.startsWith('Raw')){
+    $('txwhat').textContent = (raw||'type a code')+' · '+txRepeat+'× · '+power;
+  }else if(txSrc.startsWith('Last') && !last?.frame){
+    $('txwhat').textContent = 'no frame yet — capture first';
+    $('txwhat').className='v warn';
+  }else{
+    $('txwhat').textContent = (last?.frame||txSrc)+' · '+txRepeat+'× · '+power;
+  }
+  if(!(txSrc.startsWith('Last') && !last?.frame)) $('txwhat').className='v';
+  $('txcount').textContent = txCount+' sent';
+}
+document.addEventListener('input',e=>{ if(e.target.id==='rawcode') updateTxUI(); });
+
+function doTx(){
+  if(!armed){ toast('Locked · arm on the device'); haptic(20); return; }
+  send('subghz.tx',{src:txSrc, repeat:txRepeat, power:txPow, code:$('rawcode').value.trim()});
+}
+function doTxTest(){
+  if(!armed){ toast('Locked · arm on the device'); haptic(20); return; }
+  send('subghz.tx.test',{power:txPow});
 }
 function panic(){
   armed=false; paintArm(); rxOn=false; $('rxbadge').textContent='idle';
@@ -1163,6 +1298,8 @@ function setChip(t,c){ $('link').className='chip '+c; $('linktxt').textContent=t
 /* ---------------- boot ---------------- */
 logline('in','console ready · demo mode · '+new Date().toLocaleString());
 paintCase();
+setRep(document.querySelectorAll('#reps button')[2],5);
+setPow(document.querySelectorAll('#pows button')[2],0);
 send('status.get');
 setTimeout(()=>{
   if(mode!=='demo') return;
