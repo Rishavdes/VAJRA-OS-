@@ -17,7 +17,7 @@
  *    subghz.scan       one RSSI reading at the tuned frequency        (dashboard polls this)
  *    subghz.survey     300..928 MHz sweep, local-maximum peak finder  (receive only)
  *    subghz.rx.start   SetRx()                                        (receive only)
- *    subghz.rx.stop    SetIdle()
+ *    subghz.rx.stop    setSidle()
  *    subghz.tx         unmodulated carrier burst, arm-gated, repeats + PA setting
  *    subghz.tx.test    same burst, one repeat, always 315/433/868/915 mW-safe defaults
  *    subghz.tx.status  counter the dashboard shows in the TX field
@@ -47,11 +47,11 @@ namespace glue {
 /*  reply builders - the exact shape applyReply() in the dashboard eats */
 /* ------------------------------------------------------------------ */
 static String errJson(int id, const char *why) {
-  return String(F("{\"id\":")) + id + F(",\"ok\":false,\"error\":\"") + why + F("\"}");
+  return String("{\"id\":") + id + ",\"ok\":false,\"error\":\"" + why + "\"}";
 }
 static String okJson(int id, const String &data) {
-  return String(F("{\"id\":")) + id + F(",\"ok\":true,\"data\":") +
-         (data.length() ? data : String(F("{}"))) + F("}");
+  return String("{\"id\":") + id + ",\"ok\":true,\"data\":" +
+         (data.length() ? data : String("{}")) + "}";
 }
 static void num(String &s, const char *k, long v, bool first) {
   if (!first) s += ',';
@@ -114,8 +114,8 @@ static bool hStatus(const PhoneCmd &c, String &out) {
   uint64_t used = SD.totalBytes() - SD.usedBytes();
   str(d, "sdFree", String((unsigned long)(used / 1000000ULL)) + "M", false);
   str(d, "modules", "CC1101 · PN532 · NRF24 · Si5351 · IR", false);
-  d += F(",\"armed\":"); d += (vajraPhone.armed() ? "true" : "false");
-  d += F(",\"rssi\":"); d += rssiAt(gFreq);
+  d += ",\"armed\":"; d += (vajraPhone.armed() ? "true" : "false");
+  d += ",\"rssi\":"; d += rssiAt(gFreq);
   out = okJson(c.id, d);
   return true;
 }
@@ -136,12 +136,12 @@ static bool hScan(const PhoneCmd &c, String &out) {      /* what the spectrum po
 
 static bool hRxStart(const PhoneCmd &c, String &out) {
   radioEnsure(); ELECHOUSE_cc1101.setMHZ((float)gFreq / 1e6f); ELECHOUSE_cc1101.SetRx();
-  out = okJson(c.id, F("{\"state\":\"rx\"}"));
+  out = okJson(c.id, "{\"state\":\"rx\"}");
   return true;
 }
 static bool hRxStop(const PhoneCmd &c, String &out) {
-  if (gRadioUp) ELECHOUSE_cc1101.SetIdle();
-  out = okJson(c.id, F("{\"state\":\"idle\"}"));
+  if (gRadioUp) ELECHOUSE_cc1101.setSidle();
+  out = okJson(c.id, "{\"state\":\"idle\"}");
   return true;
 }
 
@@ -173,13 +173,13 @@ static bool hSurvey(const PhoneCmd &c, String &out) {
     for (int k = i + 1; k < found; k++)
       if (best[k].r > best[i].r) { Pk t = best[i]; best[i] = best[k]; best[k] = t; }
 
-  String d = F("{\"peaks\":[");
+  String d = "{\"peaks\":[";
   for (int i = 0; i < found; i++) {
     if (i) d += ',';
-    d += F("{\"f\":"); d += (long)best[i].hz;
-    d += F(",\"r\":"); d += best[i].r; d += '}';
+    d += "{\"f\":"; d += (long)best[i].hz;
+    d += ",\"r\":"; d += best[i].r; d += '}';
   }
-  d += F("]}");
+  d += "]}";
   out = okJson(c.id, d);
   return true;
 }
@@ -195,7 +195,7 @@ static bool burst(const PhoneCmd &c, String &out, uint8_t repeats, int8_t dbm) {
   for (uint8_t i = 0; i < repeats; i++) {
     ELECHOUSE_cc1101.SetTx();
     delay(35);
-    ELECHOUSE_cc1101.SetIdle();
+    ELECHOUSE_cc1101.setSidle();
     delay(20);
   }
   gTxCount += repeats;
@@ -220,7 +220,7 @@ static bool hTxTest(const PhoneCmd &c, String &out) { return burst(c, out, 1, gP
 static bool hTxStatus(const PhoneCmd &c, String &out) {
   String d;
   num(d, "tx", (long)gTxCount, true);
-  d += F(",\"armed\":"); d += (vajraPhone.armed() ? "true" : "false");
+  d += ",\"armed\":"; d += (vajraPhone.armed() ? "true" : "false");
   num(d, "power", gPowerDbm, false);
   num(d, "repeat", 5, false);
   out = okJson(c.id, d);
@@ -228,10 +228,10 @@ static bool hTxStatus(const PhoneCmd &c, String &out) {
 }
 
 static bool hRadiosStop(const PhoneCmd &c, String &out) {
-  if (gRadioUp) ELECHOUSE_cc1101.SetIdle();
+  if (gRadioUp) ELECHOUSE_cc1101.setSidle();
   if (vajraSi5351.isReady()) vajraSi5351.enableOutput(false);
   digitalWrite(VAJRA_VIBRO_PIN, LOW);
-  out = okJson(c.id, F("{\"stopped\":[\"cc1101\",\"si5351\",\"vibro\"]}"));
+  out = okJson(c.id, "{\"stopped\":[\"cc1101\",\"si5351\",\"vibro\"]}");
   return true;
 }
 

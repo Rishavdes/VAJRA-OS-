@@ -62,20 +62,19 @@ bool PhoneConsole::parseLine(const String &line, PhoneCmd &out) {
 bool PhoneConsole::dispatch(const String &line, String &reply) {
   PhoneCmd cmd;
   if (!parseLine(line, cmd)) {
-    reply = F("{\"ok\":false,\"error\":\"bad_json\"}");
+    reply = "{\"ok\":false,\"error\":\"bad_json\"}";
     return true;
   }
 
   /* arm switch: the one thing a phone may not do on its own */
   if (cmd.name == "arm.set") {
-    bool want = line.indexOf(F("true")) >= 0;
+    bool want = line.indexOf("true") >= 0;
     if (want) {
-      reply = F("{\"id\":") + String(cmd.id) +
-              F(",\"ok\":false,\"error\":\"arm_on_device\"}");
+      reply = "{\"id\":" + String(cmd.id) + ",\"ok\":false,\"error\":\"arm_on_device\"}";
       return true;
     }
     _armed = false;
-    reply = F("{\"id\":") + String(cmd.id) + F(",\"ok\":true,\"data\":{\"armed\":false}}");
+    reply = "{\"id\":" + String(cmd.id) + ",\"ok\":true,\"data\":{\"armed\":false}}";
     return true;
   }
 
@@ -83,17 +82,15 @@ bool PhoneConsole::dispatch(const String &line, String &reply) {
     if (_handlers[i].name == cmd.name) {
       String data;
       if (!_handlers[i].fn(cmd, data)) {
-        reply = F("{\"id\":") + String(cmd.id) +
-                F(",\"ok\":false,\"error\":\"rejected\"}");
+        reply = "{\"id\":" + String(cmd.id) + ",\"ok\":false,\"error\":\"rejected\"}";
       } else {
-        reply = F("{\"id\":") + String(cmd.id) + F(",\"ok\":true,\"data\":") +
-                (data.length() ? data : String(F("{}"))) + F("}");
+        reply = "{\"id\":" + String(cmd.id) + ",\"ok\":true,\"data\":" +
+                (data.length() ? data : String("{}")) + "}";
       }
       return true;
     }
   }
-  reply = F("{\"id\":") + String(cmd.id) +
-          F(",\"ok\":false,\"error\":\"unknown_command\"}");
+  reply = "{\"id\":" + String(cmd.id) + ",\"ok\":false,\"error\":\"unknown_command\"}";
   return true;
 }
 
@@ -114,19 +111,24 @@ void PhoneConsole::on(const char *cmd, PhoneHandler h) {
 
 static NimBLECharacteristic *gTx = nullptr;
 
+/* NimBLE-Arduino 2.x passes a NimBLEConnInfo& to every callback; 1.x passed
+ * only the attribute. Taking the arguments and ignoring them compiles under
+ * both, which is why the parameter types are spelled out in full. */
 class PhoneRxCB : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic *c) override {
+  void onWrite(NimBLECharacteristic *c, NimBLEConnInfo &) override {
     String chunk = c->getValue().c_str();     /* already UTF-8 */
     vajraPhone.feedRaw(chunk);
   }
 };
 
 class PhoneServerCB : public NimBLEServerCallbacks {
-  void onConnect(NimBLEServer *) override {
+  void onConnect(NimBLEServer *, NimBLEConnInfo &) override {
     /* one client only: advertising stops, so a second phone cannot listen in */
     NimBLEDevice::stopAdvertising();
   }
-  void onDisconnect(NimBLEServer *) override { NimBLEDevice::startAdvertising(); }
+  void onDisconnect(NimBLEServer *, NimBLEConnInfo &, int) override {
+    NimBLEDevice::startAdvertising();
+  }
 };
 
 #endif  /* VAJRA_NO_BLE */
