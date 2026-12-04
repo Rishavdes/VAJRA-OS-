@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VAJRA · Phone Console</title>
+<style>
+  :root{
+    --bg:#0d0d0f; --panel:#17181c; --panel2:#1e2026; --line:#2c2f37;
+    --ink:#eceae5; --dim:#8d8f98; --amber:#ffb020; --red:#ff4d4d;
+    --green:#38d17a; --blue:#4c9bff; --purple:#b47cff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+       font-size:15px;line-height:1.45;overflow-x:hidden}
+  .app{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+
+  /* ---------- top bar ---------- */
+  .top{position:sticky;top:0;z-index:20;background:rgba(13,13,15,.94);
+       backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+       padding:12px 14px 10px}
+  .row{display:flex;align-items:center;gap:10px}
+  .logo{font-weight:800;letter-spacing:.14em;font-size:15px}
+  .logo span{color:var(--amber)}
+  .chip{font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:3px 9px;border-radius:20px;
+        border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .chip.mock{color:var(--amber);border-color:#5a4415;background:#211a08}
+  .chip.ble{color:var(--green);border-color:#1d5236;background:#0c2117}
+  .chip.off{color:var(--red);border-color:#5a1f1f;background:#210b0b}
+  .batt{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--dim)}
+  .batt b{color:var(--ink)}
+  .status{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .st{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 8px}
+  .st .k{font-size:9.5px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+  .st .v{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
+
+  /* ---------- tabs ---------- */
+  main{flex:1;padding:14px 14px 96px}
+  .page{display:none}
+  .page.on{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+     margin:20px 0 8px;font-weight:800}
+  h2:first-child{margin-top:2px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:11px}
+  .card h3{margin:0 0 3px;font-size:15px}
+  .card p{margin:0 0 10px;color:var(--dim);font-size:12.5px}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;
+      border-bottom:1px solid #23252b;font-size:13.5px}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--dim)}
+  .kv .v{font-variant-numeric:tabular-nums;font-weight:700}
+
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  button{font:inherit;font-weight:700;font-size:13.5px;border-radius:10px;border:1px solid var(--line);
+         background:var(--panel2);color:var(--ink);padding:11px 14px;min-height:44px;cursor:pointer}
+  button:active{transform:scale(.98)}
+  button.pri{background:var(--amber);color:#1a1200;border-color:#ffc65c}
+  button.dan{background:#2a1010;color:#ff8f8f;border-color:#5a1f1f}
+  button.ok{background:#0e2418;color:#7ff0ac;border-color:#1d5236}
+  button:disabled{opacity:.4}
+  button.wide{flex:1 1 100%}
+  label.fld{display:block;font-size:12px;color:var(--dim);margin:10px 0 5px;letter-spacing:.04em}
+  input,select{width:100%;font:inherit;background:#0b0c0e;color:var(--ink);
+        border:1px solid var(--line);border-radius:10px;padding:12px;min-height:44px}
+  input:focus,select:focus{outline:2px solid #3a3f4a}
+
+  /* ---------- log ---------- */
+  .log{background:#08090a;border:1px solid var(--line);border-radius:12px;padding:10px;
+       font-family:ui-monospace,Menlo,monospace;font-size:11.5px;height:250px;overflow:auto}
+  .log div{padding:2px 0;border-bottom:1px solid #14161a;word-break:break-all}
+  .log .t{color:#5c616b}
+  .tx{color:#ffc46b}.rx{color:#8fd3a3}.er{color:#ff8080}.in{color:#8fa9ff}
+  .wave{height:70px;background:#08090a;border:1px solid var(--line);border-radius:10px;
+        display:flex;align-items:flex-end;gap:2px;padding:6px;overflow:hidden}
+  .wave i{flex:1;background:linear-gradient(180deg,var(--amber),#7a5200);border-radius:1px;min-height:2px}
+
+  /* ---------- nav ---------- */
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(13,13,15,.97);
+      backdrop-filter:blur(10px);border-top:1px solid var(--line);
+      display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  nav button{background:none;border:none;padding:7px 2px;min-height:auto;display:flex;
+             flex-direction:column;align-items:center;gap:3px;color:var(--dim);font-size:9.5px;
+             font-weight:700;letter-spacing:.04em}
+  nav button .ic{font-size:17px;line-height:1}
+  nav button.on{color:var(--amber)}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(14px);
+         background:#26282f;border:1px solid #3a3d46;color:var(--ink);padding:10px 16px;
+         border-radius:22px;font-size:13px;opacity:0;transition:.22s;pointer-events:none;z-index:40;max-width:90vw}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .note{font-size:12px;color:var(--dim);background:#141519;border:1px dashed #34373f;
+        border-radius:10px;padding:10px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <div class="row">
+      <div class="logo">VAJ<span>R</span>A</div>
+      <div class="chip mock" id="link">DEMO</div>
+      <div class="batt"><b id="battpct">78%</b> · <span id="uptime">00:12</span></div>
+    </div>
+    <div class="status">
+      <div class="st"><div class="k">SD free</div><div class="v" id="sdfree">21.6G</div></div>
+      <div class="st"><div class="k">Pin lock</div><div class="v" id="lock">—</div></div>
+      <div class="st"><div class="k">Radio</div><div class="v" id="radio">idle</div></div>
+      <div class="st"><div class="k">Frames</div><div class="v" id="frames">0</div></div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============ STATUS ============ -->
+    <section class="page on" id="p-status">
+      <h2>Connection</h2>
+      <div class="card">
+        <h3>Link to VAJRA</h3>
+        <p>BLE 5 (Web Bluetooth) for control in range. Wi-Fi AP for range and speed.</p>
+        <div class="btns">
+          <button class="pri" onclick="connectBLE()">Connect over BLE</button>
+          <button onclick="connectWifi()">Wi-Fi link</button>
+          <button class="wide" onclick="send('status.get')">Refresh status</button>
+        </div>
+        <div class="note" id="linknote">Demo mode: har button chalega, par asli device se connect nahi hai. Phone par Chrome me kholo to “Connect over BLE” sach me kaam karega.</div>
+      </div>
+
+      <h2>Device</h2>
+      <div class="card" id="devcard">
+        <div class="kv"><span class="k">Firmware</span><span class="v">VAJRA OS 2.0</span></div>
+        <div class="kv"><span class="k">Board</span><span class="v">ESP32-S3 N16R8</span></div>
+        <div class="kv"><span class="k">Battery</span><span class="v" id="d-batt">3.94 V · 78%</span></div>
+        <div class="kv"><span class="k">SD card</span><span class="v" id="d-sd">32 GB · 21.6 GB free</span></div>
+        <div class="kv"><span class="k">Modules seen</span><span class="v" id="d-mod">CC1101 · PN532 · NRF24 · Si5351 · IR</span></div>
+        <div class="kv"><span class="k">Shared pin 6</span><span class="v" id="d-p6">free</span></div>
+        <div class="kv"><span class="k">Shared pin 21</span><span class="v">PN532 (LoRa on pull-up)</span></div>
+      </div>
+
+      <h2>Safety</h2>
+      <div class="card">
+        <h3>Arm switch</h3>
+        <p>Transmit-driven tools stay locked until you arm. Nothing fires by accident.</p>
+        <div class="btns">
+          <button class="ok wide" id="armbtn" onclick="toggleArm()">Arm transmit</button>
+        </div>
+        <div class="note">Arming only affects your own device. Sending on a band you do not own is still a crime, phone or no phone.</div>
+      </div>
+    </section>
+
+    <!-- ============ SUB-GHZ ============ -->
+    <section class="page" id="p-sub">
+      <h2>Sub-GHz · CC1101</h2>
+      <div class="card">
+        <h3>Live spectrum</h3>
+        <p>RSSI sweep around the tuned frequency. Peaks are what is actually transmitting.</p>
+        <div class="wave" id="wave"></div>
+        <label class="fld">Frequency</label>
+        <select id="freq" onchange="send('subghz.tune',{freq:+this.value})">
+          <option value="315000000">315 MHz</option>
+          <option value="433920000" selected>433.92 MHz</option>
+          <option value="868350000">868.35 MHz</option>
+          <option value="915000000">915 MHz</option>
+        </select>
+        <div class="btns" style="margin-top:10px">
+          <button class="pri" onclick="send('subghz.rx.start')">Start RX</button>
+          <button onclick="send('subghz.rx.stop')">Stop</button>
+          <button class="wide" onclick="send('subghz.survey')">Survey band</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Captured</h3>
+        <div class="kv"><span class="k">Last frame</span><span class="v" id="sf-f">—</span></div>
+        <div class="kv"><span class="k">Verdict</span><span class="v" id="sf-v">—</span></div>
+        <div class="btns" style="margin-top:10px">
+          <button class="ok" onclick="send('subghz.replay')" id="replaybtn" disabled>Replay</button>
+          <button onclick="send('subghz.save')">Save to SD</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NFC ============ -->
+    <section class="page" id="p-nfc">
+      <h2>NFC · PN532</h2>
+      <div class="card">
+        <h3>Tag</h3>
+        <p>Read UID, dump MIFARE Classic sectors, or emulate.</p>
+        <div class="kv"><span class="k">UID</span><span class="v" id="n-uid">—</span></div>
+        <div class="kv"><span class="k">Type</span><span class="v" id="n-type">—</span></div>
+        <div class="kv"><span class="k">Sectors</span><span class="v" id="n-sec">—</span></div>
+        <div class="btns" style="margin-top:10px">
+          <button class="pri" onclick="send('nfc.read')">Read</button>
+          <button onclick="send('nfc.dump')">Dump keys</button>
+          <button onclick="send('nfc.emulate')">Emulate</button>
+          <button class="wide" onclick="send('nfc.save')">Save dump to SD</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>125 kHz · RDM6300</h3>
+        <p>Read only. Write needs the coil writer, which is a different job.</p>
+        <div class="kv"><span class="k">Fob ID</span><span class="v" id="r-id">—</span></div>
+        <div class="btns" style="margin-top:10px">
+          <button onclick="send('rfid125.read')">Read fob</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ IR + RF ============ -->
+    <section class="page" id="p-ir">
+      <h2>Infrared</h2>
+      <div class="card">
+        <h3>Learn and blast</h3>
+        <p>Point the remote at VAJRA, press a key, then replay it anywhere.</p>
+        <div class="kv"><span class="k">Protocol</span><span class="v" id="ir-proto">—</span></div>
+        <div class="kv"><span class="k">Address</span><span class="v" id="ir-addr">—</span></div>
+        <div class="kv"><span class="k">Command</span><span class="v" id="ir-cmd">—</span></div>
+        <div class="btns" style="margin-top:10px">
+          <button class="pri" onclick="send('ir.learn')">Learn</button>
+          <button class="ok" onclick="send('ir.send')" id="irsend" disabled>Send</button>
+          <button class="wide" onclick="send('ir.list')">Saved remotes</button>
+        </div>
+      </div>
+      <h2>2.4 GHz · NRF24</h2>
+      <div class="card">
+        <h3>Sniff and inject</h3>
+        <p>Channel scan or MouseJack against an unencrypted dongle.</p>
+        <div class="btns">
+          <button onclick="send('nrf.scan')">Channel scan</button>
+          <button onclick="send('nrf.sniff')">Sniff</button>
+          <button class="wide dan" onclick="send('nrf.mousejack')">MouseJack test</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WI-FI / BLE / USB ============ -->
+    <section class="page" id="p-net">
+      <h2>Wi-Fi</h2>
+      <div class="card">
+        <h3>Networks</h3>
+        <div id="wifi-list" style="font-size:13px;color:var(--dim)">Scan to list networks.</div>
+        <div class="btns" style="margin-top:10px">
+          <button class="pri" onclick="send('wifi.scan')">Scan</button>
+          <button onclick="send('wifi.pmkid')">PMKID capture</button>
+          <button onclick="send('wifi.handshake')">Handshake</button>
+          <button class="wide" onclick="send('wifi.portal')">Evil portal</button>
+        </div>
+      </div>
+      <h2>BLE</h2>
+      <div class="card">
+        <h3>Devices nearby</h3>
+        <div id="ble-list" style="font-size:13px;color:var(--dim)">Scan to list BLE devices.</div>
+        <div class="btns" style="margin-top:10px">
+          <button class="pri" onclick="send('ble.scan')">Scan</button>
+          <button onclick="send('ble.hid')">HID keyboard</button>
+        </div>
+      </div>
+      <h2>BadUSB</h2>
+      <div class="card">
+        <h3>Payload</h3>
+        <p>VAJRA is a USB keyboard here. It has no network of its own.</p>
+        <select id="payload">
+          <option>01_hello_notepad</option>
+          <option>05_add_local_admin</option>
+          <option>09_wifi_passwords</option>
+        </select>
+        <div class="btns" style="margin-top:10px">
+          <button class="dan wide" onclick="send('usb.run',{payload:document.getElementById('payload').value})">Type payload now</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LOG ============ -->
+    <section class="page" id="p-log">
+      <h2>Wire log</h2>
+      <div class="card">
+        <p style="margin-bottom:8px">Every command and reply, exactly as it crosses the link. This is your proof the phone is talking to the board.</p>
+        <div class="log" id="log"></div>
+        <div class="btns" style="margin-top:10px">
+          <button onclick="clearLog()">Clear</button>
+          <button onclick="send('log.dump')">Dump to SD</button>
+          <button class="wide" onclick="copyLog()">Copy</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Protocol</h3>
+        <p style="font-size:12.5px">One JSON object per line, UTF-8, newline-terminated.</p>
+        <div class="log" style="height:auto">
+          <div class="tx">→ {"id":7,"cmd":"subghz.tune","args":{"freq":433920000}}</div>
+          <div class="rx">← {"id":7,"ok":true,"data":{"freq":433920000,"rssi":-71}}</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="on" data-p="status" onclick="tab(this)"><span class="ic">◉</span>STATUS</button>
+    <button data-p="sub" onclick="tab(this)"><span class="ic">∿</span>SUB-GHz</button>
+    <button data-p="nfc" onclick="tab(this)"><span class="ic">▤</span>NFC</button>
+    <button data-p="ir" onclick="tab(this)"><span class="ic">⌁</span>IR·2.4</button>
+    <button data-p="net" onclick="tab(this)"><span class="ic">☰</span>NET</button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ------------------------------------------------------------------
+   VAJRA phone console
+   Transport A: Web Bluetooth  (GATT service 6a1d0001-…
+   Transport B: Wi-Fi WebSocket (ws://192.168.4.1/ws in AP mode)
+   Transport C: Demo, so every control is clickable in a preview.
+   One protocol for all three: newline-terminated JSON.
+------------------------------------------------------------------ */
+const SVC  = '6a1d0001-6a1d-4a1d-9a1d-6a1d00000001';
+const RX   = '6a1d0002-6a1d-4a1d-9a1d-6a1d00000001'; // phone writes here
+const TX   = '6a1d0003-6a1d-4a1d-9a1d-6a1d00000001'; // board notifies here
+
+let mode='demo', dev=null, rxCh=null, ws=null, seq=1, armed=false, last=null;
+const $=id=>document.getElementById(id);
+
+/* ---------- log ---------- */
+function logline(dir,text){
+  const d=document.createElement('div');
+  const t=new Date().toTimeString().slice(0,8);
+  d.innerHTML=`<span class="t">${t}</span> <span class="${dir}">${dir==='tx'?'→':dir==='rx'?'←':'·'} ${esc(text)}</span>`;
+  $('log').appendChild(d); $('log').scrollTop=1e9;
+}
+const esc=s=>String(s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+function clearLog(){$('log').innerHTML='';}
+function copyLog(){navigator.clipboard?.writeText($('log').innerText);toast('Log copied');}
+let toastT; function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800);}
+
+/* ---------- tabs ---------- */
+function tab(b){
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  const el=$('p-'+b.dataset.p); if(el) el.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- send ---------- */
+async function send(cmd,args={}){
+  const msg={id:seq++,cmd}; if(Object.keys(args).length) msg.args=args;
+  const line=JSON.stringify(msg);
+  logline('tx',line);
+  if(mode==='ble' && rxCh){ await writeBLE(line); }
+  else if(mode==='wifi' && ws && ws.readyState===1){ ws.send(line); }
+  else { demo(line,msg); }
+}
+
+async function writeBLE(line){
+  const bytes=new TextEncoder().encode(line+"\n");
+  const CH=244;
+  for(let i=0;i<bytes.length;i+=CH){
+    await rxCh.writeValue(bytes.slice(i,i+CH));
+  }
+}
+
+/* ---------- demo engine (so every control works in a preview) ---------- */
+function demo(line,msg){
+  setTimeout(()=>{
+    const r=demoReply(msg);
+    logline('rx',JSON.stringify(r));
+    applyReply(r);
+  },260+Math.random()*380);
+}
+function ok(msg,data){return {id:msg.id,ok:true,data:data||{}};}
+function demoReply(m){
+  switch(m.cmd){
+    case 'status.get': return ok(m,{batt:78,volt:3.94,sdFree:'21.6G',uptime:'00:12',lock:'none',
+       modules:['CC1101','PN532','NRF24','Si5351','IR'],armed});
+    case 'subghz.tune': return ok(m,{freq:m.args.freq,rssi:-71-Math.floor(Math.random()*14)});
+    case 'subghz.rx.start': return ok(m,{state:'rx'});
+    case 'subghz.rx.stop': return ok(m,{state:'idle'});
+    case 'subghz.survey': return ok(m,{peaks:[
+        {f:315000000,r:-83},{f:433920000,r:-64},{f:434420000,r:-77},{f:868350000,r:-91}]});
+    case 'subghz.replay':
+      if(!armed) return {id:m.id,ok:false,error:'not_armed'};
+      return ok(m,{sent:1,freq:last?.freq||433920000});
+    case 'subghz.save': return ok(m,{file:'/SUBGHZ/433_92_2026-11-29.sub'});
+    case 'nfc.read': return ok(m,{uid:'A3 7F 2C 19',type:'MIFARE Classic 1K',sectors:16});
+    case 'nfc.dump': return ok(m,{keys:'default',found:15,of:16,file:'/NFC/a37f2c19.mfd'});
+    case 'nfc.emulate': return ok(m,{emulating:'A3 7F 2C 19'});
+    case 'nfc.save': return ok(m,{file:'/NFC/a37f2c19.mfd'});
+    case 'rfid125.read': return ok(m,{id:'0x0000 4A2F 91C3',type:'EM4100'});
+    case 'ir.learn': return ok(m,{protocol:'NEC',addr:'0x20DF',cmd:'0x10EF'});
+    case 'ir.send': return ok(m,{sent:1});
+    case 'ir.list': return ok(m,{remotes:['tv_samsung','ac_voltas','projector_epson']});
+    case 'nrf.scan': return ok(m,{channels:[{ch:76,rssi:-52},{ch:2,rssi:-61}]});
+    case 'nrf.sniff': return ok(m,{packets:14,note:'unencrypted dongle likely'});
+    case 'nrf.mousejack':
+      return armed ? ok(m,{injected:'gui r'}) : {id:m.id,ok:false,error:'not_armed'};
+    case 'wifi.scan': return ok(m,{nets:[
+        {ssid:'HOME-4F2A',rssi:-44,auth:'WPA2'},{ssid:'JioFiber_9C',rssi:-61,auth:'WPA2'},
+        {ssid:'TP-Link_3310',rssi:-72,auth:'WPA2'},{ssid:'LAB-GUEST',rssi:-58,auth:'OPEN'}]});
+    case 'wifi.pmkid': return ok(m,{hash:'/WIFI/home4f2a.16800',m1:1});
+    case 'wifi.handshake': return ok(m,{state:'waiting_client'});
+    case 'wifi.portal': return ok(m,{ssid:'Free_WiFi',clients:0});
+    case 'ble.scan': return ok(m,{devices:[
+        {mac:'c4:7f:51:aa:12:03',name:'Mi Band 7',rssi:-58},
+        {mac:'e8:9f:6d:04:11:7a',name:'(no name)',rssi:-66}]});
+    case 'ble.hid': return ok(m,{state:'advertising'});
+    case 'usb.run': return ok(m,{payload:m.args.payload,lines:6,state:'typing'});
+    case 'log.dump': return ok(m,{file:'/VAJRA/log_2026-11-29.txt'});
+    default: return {id:m.id,ok:false,error:'unknown_command'};
+  }
+}
+
+/* ---------- apply a reply to the UI ---------- */
+function applyReply(r){
+  if(r.ok===false){ toast('Blocked: '+r.error); if(r.error==='not_armed') $('armbtn').focus(); return; }
+  const d=r.data||{};
+  if(d.batt!==undefined){ $('battpct').textContent=d.batt+'%'; $('d-batt').textContent=d.volt+' V · '+d.batt+'%'; }
+  if(d.sdFree){ $('sdfree').textContent=d.sdFree; }
+  if(d.uptime){ $('uptime').textContent=d.uptime; }
+  if(d.armed!==undefined){ armed=d.armed; paintArm(); }
+  if(d.state){ $('radio').textContent=d.state; }
+  if(d.freq){ $('radio').textContent='rx'; }
+  if(d.peaks){ drawWave(d.peaks.map(p=>p.r)); toast(d.peaks.length+' peaks found'); }
+  if(d.uid){ $('n-uid').textContent=d.uid; $('n-type').textContent=d.type; }
+  if(d.sectors){ $('n-sec').textContent=d.sectors; }
+  if(d.found!==undefined){ $('n-sec').textContent=d.found+'/'+d.of+' sectors, '+d.keys+' keys'; }
+  if(d.id&&d.type&&d.type==='EM4100'){ $('r-id').textContent=d.id; }
+  if(d.protocol){ $('ir-proto').textContent=d.protocol; $('ir-addr').textContent=d.addr; $('ir-cmd').textContent=d.cmd;
+    $('irsend').disabled=false; }
+  if(d.nets){ $('wifi-list').innerHTML=d.nets.map(n=>
+      `<div class="kv"><span class="k">${esc(n.ssid)}</span><span class="v">${n.rssi} dBm · ${n.auth}</span></div>`).join(''); }
+  if(d.devices){ $('ble-list').innerHTML=d.devices.map(n=>
+      `<div class="kv"><span class="k">${esc(n.name)}</span><span class="v">${n.rssi} dBm</span></div>`).join(''); }
+  if(d.sent){ $('frames').textContent=(+$('frames').textContent||0)+d.sent; toast('Sent '+d.sent+' frame'); }
+  if(d.file){ toast('Saved '+d.file); }
+  if(d.payload){ toast('Typing '+d.payload); }
+  if(d.injected){ toast('Injected: '+d.injected); }
+}
+
+function drawWave(vals){
+  const w=$('wave'); w.innerHTML='';
+  const min=Math.min(...vals)-2, max=Math.max(...vals)+2;
+  vals.forEach(v=>{const i=document.createElement('i');
+    const h=Math.max(4,Math.round((v-min)/(max-min||1)*56));
+    i.style.height=h+'px'; w.appendChild(i);});
+}
+
+function toggleArm(){
+  armed=!armed; paintArm(); send('arm.set',{on:armed});
+  $('replaybtn').disabled=!armed;
+}
+function paintArm(){
+  const b=$('armbtn');
+  b.textContent = armed ? 'Armed — tap to disarm' : 'Arm transmit';
+  b.className = armed ? 'wide dan' : 'wide ok';
+  $('lock').textContent = armed ? 'armed' : '—';
+  $('replaybtn').disabled = !armed;
+}
+
+/* ---------- real transports ---------- */
+async function connectBLE(){
+  if(!navigator.bluetooth){ toast('Is browser me Web Bluetooth nahi hai'); return; }
+  try{
+    dev=await navigator.bluetooth.requestDevice({
+      filters:[{namePrefix:'VAJRA'},{services:[SVC]}],
+      optionalServices:[SVC]
+    });
+    const server=await dev.gatt.connect();
+    const svc=await server.getPrimaryService(SVC);
+    rxCh=await svc.getCharacteristic(RX);
+    const txCh=await svc.getCharacteristic(TX);
+    await txCh.startNotifications();
+    txCh.addEventListener('characteristicvaluechanged',e=>{
+      const s=new TextDecoder().decode(e.target.value);
+      s.split('\n').filter(Boolean).forEach(l=>{logline('rx',l); try{applyReply(JSON.parse(l));}catch{}});
+    });
+    mode='ble'; setChip('BLE','ble'); toast('Connected to '+dev.name);
+    $('linknote').textContent='BLE connected. Commands go straight to the board.';
+    dev.addEventListener('gattserverdisconnected',()=>{mode='demo';setChip('DEMO','mock');toast('Link lost');});
+    send('status.get');
+  }catch(e){ toast(e.message?.includes('cancelled')?'Cancelled':'BLE failed: '+e.message); }
+}
+
+function connectWifi(){
+  const url=prompt('VAJRA ka Wi-Fi IP (AP mode me 192.168.4.1)','192.168.4.1');
+  if(!url) return;
+  try{
+    ws=new WebSocket('ws://'+url.replace(/^https?:\/\//,'').replace(/\/$/,'')+'/ws');
+    ws.onopen=()=>{mode='wifi';setChip('WI-FI','ble');toast('Wi-Fi link up');send('status.get');};
+    ws.onmessage=e=>e.data.split('\n').filter(Boolean).forEach(l=>{
+      logline('rx',l); try{applyReply(JSON.parse(l));}catch{}});
+    ws.onerror=()=>toast('Wi-Fi link failed — same network?');
+    ws.onclose=()=>{mode='demo';setChip('DEMO','mock');};
+  }catch(e){ toast('Bad address'); }
+}
+
+function setChip(t,c){ const e=$('link'); e.textContent=t; e.className='chip '+c; }
+
+/* ---------- boot ---------- */
+logline('in','console ready · demo mode · '+new Date().toLocaleString());
+drawWave([2,4,9,14,22,18,11,7,13,26,34,20,12,6,4]);
+send('status.get');
+</script>
+</body>
+</html>
