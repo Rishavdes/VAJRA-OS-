@@ -390,6 +390,7 @@ The full engagement model is in [`docs/ENGAGEMENT.md`](docs/ENGAGEMENT.md); the 
 | Page | What is in it |
 |---|---|
 | [`docs/VAJRA_BOM_AND_CAPABILITIES.html`](docs/VAJRA_BOM_AND_CAPABILITIES.html) | every cart line and its job, capability matrix rated by impact |
+| [`docs/VAJRA_CART_AUDIT_AND_REUSE.md`](docs/VAJRA_CART_AUDIT_AND_REUSE.md) | what is missing from the cart, why NRF24-mini and the power-bank case are redundant; pin-budget and 18650-BMS risks; deep analysis of all 22 parts; 21 builds from the same parts |
 | [`docs/VAJRA_ANSWERS_AND_PARTS.html`](docs/VAJRA_ANSWERS_AND_PARTS.html) | the four "no"s: what code fixes and what needs hardware |
 | [`docs/VAJRA_CHIP_AND_PIN_FIX.html`](docs/VAJRA_CHIP_AND_PIN_FIX.html) | is there a better chip, what new Bluetooth versions change, and the pin-conflict fix |
 | [`docs/VAJRA_PHONE_DASHBOARD.html`](docs/VAJRA_PHONE_DASHBOARD.html) | the phone console - open it on a phone, every control is live |
