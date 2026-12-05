@@ -5,41 +5,73 @@ Everything below is checked against the two carts that were sent: **Robu 19 line
 
 ---
 
-## 1. Cart audit — what is missing, what is wrong
+## 1. Cart audit — every line checked against its own product page
 
-### Buy now, blocks the build (4 items, ₹97)
+I was wrong twice before this pass: I said the CC1101 has no antenna (it does), and I claimed stock
+states without opening the pages. Everything below was read off the product page itself, with the
+sentence that says it.
 
-| Item | Why it blocks | Where | Price |
-|---|---|---|---|
-| **433 MHz SMA antenna** (or 17.3 cm of wire) | CC1101 SMA board ships **without** an antenna. Without one the radio is deaf. A cut wire works and costs ₹0. | any / local | ₹0–90 |
-| **3.3 V regulator** AMS1117-3.3 (pack) | NRF24 PA+LNA and CC1101 both need a clean 3.3 V rail. The devkit's LDO cannot feed the PA on transmit. | Robu | ~₹25 |
-| **100 µF + 10 µF electrolytic caps** | Same reason: NRF24 browns out on TX without a bulk cap across VCC/GND. | Robu | ~₹30 |
-| **Slide switch (SPDT) ×2** | Master power, and the CC1101/NRF24 chip-select arbitration. | Robu | ~₹20 |
+### 1.1 What the pages actually say
 
-### Buy now, mechanical + safety (3 items, ~₹1,100)
+| Line | Page says | Consequence |
+|---|---|---|
+| **CC1101 SMA ₹577** (FlyRobo, SKU 1993) | "Package Includes: 1 x CC1101 SMA Antenna Wireless Transceiver Module" · Spec: **Antenna Length 2 inch, Antenna Type SMA** | **Antenna included.** No antenna to buy. Do have a better one? see 6.6 — a 17.3 cm wire on the SMA still beats a 2-inch stub. |
+| **NRF24L01+PA+LNA ₹169** (Robu, SKU 18826) | "Package Includes: 1 x NRF24L01 Transceiver module. **1 x SMA Antenna**" · **Antenna Length 11 cm**, gain 2 dBi, **+20 dBm**, **working current 115 mA** | Antenna included. 115 mA is why it needs its own 3.3 V LDO and a bulk cap — that is the brown-out risk. |
+| **Si5351 SmartElex ₹249** (Robu, **SKU R196228**) | **In Stock** · 8 kHz–160 MHz · "Three independent outputs" · "Output 3Vpp" · "0 ppm error" | Good line. Note the outputs are **3 Vpp**, so it drives a divider/clock input, not a speaker, and not a 50 Ω load directly. |
+| **PN532 ₹279** (Robu, SKU 699611) | **In Stock** · "reading distance 5~7cm" · "On-board level shifter, Standard **5V TTL for I2C and UART**, 3.3V TTL SPI" · "IIC, SPI and HSU modes" via SMD switch | Runs at 3.3 V. Distance 5–7 cm, not 10. The mode switch must be set to I2C/HSU before first use. |
+| **RDM6300 ₹266** (FlyRobo) | 125 kHz EM4100 reader, read-only | As analysed. Writing needs the coil driver. |
+| **IR kit ₹69** (Robu, SKU 43987) | "38KHz infrared receiver module" (TSOP38238 / VS1838B tags) · **"Battery: CR2025 — package does NOT include the battery"** | You need one CR2025 for the remote, or just use VAJRA as the sender. Receiver + LED included. |
+| **2.8" TFT ₹629** (Robu, **SKU 766314**) | **Availability: Out of Stock** · Description says "8-bit and SPI" but a review says **"the pins are not exposed. This is an SPI only module"** · two reviews: **"It uses ST7788/ST7789 driver… THIS IS NOT AN ILI9341"** | **This line will not ship, and if it did it is ST7789, not ILI9341.** See 1.3 for the working alternative. |
+| **18650 pack ₹349** (Robu, SKU 1553350) | **"BMS (Y/N): N"** · "Charge Connector: 2 Pin JST XH" · "Discharge Port: Open Wire" · 3C · 66×18 mm | No protection. JST-XH plug + bare wires, not a holder. See 1.4. |
+| **ESP32-S3 devkit ₹849** (Robu, SKU R263505) | **In Stock** · **on-board microSD slot** · **"Battery Connector on-board (2 pin - 1.27mm pitch)"** · **"I2C on-board connector (4 pin - 1.27mm)"** · pinout PDF: **GRN LED GPIO 42, WHT_LED GPIO 41, ORNG LED GPIO 40** | Changes three things: no SD breakout needed, no 18650 holder necessarily, and the rocker cannot simply take 40/41/42. See 1.5. |
+
+### 1.2 What is genuinely missing (₹60–₹120, not ₹1,200)
 
 | Item | Why | Price |
 |---|---|---|
-| **Enclosure** (ABS box 100×68×50 or similar) | ₹4,900 of electronics in a cardboard box is how builds die. | ₹150–350 |
-| **18650 holder with wires** | The 18650 is in the cart without a holder — it cannot be connected. | ~₹25 |
-| **TP4056 module with protection** | Charging a bare 18650 from USB without it is a fire risk. | ₹19–35 |
+| **3.3 V regulator** (AMS1117-3.3 or an MP1584 buck set to 3.3 V) | The NRF24 draws **115 mA** on transmit and the CC1101 wants a clean rail. The devkit's 3.3 V pin is shared with everything. | ~₹25 |
+| **100 µF + 10 µF caps** | Bulk + decoupling right at the NRF24 header. This is the difference between "works on the bench" and "resets when it transmits". | ~₹30 |
+| **Slide switch ×2** | Master power; and a real arm switch (see 6.10). | ~₹20 |
+| **CR2025 cell** | The IR remote ships without a battery. Or ignore the remote — VAJRA sends. | ~₹15 |
+| **Enclosure** | ₹4,900 of parts should not live in a cardboard box. | ₹150–350 |
 
-Optional but recommended: **1N4007 diode pack** (~₹15) as reverse-polarity protection, **SPDT for charge/run**.
+### 1.3 The TFT decision — this one needs your call
 
-### Wrong or risky lines already in the cart (₹660 that will not give you what you want)
+The ₹629 TFT is **out of stock**, and even when in stock it is **ST7789 (SPI only)**, not the ILI9341 the
+pin table assumed. Options:
 
-| Line | Problem | Fix |
+| Option | Price | Note |
 |---|---|---|
-| **NRF24L01 "Mini Power Enhancement" ₹94** (SKU 1738335) | The listing says antenna "integrated or external, depending on the module version" — that is a generic mini board. Redundant, because the **real PA+LNA at ₹169 is already in the cart**. | Remove ₹94. Keep ₹169. |
-| **Infrared kit ₹69** (receiver + remote + LED) | Receiver module is a 3-pin demodulating type (38 kHz), fine for remotes, but you also buy loose 5 mm IR LED + photodiode on FlyRobo. | Keep **one** route. The ₹69 kit is the easier one; drop the loose diodes. |
-| **2.8" TFT ₹629** (SKU 766314) | Was out of stock for weeks, and the EdgeHax devkit already has an SD slot. Verify stock **before** paying; if it ships, it is the single biggest line. | Check stock. Fallback: 1.8" ST7735 ₹300 or the ILI9341 2.4" ₹499. |
-| **Si5351 SmartElex ₹249** (SKU R196228) | **Now in stock** — earlier only the out-of-stock SKU 766341 was listed. Confirmed: 8 kHz–160 MHz, 3 outputs, 3 Vpp, I2C. Good line. | Keep. |
-| **5V power bank case ₹169** | Adds a second battery system next to the 18650 you already have. | Drop unless you want a spare pack. |
+| **2.8" SPI **touch** version** (SKU 62026) | **₹1,049** — **In Stock** | Driver **ST7789** confirmed on the page. You get a touchscreen, which removes ~5 GPIOs of buttons. Costs ₹420 more. |
+| Wait for the ₹629 to restock | ₹629 | Still ST7789. Risky date. |
+| 2.4" ILI9341 | ~₹500 (verify) | Smaller, but matches the code paths already written. |
+| No screen at all, phone only | ₹0 | The console in `docs/VAJRA_CONSOLE_FINAL.html` already does everything the TFT would. This is a real option, not a joke. |
 
-> Note on the FlyRobo cart header: it printed "15 item(s) − ₹1,59115" and "₹1,591". The line items add to
-> **₹1,591**, which matches the Sub-Total. The other number is a rendering artefact, not a price.
+> Firmware note: Bruce's display code has ST7789 support, so a ST7789 panel is a config change, not a
+> rewrite. But **the wiring table and the pin-cost numbers in this repo assume ILI9341** — one of the two
+> has to be updated. Say which panel you buy and I will fix the table.
 
----
+### 1.4 The battery — three separate facts
+
+1. **BMS: N.** No protection board. Over-discharge kills the cell, and a short is a fire.
+2. **The devkit has a battery connector (2-pin, 1.27 mm)** — but the battery pack's plug is **JST-XH**, a
+   different size. So you need either a JST-XH → 1.27 mm adapter (~₹30) or an 18650 holder (~₹25).
+3. The page does **not** say the devkit charges the battery. Do not assume it does. Either confirm it (look
+   for a charging IC near the connector) or add **TP4056 with protection ₹19–35**.
+
+### 1.5 Two pin facts from the devkit's own pinout PDF
+
+- **GRN LED on GPIO 42, WHT_LED on GPIO 41, ORNG LED on GPIO 40.** Your rocker plan uses 38–42. Buttons on
+  pins that already drive LEDs will work only if the LED and switch do not fight — and you lose the LEDs.
+  **Move the rocker to 38, 39, 45, 46, 47** (verify each with a 10-second GPIO test) and keep 40–42 as
+  status LEDs, which is more useful on a handheld anyway.
+- **USB is on GPIO 19/20** and the board exposes **I2C on a 4-pin 1.27 mm connector** — that is where the
+  Si5351 and (optionally) an OLED should live, not on the main header.
+
+### 1.6 Redundant lines (still worth removing)
+
+- **NRF24 "Mini Power Enhancement" ₹94** — the real PA+LNA ₹169 is already in the cart with its antenna.
+- **5V power bank case ₹169** — a second battery system next to the 18650 you already bought.
 
 ## 2. Where the design has real technical risk
 
@@ -259,8 +291,12 @@ small swap.
 
 ## 8. Final cart verdict
 
-**Total now: ₹4,922.94.** Add ~₹1,200 of missing essentials (antenna, LDO, caps, switch, enclosure, cell
-holder, TP4056) → **~₹6,100**. Remove the redundant NRF24 mini and the power bank case → **~₹5,900**.
+**Total now: ₹4,922.94.** Genuinely missing: **₹60–₹120** (LDO, caps, switches, CR2025) plus an enclosure
+**₹150–350**. Remove the redundant NRF24 mini and the power bank case → **−₹263**. If the ₹629 TFT cannot
+ship and you take the in-stock ST7789 touch panel instead → **+₹420**.
+
+So the honest range is **₹4,900 – ₹5,400**, not the ₹6,100 I quoted earlier. Nothing in the cart is fake;
+two lines are redundant, one is out of stock, and one (the battery) is unsafe without a ₹35 part.
 
 Nothing in the cart is fake or unnecessary *except* the two redundant lines above. Everything else earns its
 place, and the three "unknown" risks (TFT stock, SD breakout, 18650 BMS) are all fixable for under ₹200.
