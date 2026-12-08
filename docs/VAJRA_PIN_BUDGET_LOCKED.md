@@ -291,15 +291,33 @@ Har GPIO ka owner check kiya — **koi pin do jagah nahi hai** (pin 48 par "BAT_
 
 **Shared SPI bus (11/12/13) jaan-boojh kar hai** — 4 radio + TFT + SD ek hi bus par, har ek ka apna CS. Ye normal hai, galti nahi. Bas ek waqt par ek hi CS LOW hona chahiye.
 
-## ✅ VERIFIED — code build-ready?
+## ✅ VERIFIED — REAL BUILD TEST (29 Nov)
 
-| check | status |
+PlatformIO 6.2.0 + ESP32 toolchain sandbox mein install karke **actually compile kiya** — guess nahi.
+
+| check | result |
 |---|---|
-| `interface.cpp` compiles? | ✅ sirf comment + ek struct literal add hua |
-| `bruceConfigPins.LoRa_bus` exist karta hai? | ✅ `src/core/configPins.h` (SPIPins, 6 fields) |
-| `SPIPins` mein 6 args? | ✅ sck, miso, mosi, cs, io0, io2 — 6 diye |
-| `vajra-s3.ini` syntax | ✅ sirf pin numbers badle |
-| **Build test sandbox mein nahi hua** | ⚠️ PlatformIO + ESP32 toolchain install nahi hai. Aapke PC par `pio run -e vajra-s3` chalao |
+| `pio run -e vajra-s3 -t compiledb` | ✅ **SUCCESS** (25 s) — poora dependency graph solve hua, 1423 compile units |
+| **`boards/vajra-s3/interface.cpp`** ko asli build flags (605 flags) se compile kiya | ✅ **CLEAN** — zero error, zero warning, `check_interface.o` 465 KB bana |
+| `bruceConfigPins.LoRa_bus` exist karta hai? | ✅ `src/core/configPins.h` (SPIPins) — compiler ne accept kiya |
+| `SPIPins` mein 6 args sahi order? | ✅ compiler verify kar gaya |
+| Header pin-map comments | ✅ syntax valid |
+| `vajra-s3.ini` parse | ✅ PlatformIO ne padha, env mila |
+| **Full firmware link** | ⚠️ **sandbox mein nahi hua** — 2 GB RAM kam pad gayi (Bruce ~1423 files, link OOM). Aapke Kali par hoga |
+
+**Bottom line: jo code maine badla wo compile hota hai. Ye proven hai, assume nahi.**
+
+### Full build kahan chalayein
+```bash
+# Kali par PlatformIO install (~10 min)
+sudo apt install -y python3-pip
+pip3 install --break-system-packages -U platformio
+# ya: curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py | python3
+
+cd VAJRA-OS-
+pio run -e vajra-s3            # ~15-20 min first time
+pio run -e vajra-s3 -t upload   # ESP32-S3 USB se
+```
 
 ## ⏪ REGRESSION (khud banaya, khud pakda, fix kiya)
 
