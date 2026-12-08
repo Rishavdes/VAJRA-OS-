@@ -176,6 +176,8 @@ void _setup_gpio() {
     //  This pair is NOT redundant: the CC1101 board is the 433 MHz variant, tuned
     //  for 387-464 MHz. 315 MHz is a different board (300-348 MHz matching), so
     //  the 315 receiver stays.
+    bruceConfigPins.rfTx = 45;
+    bruceConfigPins.rfRx = 43;
 
     // ---- 1-Wire / iButton (DS18B20 + RW1990 share it, 4.7k pull-up) ---------------
     bruceConfigPins.iButton = 7;
