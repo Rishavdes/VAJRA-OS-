@@ -16,13 +16,24 @@
  *   SPI-A  (= the only free SPI bus)  SCK 12  MISO 13  MOSI 11
  *   CC1101 CS 10    GDO0 9        <- GDO2 is NOT wired (see NOTE 1)
  *   NRF24  CSN 5    CE 4
+ *   LoRa   CS 3    IRQ/DIO0 26   RST 27   (SX1278, shares SPI bus)
+ *   TFT    CS 1     DC 2          (RST and BL tied to 3V3 -> no GPIO)
  *   PN532  IRQ 17   RSTO 21
  *   IR     RX 15    TX 16
  *   Buttons 38 39 40 41 42   (Prev Next Up Down Sel)
  *   Buzzer 47       Vibration 46*     1-Wire 7      (*needs 10k pull-down)
  *   RDM6300 RX 6 (via divider)  TX not used (RDM6300 is read-only)
- *   315RX 14       315TX 45       (moved 48 -> 45; 48 is the battery ADC now)
+ *   315RX 43       315TX 45       (RX moved 14 -> 43: 14 is SD DAT2.
+ *                                   TX moved 48 -> 45: 48 is the battery ADC.
+ *                                   Not redundant: our CC1101 is the 433 MHz
+ *                                   variant, matched for 387-464 MHz only.)
  *   Battery ADC 48
+ *
+ *   NEVER USE: 14 (SD DAT2), 33-37 (octal PSRAM), 19/20 (native USB),
+ *              43/44 (UART0 - 43 allowed but avoid), 0 (boot strap).
+ *   STILL FREE after everything above: 28, 29, 30, 31, 32 (+44 if UART0 is
+ *              sacrificed). Use those for the 5D rocker's direction pins, or
+ *              drop the 315 MHz pair to free 43/45 as well.
  *   microSD: ONBOARD SLOT, fixed wiring, USE_SD_MMC 1-bit on
  *            CLK 12 / CMD 11 / D0 13 / D3 10 / D1 9 / D2 14  (see NOTE 2)
  * =====================================================================================
@@ -128,6 +139,19 @@ void _setup_gpio() {
     };
  // sck, miso, mosi, csn, ce
     bruceConfigPins.outer_bus = {(gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, GPIO_NUM_NC};
+
+    // ---- LoRa SX1278 (433 MHz) ------------------------------------------------
+    // Shares SCK/MISO/MOSI with CC1101 + NRF24 + TFT; CS 3 keeps it apart.
+    //   io0 = RST, io2 = DIO0/IRQ  - LoRaRF.cpp REFUSES to start without an IRQ
+    //   pin ("LoRa IRQ pin not configured!"), so it cannot be left NC.
+    // BUSY is SX1262-only, so it costs no pin here.
+    // GPIO 26/27 are ordinary digital pins on the S3 (also ADC2, unused here).
+    bruceConfigPins.LoRa_bus = {
+        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11,
+        (gpio_num_t)3,             // cs
+        (gpio_num_t)27,            // io0 = reset
+        (gpio_num_t)26             // io2 = dio0 / irq
+    };
 
     // ---- PN532 NFC ----------------------------------------------------------------
     bruceConfigPins.PN532_bus = {
