@@ -232,6 +232,30 @@ FlyRobo **SKU 1993 = 433 MHz variant** → **387–464 MHz only**:
 
 ---
 
+## 🐞 SECOND PASS MEIN 2 AUR BUG MILE (fix ho gaye)
+
+Poora `interface.cpp` scan karte hue:
+
+### Bug 1 — `rfRx = 14` par hi pada tha 🔴
+`.ini` mein `RF_RX_PINS` 43 kar diya tha, par **`_setup_gpio()` mein `bruceConfigPins.rfRx = 14`** abhi bhi tha. Aur `pinMode(14, INPUT_PULLUP)` SD card ke DAT1 ko park karta hai → **runtime par SD card hang ya 315 receiver dead**.
+→ **Fix: `rfRx = 43`.**
+
+### Bug 2 — LoRa ki RESET/CS lines PARK nahi thi 🟠
+Baaki saare radios ki CS line boot par HIGH park hoti hai (`CC1101_bus.cs`, `NRF24_bus.cs`, `SDCARD_bus.cs`) taaki koi MISO par na bole. **LoRa ki CS 3 aur RESET 27 chhoot gayi thi.**
+→ **Fix:** `LoRa_bus.cs` HIGH + `LoRa_bus.io0` LOW (SX1278 reset **active LOW** hai) — dono park kiye.
+
+### ✅ Struct field count verify kiya
+| struct | fields |
+|---|---|
+| `i2c_bus` / `sys_i2c` / `uart_bus` | 2 / 2 / 2 ✓ |
+| `CC1101_bus` | 6 ✓ (sck,miso,mosi,cs,io0,io2) |
+| `NRF24_bus` | 5 ✓ |
+| `LoRa_bus` | 6 ✓ |
+| `PN532_bus` | 4 ✓ |
+| `SDCARD_bus` / `outer_bus` | 4 / 4 ✓ |
+
+Brace/paren balance: `{}` 15/15, `()` 60/60 ✓
+
 ## ✅ VERIFIED — code build-ready?
 
 | check | status |

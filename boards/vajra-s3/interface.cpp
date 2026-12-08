@@ -77,8 +77,9 @@
 //      * CMD (11), D3 (10) and D2 (9) pull the CC1101's MOSI / CS / GDO0 lines.
 //        The card is only driven while a transfer is running, so this is safe -
 //        but it means the SD bus and the radio bus cannot run at the same time.
-//      * D1 (14) is also the 315 MHz receiver input. That receiver is therefore
-//        DISABLED at runtime (see the model() note) to keep the SD card stable.
+//      * D1 (14) used to be the 315 MHz receiver input. That is why the receiver
+//        moved to GPIO 43 - it cannot live on a card line without fighting the
+//        filesystem. GPIO 14 is now purely SD.
 //    Everything else on the board was moved OFF these six pins to make room.
 //    If you ever swap the slot for an SPI breakout, set USE_SD_MMC off and put
 //    a free pin in SDCARD_bus.cs instead.
@@ -167,11 +168,14 @@ void _setup_gpio() {
     bruceConfigPins.irRx = 15;
 
     // ---- 315 MHz one-pin pair -----------------------------------------------------
-    //  TX moved 48 -> 45 because GPIO 48 is the battery ADC (ADC1, survives Wi-Fi).
-    //  RX on 14 is DISABLED at runtime: 14 is the SD card's DAT1 line (NOTE 2).
-    //  The CC1101 covers 300-348 MHz anyway, so the 315 RX was redundancy.
-    bruceConfigPins.rfTx = 45;
-    bruceConfigPins.rfRx = 14;
+    //  TX 48 -> 45 : GPIO 48 is the battery ADC (ADC1, survives Wi-Fi).
+    //  RX 14 -> 43 : GPIO 14 is the SD card's DAT1 line (NOTE 2), so the receiver
+    //                could not work there. 43 is UART0's RX pad but UART0 is not
+    //                used for anything here (console is native USB-CDC), so it is
+    //                free. It is a strapping-free, plain input pin.
+    //  This pair is NOT redundant: the CC1101 board is the 433 MHz variant, tuned
+    //  for 387-464 MHz. 315 MHz is a different board (300-348 MHz matching), so
+    //  the 315 receiver stays.
 
     // ---- 1-Wire / iButton (DS18B20 + RW1990 share it, 4.7k pull-up) ---------------
     bruceConfigPins.iButton = 7;
@@ -210,6 +214,12 @@ void _setup_gpio() {
     digitalWrite(bruceConfigPins.CC1101_bus.cs, HIGH);
     pinMode(bruceConfigPins.NRF24_bus.cs, OUTPUT);
     digitalWrite(bruceConfigPins.NRF24_bus.cs, HIGH);
+    pinMode(bruceConfigPins.LoRa_bus.cs, OUTPUT);
+    digitalWrite(bruceConfigPins.LoRa_bus.cs, HIGH);
+    // SX1278 RESET is active LOW: hold it in reset so the radio cannot drive
+    // MISO while the SD card or another radio owns the bus.
+    pinMode(bruceConfigPins.LoRa_bus.io0, OUTPUT);
+    digitalWrite(bruceConfigPins.LoRa_bus.io0, LOW);
 
     // ---- battery voltage sense ---------------------------------------------------
     //  Bruce reads the divider through -DANALOG_BAT_PIN, set in vajra-s3.ini:
@@ -218,12 +228,11 @@ void _setup_gpio() {
     //  charge arrives as 2.10 V - comfortably inside the ESP32-S3 ADC range.
     //  GPIO 48 is ADC1, which keeps working while Wi-Fi is on (ADC2 does not).
     //
-    //  This pin used to drive the separate 315 MHz transmitter. That is gone
-    //  deliberately: the CC1101 already transmits across 300-348 MHz, so the
-    //  315 MHz TX was a duplicate radio path. The 315 MHz RECEIVER (GPIO 14)
-    //  is kept, because its wideband front end hears some remotes the CC1101
-    //  misses. Trading a redundant transmitter for a real battery reading is
-    //  the better deal.
+    //  This pin used to drive the separate 315 MHz transmitter. That moved to
+    //  GPIO 45 because a real battery reading is worth more than a second
+    //  315 MHz transmitter - and the 315 pair is not redundant either way: our
+    //  CC1101 is the 433 MHz variant (387-464 MHz matching), it cannot reach
+    //  315 MHz. Both 315 lines moved: TX 48 -> 45, RX 14 -> 43.
     analogReadResolution(12);
     pinMode(48, INPUT);
 
