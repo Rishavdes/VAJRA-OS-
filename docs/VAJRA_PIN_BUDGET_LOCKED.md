@@ -256,6 +256,41 @@ Baaki saare radios ki CS line boot par HIGH park hoti hai (`CC1101_bus.cs`, `NRF
 
 Brace/paren balance: `{}` 15/15, `()` 60/60 ✓
 
+## 🔍 FULL PIN-OWNER AUDIT (script se, 29 Nov)
+
+Har GPIO ka owner check kiya — **koi pin do jagah nahi hai** (pin 48 par "BAT_ADC" aur "ANALOG_BAT_PIN" dikhta hai, par wo ek hi cheez hai).
+
+```
+ pin  owners
+   1  TFT_CS
+   2  TFT_DC
+   3  LoRa.CS                    ⭐ naya
+   4  NRF24.CE
+   5  NRF24.CSN
+   6  UART.RX  (RDM6300)
+   7  1Wire
+   8  I2C.SDA + PN532.SDA        (same bus, theek)
+   9  CC1101.GDO0
+  10  CC1101.CS  + SD.D3         ⚠ shared, NOTE 2
+  11  MOSI + NRF24 + LoRa + SD.CMD   ⚠ shared SPI bus
+  12  SCK  + NRF24 + LoRa + SD.CLK   ⚠ shared SPI bus
+  13  MISO + NRF24 + LoRa + SD.D0    ⚠ shared SPI bus
+  15  IR_RX
+  16  IR_TX
+  17  PN532.IRQ
+  18  I2C.SCL + PN532.SCL        (same bus, theek)
+  21  PN532.RST
+  26  LoRa.DIO0                  ⭐ naya
+  27  LoRa.RST                   ⭐ naya
+  43  315RX                      ⭐ moved
+  45  315TX
+  46  Vibration
+  47  Buzzer
+  48  Battery ADC
+```
+
+**Shared SPI bus (11/12/13) jaan-boojh kar hai** — 4 radio + TFT + SD ek hi bus par, har ek ka apna CS. Ye normal hai, galti nahi. Bas ek waqt par ek hi CS LOW hona chahiye.
+
 ## ✅ VERIFIED — code build-ready?
 
 | check | status |
