@@ -85,11 +85,11 @@ Behtar option: **analog mode** (X→ADC, Y→ADC, press→digital) = sirf 3 pins
 
 **Rocker 5 pins → 28/29/30/31/32** ✅ fit ho gaya, aur 44 + (43/45) spare bache.
 
-> **Conclusion: PIN BUDGET ME FIT HAI.** LoRa (CS 3 + IRQ 26 + RST 27) mil gaya, rocker ke 5 pin mil gaye, koi module drop nahi karna pada. **Bas 315 kit hatao to 2 aur pin free + ₹85 bach.**
+> **Conclusion: PIN BUDGET ME FIT HAI.** LoRa (CS 3 + IRQ 26 + RST 27) mil gaya, rocker ke 5 pin mil gaye, **315 kit bhi fit hai**. Koi module drop nahi karna pada.
 
 ---
 
-## 🔧 CODE CHANGES JO KARNE HAIN
+## ✅ CODE CHANGES — HO GAYE (GitHub par push)
 
 ### A. `boards/vajra-s3/vajra-s3.ini`
 ```
@@ -105,10 +105,10 @@ Behtar option: **analog mode** (X→ADC, Y→ADC, press→digital) = sirf 3 pins
 ```
 
 ### B. `boards/vajra-s3/interface.cpp`
-Header comment mein `LORA CS 3` add karo, aur LoRa bus setup:
+Header pin map mein `LoRa CS 3 / DIO0 26 / RST 27` add hua, aur `_setup_gpio()` mein:
 ```cpp
 // LoRa SX1278 — shares SPI with CC1101/NRF24, apna CS
-bruceConfigPins.LORA_bus = {
+bruceConfigPins.LoRa_bus = {
     (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11,
     (gpio_num_t)3,            // CS
     (gpio_num_t)27,           // io0 = reset
@@ -300,6 +300,13 @@ Har GPIO ka owner check kiya — **koi pin do jagah nahi hai** (pin 48 par "BAT_
 | `SPIPins` mein 6 args? | ✅ sck, miso, mosi, cs, io0, io2 — 6 diye |
 | `vajra-s3.ini` syntax | ✅ sirf pin numbers badle |
 | **Build test sandbox mein nahi hua** | ⚠️ PlatformIO + ESP32 toolchain install nahi hai. Aapke PC par `pio run -e vajra-s3` chalao |
+
+## ⏪ REGRESSION (khud banaya, khud pakda, fix kiya)
+
+Commit `60d1404` mein maine 315 MHz ka comment block rewrite kiya aur **`bruceConfigPins.rfTx` / `rfRx` ki do assignment lines galti se delete ho gayi**. Code compile ho jata (koi error nahi), par **receiver chup-chaap dead** rehta.
+→ Commit `3d40779` mein restore kiya, `git` se verify kiya ki dono lines wapas hain.
+
+**Sabak:** comment rewrite karte waqt code lines verify karo. Isliye aage se har push ke baad `curl` se remote file check karunga.
 
 ## 📝 CHANGE LOG
 - **29 Nov 2026 (2nd pass)** — 🔴 **CORRECTION:** "315 kit hatao" wala suggestion **galat tha**. CC1101 SKU 1993 = **433 MHz variant** (387–464 MHz tuned). 315 MHz usse nahi hoga. **315 kit rakho.** Code comments bhi fix kiye.
