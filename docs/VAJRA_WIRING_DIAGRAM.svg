@@ -1,0 +1,445 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2100" height="1600" viewBox="0 0 2100 1600">
+<rect width="2100" height="1600" fill="#0d1117"/>
+<text x="40" y="46" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="26" fill="#e6edf3" font-weight="700" text-anchor="start">VAJRA — COMPLETE CONNECTION DIAGRAM</text>
+<text x="40" y="70" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="13" fill="#8b949e" font-weight="400" text-anchor="start">ESP32-S3-DevKitC-1 N16R8  ·  27 GPIO used / 0 spare  ·  validate_netlist.py: 0 errors</text>
+<text x="2060" y="46" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="13" fill="#8b949e" font-weight="400" text-anchor="end">v3  ·  header-verified</text>
+<line x1="40" y1="88" x2="66" y2="88" stroke="#ff5c5c" stroke-width="4" stroke-linecap="round"/>
+<text x="73" y="92" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" fill="#8b949e" font-weight="400" text-anchor="start">5V rail</text>
+<line x1="188" y1="88" x2="214" y2="88" stroke="#ffa34d" stroke-width="4" stroke-linecap="round"/>
+<text x="221" y="92" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" fill="#8b949e" font-weight="400" text-anchor="start">3V3 rail</text>
+<line x1="336" y1="88" x2="362" y2="88" stroke="#6e7681" stroke-width="4" stroke-linecap="round"/>
+<text x="369" y="92" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<line x1="484" y1="88" x2="510" y2="88" stroke="#4aa3ff" stroke-width="4" stroke-linecap="round"/>
+<text x="517" y="92" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" fill="#8b949e" font-weight="400" text-anchor="start">I2C</text>
+<line x1="632" y1="88" x2="658" y2="88" stroke="#3fb950" stroke-width="4" stroke-linecap="round"/>
+<text x="665" y="92" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" fill="#8b949e" font-weight="400" text-anchor="start">SPI</text>
+<line x1="780" y1="88" x2="806" y2="88" stroke="#bc8cff" stroke-width="4" stroke-linecap="round"/>
+<text x="813" y="92" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" fill="#8b949e" font-weight="400" text-anchor="start">CS</text>
+<line x1="928" y1="88" x2="954" y2="88" stroke="#e3b341" stroke-width="4" stroke-linecap="round"/>
+<text x="961" y="92" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" fill="#8b949e" font-weight="400" text-anchor="start">signal</text>
+<line x1="1076" y1="88" x2="1102" y2="88" stroke="#ff7ab6" stroke-width="4" stroke-linecap="round"/>
+<text x="1109" y="92" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" fill="#8b949e" font-weight="400" text-anchor="start">ADC</text>
+<rect x="40" y="120" width="470" height="330" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="56" y="146" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="15" fill="#e6edf3" font-weight="700" text-anchor="start">① POWER TREE</text>
+<text x="56" y="164" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#8b949e" font-weight="400" text-anchor="start">18650 → TP4056 → switch → MT3608(5V) → AMS1117(3.3V)</text>
+<rect x="56" y="182" width="300" height="34" rx="6" fill="#0d1117" stroke="#ff5c5c" stroke-width="1.6"/>
+<text x="66" y="204" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#ff5c5c" font-weight="700" text-anchor="start">18650 2000mAh</text>
+<text x="362" y="204" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">3.0–4.2V</text>
+<line x1="200" y1="216" x2="200" y2="228" stroke="#ff5c5c" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="56" y="228" width="300" height="34" rx="6" fill="#0d1117" stroke="#ff5c5c" stroke-width="1.6"/>
+<text x="66" y="250" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#ff5c5c" font-weight="700" text-anchor="start">TP4056 (charge+prot)</text>
+<text x="362" y="250" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">OUT 4.2V</text>
+<line x1="200" y1="262" x2="200" y2="274" stroke="#ff5c5c" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="56" y="274" width="300" height="34" rx="6" fill="#0d1117" stroke="#ff5c5c" stroke-width="1.6"/>
+<text x="66" y="296" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#ff5c5c" font-weight="700" text-anchor="start">SLIDE SWITCH</text>
+<text x="362" y="296" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">ON/OFF</text>
+<line x1="200" y1="308" x2="200" y2="320" stroke="#ff5c5c" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="56" y="320" width="300" height="34" rx="6" fill="#0d1117" stroke="#ff5c5c" stroke-width="1.6"/>
+<text x="66" y="342" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#ff5c5c" font-weight="700" text-anchor="start">MT3608 BOOST</text>
+<text x="362" y="342" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">set 5.0V ← NOT 3.3V</text>
+<line x1="200" y1="354" x2="200" y2="366" stroke="#ff5c5c" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="56" y="366" width="300" height="34" rx="6" fill="#0d1117" stroke="#ffa34d" stroke-width="1.6"/>
+<text x="66" y="388" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#ffa34d" font-weight="700" text-anchor="start">AMS1117-3.3 LDO</text>
+<text x="362" y="388" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">OUT 3.3V + 22µF</text>
+<circle cx="200" cy="400" r="4" fill="#ffa34d"/>
+<line x1="442" y1="383" x2="464" y2="383" stroke="#ff5c5c" stroke-width="2" stroke-linecap="round"/>
+<text x="470" y="387" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#ff5c5c" font-weight="400" text-anchor="start">→ also to ESP32 5V pad</text>
+<text x="56" y="436" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#ff5c5c" font-weight="600" text-anchor="start">⚠ MT3608 5.0V  ⚠ AMS1117 3.3V  ⚠ never feed ESP32 5V pad from USB</text>
+<rect x="550" y="120" width="470" height="860" rx="10" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+<text x="566" y="150" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="15" fill="#e6edf3" font-weight="700" text-anchor="start">② ESP32-S3-DevKitC-1  N16R8</text>
+<text x="566" y="168" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#8b949e" font-weight="400" text-anchor="start">Robu R263505  ·  5V pad ← MT3608  ·  logic 3.3V</text>
+<rect x="560" y="179" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="194" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.4</text>
+<text x="624" y="194" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 1</text>
+<text x="720" y="194" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">IR_TX</text>
+<line x1="1012" y1="190" x2="1046" y2="190" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="220" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.5</text>
+<text x="624" y="220" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 2</text>
+<text x="720" y="220" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">ONEWIRE</text>
+<line x1="1012" y1="216" x2="1046" y2="216" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="231" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="246" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.4</text>
+<text x="624" y="246" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 4</text>
+<text x="720" y="246" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#ff7ab6" font-weight="600" text-anchor="start">ADC_BATT</text>
+<line x1="1012" y1="242" x2="1046" y2="242" stroke="#ff7ab6" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="272" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.5</text>
+<text x="624" y="272" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 5</text>
+<text x="720" y="272" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#ff7ab6" font-weight="600" text-anchor="start">ROCKER_Y</text>
+<line x1="1012" y1="268" x2="1046" y2="268" stroke="#ff7ab6" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="283" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="298" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.6</text>
+<text x="624" y="298" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 6</text>
+<text x="720" y="298" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">LORA_DIO0</text>
+<line x1="1012" y1="294" x2="1046" y2="294" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="324" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.7</text>
+<text x="624" y="324" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 7</text>
+<text x="720" y="324" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">BTN_NEXT</text>
+<line x1="1012" y1="320" x2="1046" y2="320" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="335" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="350" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.12</text>
+<text x="624" y="350" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 8</text>
+<text x="720" y="350" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#4aa3ff" font-weight="600" text-anchor="start">I2C_SDA +1</text>
+<line x1="1012" y1="346" x2="1046" y2="346" stroke="#4aa3ff" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="376" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.15</text>
+<text x="624" y="376" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 9</text>
+<text x="720" y="376" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#ff7ab6" font-weight="600" text-anchor="start">ROCKER_X</text>
+<line x1="1012" y1="372" x2="1046" y2="372" stroke="#ff7ab6" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="387" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="402" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.16</text>
+<text x="624" y="402" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 10</text>
+<text x="720" y="402" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#bc8cff" font-weight="600" text-anchor="start">CS_CC1101</text>
+<line x1="1012" y1="398" x2="1046" y2="398" stroke="#bc8cff" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="428" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.17</text>
+<text x="624" y="428" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 11</text>
+<text x="720" y="428" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#3fb950" font-weight="600" text-anchor="start">SPI_MOSI +3</text>
+<line x1="1012" y1="424" x2="1046" y2="424" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="439" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="454" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.18</text>
+<text x="624" y="454" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 12</text>
+<text x="720" y="454" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#3fb950" font-weight="600" text-anchor="start">SPI_SCK +3</text>
+<line x1="1012" y1="450" x2="1046" y2="450" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="480" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.19</text>
+<text x="624" y="480" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 13</text>
+<text x="720" y="480" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#3fb950" font-weight="600" text-anchor="start">SPI_MISO +3</text>
+<line x1="1012" y1="476" x2="1046" y2="476" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="491" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="506" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.20</text>
+<text x="624" y="506" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 14</text>
+<text x="720" y="506" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#bc8cff" font-weight="600" text-anchor="start">CS_LORA</text>
+<line x1="1012" y1="502" x2="1046" y2="502" stroke="#bc8cff" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="532" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.8</text>
+<text x="624" y="532" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 15</text>
+<text x="720" y="532" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#bc8cff" font-weight="600" text-anchor="start">CS_TFT</text>
+<line x1="1012" y1="528" x2="1046" y2="528" stroke="#bc8cff" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="543" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="558" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.9</text>
+<text x="624" y="558" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 16</text>
+<text x="720" y="558" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">TFT_DC</text>
+<line x1="1012" y1="554" x2="1046" y2="554" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="584" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.10</text>
+<text x="624" y="584" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 17</text>
+<text x="720" y="584" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">BTN_PREV</text>
+<line x1="1012" y1="580" x2="1046" y2="580" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="595" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="610" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J1.11</text>
+<text x="624" y="610" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 18</text>
+<text x="720" y="610" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#4aa3ff" font-weight="600" text-anchor="start">I2C_SCL +1</text>
+<line x1="1012" y1="606" x2="1046" y2="606" stroke="#4aa3ff" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="636" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.18</text>
+<text x="624" y="636" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 21</text>
+<text x="720" y="636" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">CC1101_GDO0</text>
+<line x1="1012" y1="632" x2="1046" y2="632" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="647" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="662" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.10</text>
+<text x="624" y="662" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 38</text>
+<text x="720" y="662" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">BTN_UP</text>
+<line x1="1012" y1="658" x2="1046" y2="658" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="688" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.9</text>
+<text x="624" y="688" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 39</text>
+<text x="720" y="688" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">BTN_DOWN</text>
+<line x1="1012" y1="684" x2="1046" y2="684" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="699" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="714" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.8</text>
+<text x="624" y="714" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 40</text>
+<text x="720" y="714" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">IR_RX</text>
+<line x1="1012" y1="710" x2="1046" y2="710" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="740" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.7</text>
+<text x="624" y="740" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 41</text>
+<text x="720" y="740" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">BTN_SEL</text>
+<line x1="1012" y1="736" x2="1046" y2="736" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="751" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="766" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.6</text>
+<text x="624" y="766" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 42</text>
+<text x="720" y="766" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">BUZZER</text>
+<line x1="1012" y1="762" x2="1046" y2="762" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="792" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.2</text>
+<text x="624" y="792" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 43</text>
+<text x="720" y="792" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="600" text-anchor="start">RF315_OUT</text>
+<text x="880" y="792" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">(opt)</text>
+<line x1="1012" y1="788" x2="1046" y2="788" stroke="#8b949e" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="803" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="818" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.3</text>
+<text x="624" y="818" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 44</text>
+<text x="720" y="818" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">RDM_RX</text>
+<line x1="1012" y1="814" x2="1046" y2="814" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<text x="570" y="844" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.17</text>
+<text x="624" y="844" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 47</text>
+<text x="720" y="844" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#bc8cff" font-weight="600" text-anchor="start">CS_NRF24</text>
+<line x1="1012" y1="840" x2="1046" y2="840" stroke="#bc8cff" stroke-width="2" stroke-linecap="round"/>
+<rect x="560" y="855" width="450" height="26" fill="#1c2128" rx="4"/>
+<text x="570" y="870" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#8b949e" font-weight="700" text-anchor="start">J3.16</text>
+<text x="624" y="870" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 48</text>
+<text x="720" y="870" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="11" fill="#e3b341" font-weight="600" text-anchor="start">NRF24_CE</text>
+<line x1="1012" y1="866" x2="1046" y2="866" stroke="#e3b341" stroke-width="2" stroke-linecap="round"/>
+<text x="566" y="946" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#ff5c5c" font-weight="600" text-anchor="start">FORBIDDEN: 35/36/37 (PSRAM) · 19/20 (USB) · 45 (VDD_SPI strap) · 0 (BOOT)</text>
+<text x="566" y="964" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#8b949e" font-weight="400" text-anchor="start">3V3 pad = OUTPUT. Load ko MT3608+AMS1117 se hi power do.</text>
+<rect x="1360" y="120" width="380" height="196" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="1688" y="126" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="1711" y="139" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1372" y="140" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">2.8" TFT ST7789 240×320</text>
+<text x="1372" y="154" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">Robu R260027 · V1.2 · SPI 4-wire</text>
+<text x="1374" y="172" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VCC</text>
+<text x="1476" y="172" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="600" text-anchor="start">3V3</text>
+<text x="1374" y="191" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<text x="1476" y="191" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="1374" y="210" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">CS</text>
+<text x="1476" y="210" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#bc8cff" font-weight="600" text-anchor="start">GPIO 15</text>
+<text x="1374" y="229" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">DC</text>
+<text x="1476" y="229" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">GPIO 16</text>
+<text x="1374" y="248" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SDI</text>
+<text x="1476" y="248" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 11 MOSI</text>
+<text x="1374" y="267" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SCK</text>
+<text x="1476" y="267" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 12</text>
+<text x="1374" y="286" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SDO</text>
+<text x="1476" y="286" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 13 MISO</text>
+<text x="1374" y="305" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">RST / BL</text>
+<text x="1476" y="305" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">tied 3V3 (no GPIO)</text>
+<rect x="1360" y="334" width="380" height="196" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="1688" y="340" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="1711" y="353" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1372" y="354" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">CC1101 433 MHz SMA</text>
+<text x="1372" y="368" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">FlyRobo 1993 · GDO2 not connected</text>
+<text x="1374" y="386" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VCC</text>
+<text x="1476" y="386" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="600" text-anchor="start">3V3</text>
+<text x="1374" y="405" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<text x="1476" y="405" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="1374" y="424" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">CSN</text>
+<text x="1476" y="424" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#bc8cff" font-weight="600" text-anchor="start">GPIO 10</text>
+<text x="1374" y="443" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SCK</text>
+<text x="1476" y="443" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 12</text>
+<text x="1374" y="462" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">MOSI</text>
+<text x="1476" y="462" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 11</text>
+<text x="1374" y="481" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">MISO</text>
+<text x="1476" y="481" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 13</text>
+<text x="1374" y="500" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GDO0</text>
+<text x="1476" y="500" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">GPIO 21</text>
+<text x="1374" y="519" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GDO2</text>
+<text x="1476" y="519" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">nc — spectrum only</text>
+<rect x="1360" y="548" width="380" height="196" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="1688" y="554" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="1711" y="567" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1372" y="568" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">NRF24L01+ PA+LNA SMA</text>
+<text x="1372" y="582" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">Robu 18826 · 2.4 GHz</text>
+<text x="1374" y="600" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VCC</text>
+<text x="1476" y="600" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="600" text-anchor="start">3V3 + 100µF + 0.1µF</text>
+<text x="1374" y="619" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<text x="1476" y="619" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="1374" y="638" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">CSN</text>
+<text x="1476" y="638" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#bc8cff" font-weight="600" text-anchor="start">GPIO 47</text>
+<text x="1374" y="657" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">CE</text>
+<text x="1476" y="657" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">GPIO 48</text>
+<text x="1374" y="676" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SCK</text>
+<text x="1476" y="676" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 12</text>
+<text x="1374" y="695" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">MOSI</text>
+<text x="1476" y="695" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 11</text>
+<text x="1374" y="714" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">MISO</text>
+<text x="1476" y="714" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 13</text>
+<text x="1374" y="733" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">IRQ</text>
+<text x="1476" y="733" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">nc — polling</text>
+<rect x="1360" y="744" width="380" height="215" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="1688" y="750" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="1711" y="763" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1372" y="764" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">LoRa SX1278 433 MHz</text>
+<text x="1372" y="778" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">FlyRobo 847 · DIO0 required</text>
+<text x="1374" y="796" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">3.3V</text>
+<text x="1476" y="796" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="600" text-anchor="start">3V3</text>
+<text x="1374" y="815" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<text x="1476" y="815" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="1374" y="834" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">NSS</text>
+<text x="1476" y="834" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#bc8cff" font-weight="600" text-anchor="start">GPIO 14</text>
+<text x="1374" y="853" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SCK</text>
+<text x="1476" y="853" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 12</text>
+<text x="1374" y="872" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">MOSI</text>
+<text x="1476" y="872" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 11</text>
+<text x="1374" y="891" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">MISO</text>
+<text x="1476" y="891" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#3fb950" font-weight="600" text-anchor="start">GPIO 13</text>
+<text x="1374" y="910" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">DIO0</text>
+<text x="1476" y="910" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">GPIO 6  (IRQ)</text>
+<text x="1374" y="929" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">RST</text>
+<text x="1476" y="929" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">tied 3V3</text>
+<text x="1374" y="948" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">ANT</text>
+<text x="1476" y="948" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">SMA whip, case ke bahar</text>
+<rect x="1360" y="977" width="380" height="158" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="1688" y="983" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="1711" y="996" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1372" y="997" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">PN532 NFC 13.56 MHz</text>
+<text x="1372" y="1011" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">I2C mode (DIP switch)</text>
+<text x="1374" y="1029" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">3.3V</text>
+<text x="1476" y="1029" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="600" text-anchor="start">3V3 — 5V NAHI!</text>
+<text x="1374" y="1048" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<text x="1476" y="1048" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="1374" y="1067" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SDA</text>
+<text x="1476" y="1067" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#4aa3ff" font-weight="600" text-anchor="start">GPIO 8</text>
+<text x="1374" y="1086" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SCL</text>
+<text x="1476" y="1086" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#4aa3ff" font-weight="600" text-anchor="start">GPIO 18</text>
+<text x="1374" y="1105" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">RSTO</text>
+<text x="1476" y="1105" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">nc — polling</text>
+<text x="1374" y="1124" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">IRQ</text>
+<text x="1476" y="1124" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">nc</text>
+<rect x="1360" y="1153" width="380" height="120" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="1688" y="1159" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="1711" y="1172" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1372" y="1173" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">Si5351A clock gen</text>
+<text x="1372" y="1187" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">Robu R196228 · I2C 0x60</text>
+<text x="1374" y="1205" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VIN</text>
+<text x="1476" y="1205" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="600" text-anchor="start">3V3</text>
+<text x="1374" y="1224" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<text x="1476" y="1224" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="1374" y="1243" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SDA</text>
+<text x="1476" y="1243" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#4aa3ff" font-weight="600" text-anchor="start">GPIO 8</text>
+<text x="1374" y="1262" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SCL</text>
+<text x="1476" y="1262" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#4aa3ff" font-weight="600" text-anchor="start">GPIO 18</text>
+<rect x="1360" y="1291" width="380" height="101" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="1688" y="1297" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="1711" y="1310" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1372" y="1311" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">DS18B20 1-Wire probe</text>
+<text x="1372" y="1325" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">4.7k pull-up MUST</text>
+<text x="1374" y="1343" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VDD</text>
+<text x="1476" y="1343" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="600" text-anchor="start">3V3</text>
+<text x="1374" y="1362" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<text x="1476" y="1362" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="1374" y="1381" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">DQ</text>
+<text x="1476" y="1381" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">GPIO 2  + 4.7k→3V3</text>
+<text x="40" y="484" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="14" fill="#e6edf3" font-weight="700" text-anchor="start">③ 5V MODULES  (sab par DIVIDER ya TRANSISTOR)</text>
+<rect x="40" y="492" width="470" height="120" rx="8" fill="#161b22" stroke="#ff5c5c" stroke-width="1.8"/>
+<rect x="458" y="498" width="46" height="18" rx="4" fill="#0d1117" stroke="#ff5c5c" stroke-width="1.2"/>
+<text x="481" y="511" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff5c5c" font-weight="700" text-anchor="middle">5V</text>
+<text x="52" y="512" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">RDM6300 125 kHz RFID</text>
+<text x="52" y="526" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">FlyRobo · 5V module</text>
+<text x="54" y="544" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">5V</text>
+<text x="156" y="544" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff5c5c" font-weight="600" text-anchor="start">5V rail</text>
+<text x="54" y="563" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<text x="156" y="563" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="54" y="582" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">TX</text>
+<text x="156" y="582" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff5c5c" font-weight="600" text-anchor="start">→ 10k/20k → GPIO 44</text>
+<text x="54" y="601" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">ANT</text>
+<text x="156" y="601" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">coil, metal se door</text>
+<rect x="40" y="628" width="470" height="120" rx="8" fill="#161b22" stroke="#ff5c5c" stroke-width="1.8"/>
+<rect x="458" y="634" width="46" height="18" rx="4" fill="#0d1117" stroke="#ff5c5c" stroke-width="1.2"/>
+<text x="481" y="647" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff5c5c" font-weight="700" text-anchor="middle">5V</text>
+<text x="52" y="648" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">315 MHz RX</text>
+<text x="52" y="662" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">FlyRobo kit 1103 · OPTIONAL</text>
+<text x="54" y="680" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VCC</text>
+<text x="156" y="680" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff5c5c" font-weight="600" text-anchor="start">5V rail</text>
+<text x="54" y="699" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<text x="156" y="699" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="54" y="718" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">DATA</text>
+<text x="156" y="718" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff5c5c" font-weight="600" text-anchor="start">→ 10k/20k → GPIO 43</text>
+<text x="54" y="737" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">ANT</text>
+<text x="156" y="737" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">17 cm wire</text>
+<rect x="40" y="764" width="470" height="139" rx="8" fill="#161b22" stroke="#ff5c5c" stroke-width="1.8"/>
+<rect x="458" y="770" width="46" height="18" rx="4" fill="#0d1117" stroke="#ff5c5c" stroke-width="1.2"/>
+<text x="481" y="783" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff5c5c" font-weight="700" text-anchor="middle">5V</text>
+<text x="52" y="784" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">Passive buzzer + 2N2222</text>
+<text x="52" y="798" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">Robu 45 (5 pcs)</text>
+<text x="54" y="816" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">BUZZER +</text>
+<text x="156" y="816" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff5c5c" font-weight="600" text-anchor="start">5V rail</text>
+<text x="54" y="835" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">BUZZER −</text>
+<text x="156" y="835" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">2N2222 collector</text>
+<text x="54" y="854" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">2N2222 base</text>
+<text x="156" y="854" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">← 1k ← GPIO 42</text>
+<text x="54" y="873" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">2N2222 emitter</text>
+<text x="156" y="873" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="54" y="892" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">base pull-down</text>
+<text x="156" y="892" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">10k → GND</text>
+<rect x="40" y="919" width="470" height="139" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="458" y="925" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="481" y="938" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="52" y="939" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">IR LED + VS1838B</text>
+<text x="52" y="953" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">Robu kit 69</text>
+<text x="54" y="971" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">IR LED anode</text>
+<text x="156" y="971" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="600" text-anchor="start">3.3V via 100R</text>
+<text x="54" y="990" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">IR LED cathode</text>
+<text x="156" y="990" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">→ GPIO 1</text>
+<text x="54" y="1009" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VS1838B VCC</text>
+<text x="156" y="1009" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="600" text-anchor="start">3V3</text>
+<text x="54" y="1028" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VS1838B OUT</text>
+<text x="156" y="1028" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">→ GPIO 40</text>
+<text x="54" y="1047" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VS1838B GND</text>
+<text x="156" y="1047" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="40" y="1070" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="14" fill="#e6edf3" font-weight="700" text-anchor="start">④ ANALOG + BUTTONS  (ADC1 only — Wi-Fi safe)</text>
+<rect x="40" y="1080" width="470" height="120" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="458" y="1086" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="481" y="1099" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="52" y="1100" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">Battery divider 100k/100k</text>
+<text x="52" y="1114" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">18650 cell → GPIO 4 (ADC1_CH3) · ×2.0</text>
+<text x="54" y="1132" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">cell +</text>
+<text x="156" y="1132" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff7ab6" font-weight="600" text-anchor="start">→ 100k → node</text>
+<text x="54" y="1151" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">node</text>
+<text x="156" y="1151" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff7ab6" font-weight="600" text-anchor="start">→ GPIO 4</text>
+<text x="54" y="1170" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">node → GND</text>
+<text x="156" y="1170" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">100k</text>
+<text x="54" y="1189" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">4.20V → 2.10V</text>
+<text x="156" y="1189" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#8b949e" font-weight="600" text-anchor="start">divider half</text>
+<rect x="40" y="1214" width="470" height="139" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="458" y="1220" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="481" y="1233" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="52" y="1234" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">5D Rocker joystick</text>
+<text x="52" y="1248" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">analog mode = 2 GPIO + press</text>
+<text x="54" y="1266" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VCC</text>
+<text x="156" y="1266" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="600" text-anchor="start">3V3</text>
+<text x="54" y="1285" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">GND</text>
+<text x="156" y="1285" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">GND</text>
+<text x="54" y="1304" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VRx</text>
+<text x="156" y="1304" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff7ab6" font-weight="600" text-anchor="start">→ GPIO 9  (ADC1_CH8)</text>
+<text x="54" y="1323" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">VRy</text>
+<text x="156" y="1323" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ff7ab6" font-weight="600" text-anchor="start">→ GPIO 5  (ADC1_CH4)</text>
+<text x="54" y="1342" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SW</text>
+<text x="156" y="1342" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#6e7681" font-weight="600" text-anchor="start">→ GND  (press = LOW)</text>
+<rect x="40" y="1367" width="470" height="139" rx="8" fill="#161b22" stroke="#ffa34d" stroke-width="1.8"/>
+<rect x="458" y="1373" width="46" height="18" rx="4" fill="#0d1117" stroke="#ffa34d" stroke-width="1.2"/>
+<text x="481" y="1386" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#ffa34d" font-weight="700" text-anchor="middle">3V3</text>
+<text x="52" y="1387" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="13" fill="#e6edf3" font-weight="700" text-anchor="start">5 × tactile buttons</text>
+<text x="52" y="1401" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="9" fill="#8b949e" font-weight="400" text-anchor="start">ek side GND, doosri GPIO · internal pull-up</text>
+<text x="54" y="1419" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">PREV</text>
+<text x="156" y="1419" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">GPIO 17</text>
+<text x="54" y="1438" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">NEXT</text>
+<text x="156" y="1438" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">GPIO 7</text>
+<text x="54" y="1457" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">UP</text>
+<text x="156" y="1457" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">GPIO 38</text>
+<text x="54" y="1476" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">DOWN</text>
+<text x="156" y="1476" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">GPIO 39</text>
+<text x="54" y="1495" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10" fill="#8b949e" font-weight="400" text-anchor="start">SEL</text>
+<text x="156" y="1495" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="10" fill="#e3b341" font-weight="600" text-anchor="start">GPIO 41</text>
+<rect x="550" y="1012" width="780" height="150" rx="8" fill="#161b22" stroke="#ff5c5c" stroke-width="1.8"/>
+<text x="566" y="1036" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="14" fill="#ff5c5c" font-weight="700" text-anchor="start">⑤ 5V → 3.3V DIVIDERS — ye DO banana hai (ESP32 bachane ke liye)</text>
+<text x="566" y="1068" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">RDM6300 TX -&gt; GPIO 44</text>
+<text x="566" y="1086" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#8b949e" font-weight="400" text-anchor="start">R1 = 10k (series)  ·  R2 = 20k (to GND)  ·  5 x 20/30 = 3.33 V</text>
+<line x1="1030" y1="1064" x2="1070" y2="1064" stroke="#ff5c5c" stroke-width="2" stroke-linecap="round"/>
+<rect x="1070" y="1057" width="46" height="14" fill="#0d1117" stroke="#e3b341" stroke-width="1.4"/>
+<text x="1093" y="1067" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="9" fill="#e3b341" font-weight="700" text-anchor="middle">10k</text>
+<line x1="1116" y1="1064" x2="1180" y2="1064" stroke="#ffa34d" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1148" cy="1064" r="3.2" fill="#e6edf3"/>
+<line x1="1148" y1="1064" x2="1148" y2="1084" stroke="#6e7681" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="1126" y="1084" width="46" height="14" fill="#0d1117" stroke="#6e7681" stroke-width="1.4"/>
+<text x="1149" y="1095" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="9" fill="#6e7681" font-weight="700" text-anchor="middle">20k</text>
+<line x1="1148" y1="1098" x2="1148" y2="1106" stroke="#6e7681" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="1180" cy="1064" r="3.2" fill="#e6edf3"/>
+<text x="1186" y="1068" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="9" fill="#ffa34d" font-weight="700" text-anchor="start">3.3V→ESP32</text>
+<text x="566" y="1114" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="12" fill="#e6edf3" font-weight="700" text-anchor="start">315 RX DATA -&gt; GPIO 43</text>
+<text x="566" y="1132" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#8b949e" font-weight="400" text-anchor="start">R1 = 10k (series)  ·  R2 = 20k (to GND)  ·  5 x 20/30 = 3.33 V</text>
+<line x1="1030" y1="1110" x2="1070" y2="1110" stroke="#ff5c5c" stroke-width="2" stroke-linecap="round"/>
+<rect x="1070" y="1103" width="46" height="14" fill="#0d1117" stroke="#e3b341" stroke-width="1.4"/>
+<text x="1093" y="1113" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="9" fill="#e3b341" font-weight="700" text-anchor="middle">10k</text>
+<line x1="1116" y1="1110" x2="1180" y2="1110" stroke="#ffa34d" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1148" cy="1110" r="3.2" fill="#e6edf3"/>
+<line x1="1148" y1="1110" x2="1148" y2="1130" stroke="#6e7681" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="1126" y="1130" width="46" height="14" fill="#0d1117" stroke="#6e7681" stroke-width="1.4"/>
+<text x="1149" y="1141" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="9" fill="#6e7681" font-weight="700" text-anchor="middle">20k</text>
+<line x1="1148" y1="1144" x2="1148" y2="1152" stroke="#6e7681" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="1180" cy="1110" r="3.2" fill="#e6edf3"/>
+<text x="1186" y="1114" font-family="'DejaVu Sans Mono',ui-monospace,Menlo,monospace" font-size="9" fill="#ffa34d" font-weight="700" text-anchor="start">3.3V→ESP32</text>
+<rect x="1360" y="1300" width="380" height="240" rx="8" fill="#1c1207" stroke="#b8860b" stroke-width="2"/>
+<text x="1376" y="1326" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="15" fill="#ffd166" font-weight="700" text-anchor="start">⑥ KABHI NA KARO</text>
+<text x="1380" y="1348" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.5" fill="#f0d9a0" font-weight="400" text-anchor="start">• GPIO 35/36/37 → PSRAM. Chhua to crash.</text>
+<text x="1380" y="1368" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.5" fill="#f0d9a0" font-weight="400" text-anchor="start">• GPIO 19/20 → native USB.</text>
+<text x="1380" y="1388" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.5" fill="#f0d9a0" font-weight="400" text-anchor="start">• GPIO 45 → strap. HIGH = board boot nahi hoga.</text>
+<text x="1380" y="1408" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.5" fill="#f0d9a0" font-weight="400" text-anchor="start">• GPIO 0 → onboard BOOT button.</text>
+<text x="1380" y="1428" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.5" fill="#f0d9a0" font-weight="400" text-anchor="start">• PN532 VCC par 5V → NFC chip jal jayega.</text>
+<text x="1380" y="1448" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.5" fill="#f0d9a0" font-weight="400" text-anchor="start">• NRF24 VCC par 5V → module jal jayega.</text>
+<text x="1380" y="1468" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.5" fill="#f0d9a0" font-weight="400" text-anchor="start">• 5V signal bina divider → ESP32 pin jal jayega.</text>
+<text x="1380" y="1488" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.5" fill="#f0d9a0" font-weight="400" text-anchor="start">• MT3608 ko 3.3V par set → ESP32 boot loop.</text>
+<text x="1380" y="1508" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.5" fill="#f0d9a0" font-weight="400" text-anchor="start">• SPI par do CS ek saath LOW → bus clash.</text>
+<text x="1380" y="1528" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="10.5" fill="#f0d9a0" font-weight="400" text-anchor="start">• Battery polarity ulti → TP4056 + MT3608 jal jayega.</text>
+<text x="40" y="1582" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#8b949e" font-weight="400" text-anchor="start">VAJRA wiring v3  ·  netlist.py se generated  ·  validate_netlist.py = 0 errors  ·  har GPIO ka owner verified  ·  header positions = Espressif DevKitC-1 v1.1</text>
+</svg>

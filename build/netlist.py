@@ -1,0 +1,155 @@
+"""
+VAJRA — FINAL NETLIST v3  (validator-clean, header-verified)
+
+Board: ESP32-S3-DevKitC-1 v1.1 (N16R8) — Robu R263505
+
+HARD RULES (validator inhe enforce karta hai):
+  * GPIO45 KABHI NAHI  -> strap VDD_SPI 1.8V, board boot hi nahi hoga
+  * GPIO35/36/37 KABHI NAHI -> octal PSRAM (N16R8)
+  * GPIO19/20 chhode -> native USB
+  * GPIO0 chhoda -> onboard BOOT button already hai
+  * Analog SIRF ADC1 (GPIO1-10) par -> Wi-Fi ON hone par bhi chalta hai
+  * Har 5V signal par divider -> ESP32 pin 3.3V max
+
+PIN COUNT: 27 safe GPIO available, 27 used -> ZERO spare.
+Trade-off table end mein hai.
+"""
+
+# ---------------------------------------------------------------- HEADER MAP
+J1 = ["3V3","3V3","RST","4","5","6","7","15","16","17","18","8","3","46",
+      "9","10","11","12","13","14","5V","GND"]
+J3 = ["GND","43","44","1","2","42","41","40","39","38","37","36","35","0",
+      "45","48","47","21","20","19","GND","GND"]
+
+def header_pos(gpio):
+    """Return 'J1.5' style physical header position for a GPIO number."""
+    for side, lst in (("J1", J1), ("J3", J3)):
+        if str(gpio) in lst:
+            return f"{side}.{lst.index(str(gpio)) + 1}"
+    return None
+
+STRAPPING  = {0, 3, 45, 46}
+MEMORY     = {35, 36, 37}
+NATIVE_USB = {19, 20}
+ONBOARD    = {0}
+ADC1       = set(range(1, 11))
+ADC2       = set(range(11, 21))
+NO_ADC     = set(range(21, 49)) - MEMORY
+FORBIDDEN  = MEMORY | NATIVE_USB | {45, 0}
+
+# ================================================================ PINS
+# (GPIO, net, module, module_pin, how, optional?)
+PINS = [
+ # ---------------- I2C: 2 wires, 3 devices ----------------
+ (8,  "I2C_SDA",    "PN532",   "SDA",  "4.7k pull-up to 3V3", False),
+ (8,  "I2C_SDA",    "SI5351",  "SDA",  "", False),
+ (18, "I2C_SCL",    "PN532",   "SCL",  "4.7k pull-up to 3V3", False),
+ (18, "I2C_SCL",    "SI5351",  "SCL",  "", False),
+
+ # ---------------- SPI: 3 wires, 4 devices + TFT ----------------
+ (12, "SPI_SCK",    "TFT",     "SCK",  "", False),
+ (12, "SPI_SCK",    "CC1101",  "SCK",  "", False),
+ (12, "SPI_SCK",    "NRF24",   "SCK",  "", False),
+ (12, "SPI_SCK",    "LORA",    "SCK",  "", False),
+ (13, "SPI_MISO",   "TFT",     "SDO",  "", False),
+ (13, "SPI_MISO",   "CC1101",  "MISO", "", False),
+ (13, "SPI_MISO",   "NRF24",   "MISO", "", False),
+ (13, "SPI_MISO",   "LORA",    "MISO", "", False),
+ (11, "SPI_MOSI",   "TFT",     "SDI",  "", False),
+ (11, "SPI_MOSI",   "CC1101",  "MOSI", "", False),
+ (11, "SPI_MOSI",   "NRF24",   "MOSI", "", False),
+ (11, "SPI_MOSI",   "LORA",    "MOSI", "", False),
+
+ # ---------------- chip selects (ek waqt par ek hi LOW) ----------------
+ (15, "CS_TFT",     "TFT",     "CS",   "40 MHz", False),
+ (10, "CS_CC1101",  "CC1101",  "CSN",  "", False),
+ (47, "CS_NRF24",   "NRF24",   "CSN",  "", False),
+ (14, "CS_LORA",    "LORA",    "NSS",  "", False),
+
+ # ---------------- radio control ----------------
+ (21, "CC1101_GDO0","CC1101",  "GDO0", "packet IRQ", False),
+ (48, "NRF24_CE",   "NRF24",   "CE",   "", False),
+ (6,  "LORA_DIO0",  "LORA",    "DIO0", "IRQ - code ke bina LoRa start nahi hota", False),
+
+ # ---------------- display ----------------
+ (16, "TFT_DC",     "TFT",     "DC",   "", False),
+
+ # ---------------- 5V UART + divider ----------------
+ (44, "RDM_RX",     "RDM6300", "TX",   "10k/20k divider MUST", False),
+
+ # ---------------- 1-Wire ----------------
+ (2,  "ONEWIRE",    "DS18B20", "DQ",   "4.7k pull-up to 3V3", False),
+
+ # ---------------- IR ----------------
+ (40, "IR_RX",      "IRRX",    "OUT",  "38 kHz demod", False),
+ (1,  "IR_TX",      "IRTX",    "ANODE","100R series", False),
+
+ # ---------------- buzzer through transistor ----------------
+ (42, "BUZZER",     "BUZZER",  "BASE", "1k -> 2N2222 base, 10k pulldown", False),
+
+ # ---------------- 315 MHz RX (optional) ----------------
+ (43, "RF315_OUT",  "RF315",   "DATA", "10k/20k divider", True),
+]
+
+# ================================================================ ANALOG (ADC1 only)
+ADC = [
+ ("ADC_BATT", 4, "18650 divider 100k/100k", "ADC1_CH3, x2.0 multiplier"),
+ ("ROCKER_Y", 5, "5D rocker VRy",           "ADC1_CH4"),
+ ("ROCKER_X", 9, "5D rocker VRx",           "ADC1_CH8"),
+]
+
+# ================================================================ BUTTONS
+# tactile: ek side GND, doosri side GPIO. Internal pull-up, active LOW.
+BUTTONS = [
+ (17, "BTN_PREV"),   # PN532 RST iska pin le raha hai
+ (7,  "BTN_NEXT"),   # LoRa RST iska pin le raha hai
+ (38, "BTN_UP"),
+ (39, "BTN_DOWN"),
+ (41, "BTN_SEL"),
+]
+
+# ================================================================ TIED (GPIO kharch nahi)
+TIED = [
+ ("TFT",   "RST",  "3V3",             "panel ke apne pad par tied"),
+ ("TFT",   "BL",   "3V3",             "backlight always ON (PWM nahi)"),
+ ("PN532", "RSTO", "NOT CONNECTED",   "I2C polling mode - reset ki zarurat nahi"),
+ ("LORA",  "RST",  "3V3",             "RadioLib reset skip karega (rst=-1)"),
+ ("CC1101","GDO2", "NOT CONNECTED",   "jaan bujh kar - spectrum ka hardware counter band"),
+ ("NRF24", "IRQ",  "NOT CONNECTED",   "polling"),
+ ("LORA",  "DIO1..3","NOT CONNECTED", "sirf DIO0 chahiye"),
+]
+
+# ================================================================ POWER
+RAILS = [
+ ("3V3", ["ESP32.3V3","TFT.VCC","CC1101.VCC","NRF24.VCC","LORA.3V3",
+          "PN532.3V3","SI5351.VIN","DS18B20.VDD","IRRX.VCC"], 1.15),
+ ("5V",  ["ESP32.5V","RDM6300.5V","RF315.VCC","BUZZER.VCC"], 0.35),
+]
+
+POWER_TREE = [
+ ("18650 +",       "TP4056 B+",   "20AWG", "battery holder se"),
+ ("TP4056 OUT+",   "SWITCH IN",   "20AWG", "slide switch"),
+ ("SWITCH OUT",    "MT3608 VIN+", "20AWG", ""),
+ ("MT3608 VOUT+",  "5V RAIL",     "20AWG", "**5.0V set karo — 3.3V NAHI**"),
+ ("5V RAIL",       "AMS1117 IN",  "22AWG", "LDO input"),
+ ("AMS1117 OUT",   "3V3 RAIL",    "22AWG", "22uF output cap"),
+ ("5V RAIL",       "ESP32 5V",    "22AWG", "MT3608 se — USB se NAHI"),
+ ("TP4056 OUT-",   "MT3608 VIN-", "20AWG", "ground chain start"),
+ ("MT3608 VOUT-",  "GND RAIL",    "20AWG", ""),
+ ("AMS1117 GND",   "GND RAIL",    "22AWG", ""),
+]
+
+DIVIDERS = [
+ ("RDM6300 TX -> GPIO 44", "R1 = 10k (series)", "R2 = 20k (to GND)", "5 x 20/30 = 3.33 V"),
+ ("315 RX DATA -> GPIO 43","R1 = 10k (series)", "R2 = 20k (to GND)", "5 x 20/30 = 3.33 V"),
+]
+
+# ================================================================ TRADE-OFFS
+TRADEOFFS = [
+ ("Vibration motor",   "NAHI laga sakte", "ek bhi GPIO spare nahi bacha"),
+ ("PN532 RSTO",        "tied / not connected", "GPIO 17 button ko diya"),
+ ("LoRa RST",          "3V3 par tied", "GPIO 7 button ko diya; RadioLib rst=-1"),
+ ("Rocker",            "analog mode, 2 pins (4,5) + press GND", "digital mode ke liye 5 pin nahi hain"),
+ ("Full 5 buttons",    "mil gaye", "firmware ko 5 chahiye"),
+ ("315 MHz RX",        "laga sakte hain (GPIO 43)", "optional, 1 pin"),
+]
