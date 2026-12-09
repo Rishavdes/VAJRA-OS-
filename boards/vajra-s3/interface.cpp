@@ -67,11 +67,15 @@
 //    decoder, record, replay and brute-force path keeps working - only the
 //    spectrum screen loses its hardware counter.
 //
-//  NOTE 2 - there is no microSD on this board.
-//    The EdgeHax S3-PRO had a soldered slot on fixed GPIOs; the plain
-//    DevKitC-1 does not. USE_SD_MMC is therefore off in vajra-s3.ini, and the
-//    six GPIOs the old board spent there are now real signal pins. Nothing in
-//    this file touches SDMMC.
+//  NOTE 2 - the microSD slot exists, but is left disabled.
+//    EdgeHax's pinout PDF confirms a microSD slot on this board. It does NOT
+//    say which GPIOs it uses, and both known mappings collide with the radios:
+//    the edgehax-style one needs GPIO 12/11/13 (our shared SPI bus) plus 10, 9
+//    and 14; the keyestudio-style one needs 39/38/40 (buttons + IR).
+//    ESP32-S3's SDMMC peripheral only reaches GPIO 33-48 through IOMUX, and
+//    that whole range is PSRAM, UART0, strapping pins or already spoken for.
+//    So USE_SD_MMC stays off and this file never touches SDMMC.
+//    To find the real mapping, run build/sd_scan/sd_scan.ino.
 // =====================================================================================
 
 // -------------------------------------------------------------------------------------

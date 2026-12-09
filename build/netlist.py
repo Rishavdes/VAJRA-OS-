@@ -153,3 +153,59 @@ TRADEOFFS = [
  ("Full 5 buttons",    "mil gaye", "firmware ko 5 chahiye"),
  ("315 MHz RX",        "laga sakte hain (GPIO 43)", "optional, 1 pin"),
 ]
+
+# ================================================================ SD CARD — board par HAI
+# EdgeHax S3-PRO pinout PDF: "microSD Card Slot on-board, upto 64GB (Class 10)"
+# Par kaunse GPIO par soldered hai, public pinout mein nahi likha.
+#
+# Do hi mapping possible hai:
+#   (A) edgehax-style  : CLK 12 / CMD 11 / D0 13 / D3 10 / D1 9 / D2 14
+#   (B) keyestudio style: CLK 39 / CMD 38 / D0 40
+#
+# ESP32-S3 par SDMMC sirf GPIO 33-48 par IOMUX karta hai. Wo range ya to
+# PSRAM (35-37) hai, UART0 (43/44) hai, strap (45/46) hai, ya hamare devices
+# ne le li hai. Isliye dono mapping radio bus se takrati hai.
+
+SD_CARD = {
+ "present": True,
+ "source": "EdgeHax ESP32-S3-WROOM-N16R8-Pinout.pdf — STORAGE: microSD Card Slot on-board",
+ "unknown": "actual GPIO mapping public pinout mein nahi hai",
+ "candidate_maps": {
+   "A_edgehax": {"CLK": 12, "CMD": 11, "D0": 13, "D3": 10, "D1": 9, "D2": 14},
+   "B_keyestudio": {"CLK": 39, "CMD": 38, "D0": 40},
+ },
+}
+
+SD_DECISION = {
+ "choice": "USE_SD = OFF (SD slot khaali rahega)",
+ "cost": "mehnga — poori device",
+ "if_on_lose": ["TFT display", "CC1101 433 MHz", "NRF24 2.4 GHz",
+                "LoRa 433 MHz", "315 MHz RX", "DS18B20 1-Wire",
+                "Si5351", "IR receiver", "2 buttons"],
+ "why": ("SD ka CLK/CMD/D0 = GPIO 12/11/13 = hamara shared SPI bus. "
+         "Aur D3 10 = CC1101 CS, D1 9/14 = rocker X / LoRa CS. "
+         "SD on karne ka matlab poora radio + display section unplug karna."),
+ "what_you_get_instead": [
+   "USB-CDC se PC ko live data (Bruce ka serial commands)",
+   "8 MB PSRAM mein logging buffer",
+   "Baad mein SPI microSD breakout (CS ke liye ek GPIO chahiye)",
+ ],
+}
+
+SD_ALTERNATIVES = [
+ ("USB-CDC streaming", 0, "0", "PSRAM 8MB buffer", "REcommended — abhi kaam karta hai"),
+ ("SPI microSD breakout", 40, "1 GPIO (CS)", "SD card", "GPIO 43 (315 RX hatao) se"),
+ ("SD ko priority, radio drop", 0, "0 naye", "SD + TFT", "device ka 70% kaam khatam"),
+ ("PCF8574 + SPI breakout", 80, "2 I2C (shared)", "SD + 8 extra pin", "sabse flexible"),
+]
+
+SD_REINSTATE_INI = """
+; Agar SD zaroori hai (mapping A maan kar), vajra-s3.ini mein wapas:
+-D USE_SD_MMC=1
+-D BOARD_HAS_SDMMC=1
+-D SDMMC_CLK=12
+-D SDMMC_CMD=11
+-D SDMMC_D0=13
+-D SDMMC_D3=10
+; Phir TFT/CC1101/NRF24/LoRa ko SPI se hatana padega.
+"""
