@@ -1,0 +1,505 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2760" viewBox="0 0 3840 2760">
+<rect width="3840" height="2760" fill="#0a0e14"/>
+<text x="80" y="92" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="58" fill="#e6edf3" font-weight="800" text-anchor="start">VAJRA — COMPLETE WIRING MAP</text>
+<text x="80" y="142" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="22" fill="#8b98a8" font-weight="400" text-anchor="start">ESP32-S3 N16R8 (EdgeHax S3-PRO)  ·  27 GPIO used / 0 spare  ·  validate_netlist.py: 0 errors</text>
+<text x="3760" y="92" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="22" fill="#8b98a8" font-weight="400" text-anchor="end">4K  ·  v4  ·  header-verified</text>
+<line x1="80" y1="186" x2="126" y2="186" stroke="#ff5252" stroke-width="7" stroke-linecap="round"/>
+<text x="136" y="193" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="20" fill="#8b98a8" font-weight="400" text-anchor="start">5V rail</text>
+<line x1="340" y1="186" x2="386" y2="186" stroke="#ff9f43" stroke-width="7" stroke-linecap="round"/>
+<text x="396" y="193" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="20" fill="#8b98a8" font-weight="400" text-anchor="start">3V3 rail</text>
+<line x1="600" y1="186" x2="646" y2="186" stroke="#5c6a7a" stroke-width="7" stroke-linecap="round"/>
+<text x="656" y="193" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="20" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<line x1="860" y1="186" x2="906" y2="186" stroke="#3d9bff" stroke-width="7" stroke-linecap="round"/>
+<text x="916" y="193" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="20" fill="#8b98a8" font-weight="400" text-anchor="start">I2C</text>
+<line x1="1120" y1="186" x2="1166" y2="186" stroke="#43d17a" stroke-width="7" stroke-linecap="round"/>
+<text x="1176" y="193" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="20" fill="#8b98a8" font-weight="400" text-anchor="start">SPI (shared)</text>
+<line x1="1380" y1="186" x2="1426" y2="186" stroke="#b06cf5" stroke-width="7" stroke-linecap="round"/>
+<text x="1436" y="193" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="20" fill="#8b98a8" font-weight="400" text-anchor="start">chip select</text>
+<line x1="1640" y1="186" x2="1686" y2="186" stroke="#f5c542" stroke-width="7" stroke-linecap="round"/>
+<text x="1696" y="193" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="20" fill="#8b98a8" font-weight="400" text-anchor="start">GPIO signal</text>
+<line x1="1900" y1="186" x2="1946" y2="186" stroke="#ff6fb5" stroke-width="7" stroke-linecap="round"/>
+<text x="1956" y="193" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="20" fill="#8b98a8" font-weight="400" text-anchor="start">ADC (analog)</text>
+<rect x="80" y="240" width="780" height="620" rx="14" fill="#11171f" stroke="#2a3543" stroke-width="2"/>
+<text x="108" y="286" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="30" fill="#e6edf3" font-weight="800" text-anchor="start">① POWER TREE</text>
+<text x="108" y="316" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">18650 → TP4056 → switch → MT3608 (5V) → AMS1117 (3.3V)</text>
+<rect x="108" y="344" width="470" height="62" rx="10" fill="#0b1118" stroke="#ff5252" stroke-width="3"/>
+<text x="128" y="384" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="22" fill="#ff5252" font-weight="700" text-anchor="start">18650 2000mAh</text>
+<text x="596" y="384" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">3.0 – 4.2 V</text>
+<line x1="343" y1="406" x2="343" y2="428" stroke="#ff5252" stroke-width="4" stroke-linecap="round"/>
+<rect x="108" y="428" width="470" height="62" rx="10" fill="#0b1118" stroke="#ff5252" stroke-width="3"/>
+<text x="128" y="468" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="22" fill="#ff5252" font-weight="700" text-anchor="start">TP4056</text>
+<text x="596" y="468" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">charge + protection · OUT = 4.2V</text>
+<line x1="343" y1="490" x2="343" y2="512" stroke="#ff5252" stroke-width="4" stroke-linecap="round"/>
+<rect x="108" y="512" width="470" height="62" rx="10" fill="#0b1118" stroke="#ff5252" stroke-width="3"/>
+<text x="128" y="552" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="22" fill="#ff5252" font-weight="700" text-anchor="start">SLIDE SWITCH</text>
+<text x="596" y="552" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">ON / OFF</text>
+<line x1="343" y1="574" x2="343" y2="596" stroke="#ff5252" stroke-width="4" stroke-linecap="round"/>
+<rect x="108" y="596" width="470" height="62" rx="10" fill="#0b1118" stroke="#ff4d6d" stroke-width="3"/>
+<text x="128" y="636" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="22" fill="#ff4d6d" font-weight="700" text-anchor="start">MT3608 BOOST</text>
+<text x="596" y="636" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">set to 5.0 V  ← NOT 3.3 V</text>
+<line x1="343" y1="658" x2="343" y2="680" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/>
+<rect x="108" y="680" width="470" height="62" rx="10" fill="#0b1118" stroke="#ff9f43" stroke-width="3"/>
+<text x="128" y="720" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="22" fill="#ff9f43" font-weight="700" text-anchor="start">AMS1117-3.3</text>
+<text x="596" y="720" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">5V in → 3.3V out + 22µF</text>
+<line x1="586" y1="627" x2="640" y2="627" stroke="#ff5252" stroke-width="4" stroke-linecap="round"/>
+<line x1="640" y1="627" x2="640" y2="711" stroke="#ff5252" stroke-width="4" stroke-linecap="round"/>
+<circle cx="640" cy="711" r="7" fill="#ff5252"/>
+<rect x="108" y="764" width="724" height="68" rx="10" fill="#2a0d10" stroke="#ff4d6d" stroke-width="3"/>
+<text x="128" y="808" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="700" text-anchor="start">⚠  MT3608 output 5.0V par set karo — pehle bina load, multimeter se</text>
+<rect x="920" y="240" width="900" height="1230" rx="18" fill="#11171f" stroke="#2a3543" stroke-width="3"/>
+<text x="948" y="288" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="30" fill="#e6edf3" font-weight="800" text-anchor="start">② ESP32-S3 N16R8  ·  44-pin</text>
+<text x="948" y="320" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">EdgeHax S3-PRO  ·  5V pad ← MT3608  ·  all logic 3.3V</text>
+<rect x="940" y="325" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="332" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="352" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J3.4</text>
+<text x="1084" y="352" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 1</text>
+<text x="1250" y="352" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">IR_TX</text>
+<line x1="1802" y1="343" x2="1866" y2="343" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="372" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="392" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J3.5</text>
+<text x="1084" y="392" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 2</text>
+<text x="1250" y="392" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">ONEWIRE</text>
+<line x1="1802" y1="383" x2="1866" y2="383" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="405" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="412" width="112" height="28" rx="6" fill="#0b1118" stroke="#ff6fb5" stroke-width="2"/>
+<text x="1010" y="432" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff6fb5" font-weight="700" text-anchor="middle">J1.4</text>
+<text x="1084" y="432" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 4</text>
+<text x="1250" y="432" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#ff6fb5" font-weight="600" text-anchor="start">ADC_BATT</text>
+<line x1="1802" y1="423" x2="1866" y2="423" stroke="#ff6fb5" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="452" width="112" height="28" rx="6" fill="#0b1118" stroke="#ff6fb5" stroke-width="2"/>
+<text x="1010" y="472" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff6fb5" font-weight="700" text-anchor="middle">J1.5</text>
+<text x="1084" y="472" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 5</text>
+<text x="1250" y="472" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#ff6fb5" font-weight="600" text-anchor="start">ROCKER_Y</text>
+<line x1="1802" y1="463" x2="1866" y2="463" stroke="#ff6fb5" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="485" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="492" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="512" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J1.6</text>
+<text x="1084" y="512" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 6</text>
+<text x="1250" y="512" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">LORA_DIO0</text>
+<line x1="1802" y1="503" x2="1866" y2="503" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="532" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="552" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J1.7</text>
+<text x="1084" y="552" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 7</text>
+<text x="1250" y="552" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">BTN_NEXT</text>
+<line x1="1802" y1="543" x2="1866" y2="543" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="565" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="572" width="112" height="28" rx="6" fill="#0b1118" stroke="#3d9bff" stroke-width="2"/>
+<text x="1010" y="592" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#3d9bff" font-weight="700" text-anchor="middle">J1.12</text>
+<text x="1084" y="592" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 8</text>
+<text x="1250" y="592" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#3d9bff" font-weight="600" text-anchor="start">I2C_SDA  +1</text>
+<line x1="1802" y1="583" x2="1866" y2="583" stroke="#3d9bff" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="612" width="112" height="28" rx="6" fill="#0b1118" stroke="#ff6fb5" stroke-width="2"/>
+<text x="1010" y="632" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff6fb5" font-weight="700" text-anchor="middle">J1.15</text>
+<text x="1084" y="632" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 9</text>
+<text x="1250" y="632" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#ff6fb5" font-weight="600" text-anchor="start">ROCKER_X</text>
+<line x1="1802" y1="623" x2="1866" y2="623" stroke="#ff6fb5" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="645" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="652" width="112" height="28" rx="6" fill="#0b1118" stroke="#b06cf5" stroke-width="2"/>
+<text x="1010" y="672" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#b06cf5" font-weight="700" text-anchor="middle">J1.16</text>
+<text x="1084" y="672" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 10</text>
+<text x="1250" y="672" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#b06cf5" font-weight="600" text-anchor="start">CS_CC1101</text>
+<line x1="1802" y1="663" x2="1866" y2="663" stroke="#b06cf5" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="692" width="112" height="28" rx="6" fill="#0b1118" stroke="#43d17a" stroke-width="2"/>
+<text x="1010" y="712" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="700" text-anchor="middle">J1.17</text>
+<text x="1084" y="712" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 11</text>
+<text x="1250" y="712" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#43d17a" font-weight="600" text-anchor="start">SPI_MOSI  +3</text>
+<line x1="1802" y1="703" x2="1866" y2="703" stroke="#43d17a" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="725" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="732" width="112" height="28" rx="6" fill="#0b1118" stroke="#43d17a" stroke-width="2"/>
+<text x="1010" y="752" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="700" text-anchor="middle">J1.18</text>
+<text x="1084" y="752" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 12</text>
+<text x="1250" y="752" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#43d17a" font-weight="600" text-anchor="start">SPI_SCK  +3</text>
+<line x1="1802" y1="743" x2="1866" y2="743" stroke="#43d17a" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="772" width="112" height="28" rx="6" fill="#0b1118" stroke="#43d17a" stroke-width="2"/>
+<text x="1010" y="792" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="700" text-anchor="middle">J1.19</text>
+<text x="1084" y="792" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 13</text>
+<text x="1250" y="792" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#43d17a" font-weight="600" text-anchor="start">SPI_MISO  +3</text>
+<line x1="1802" y1="783" x2="1866" y2="783" stroke="#43d17a" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="805" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="812" width="112" height="28" rx="6" fill="#0b1118" stroke="#b06cf5" stroke-width="2"/>
+<text x="1010" y="832" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#b06cf5" font-weight="700" text-anchor="middle">J1.20</text>
+<text x="1084" y="832" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 14</text>
+<text x="1250" y="832" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#b06cf5" font-weight="600" text-anchor="start">CS_LORA</text>
+<line x1="1802" y1="823" x2="1866" y2="823" stroke="#b06cf5" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="852" width="112" height="28" rx="6" fill="#0b1118" stroke="#b06cf5" stroke-width="2"/>
+<text x="1010" y="872" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#b06cf5" font-weight="700" text-anchor="middle">J1.8</text>
+<text x="1084" y="872" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 15</text>
+<text x="1250" y="872" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#b06cf5" font-weight="600" text-anchor="start">CS_TFT</text>
+<line x1="1802" y1="863" x2="1866" y2="863" stroke="#b06cf5" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="885" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="892" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="912" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J1.9</text>
+<text x="1084" y="912" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 16</text>
+<text x="1250" y="912" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">TFT_DC</text>
+<line x1="1802" y1="903" x2="1866" y2="903" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="932" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="952" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J1.10</text>
+<text x="1084" y="952" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 17</text>
+<text x="1250" y="952" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">BTN_PREV</text>
+<line x1="1802" y1="943" x2="1866" y2="943" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="965" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="972" width="112" height="28" rx="6" fill="#0b1118" stroke="#3d9bff" stroke-width="2"/>
+<text x="1010" y="992" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#3d9bff" font-weight="700" text-anchor="middle">J1.11</text>
+<text x="1084" y="992" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 18</text>
+<text x="1250" y="992" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#3d9bff" font-weight="600" text-anchor="start">I2C_SCL  +1</text>
+<line x1="1802" y1="983" x2="1866" y2="983" stroke="#3d9bff" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="1012" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="1032" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J3.18</text>
+<text x="1084" y="1032" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 21</text>
+<text x="1250" y="1032" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">CC1101_GDO0</text>
+<line x1="1802" y1="1023" x2="1866" y2="1023" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="1045" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="1052" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="1072" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J3.10</text>
+<text x="1084" y="1072" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 38</text>
+<text x="1250" y="1072" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">BTN_UP</text>
+<line x1="1802" y1="1063" x2="1866" y2="1063" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="1092" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="1112" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J3.9</text>
+<text x="1084" y="1112" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 39</text>
+<text x="1250" y="1112" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">BTN_DOWN</text>
+<line x1="1802" y1="1103" x2="1866" y2="1103" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="1125" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="1132" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="1152" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J3.8</text>
+<text x="1084" y="1152" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 40</text>
+<text x="1250" y="1152" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">IR_RX</text>
+<line x1="1802" y1="1143" x2="1866" y2="1143" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="1172" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="1192" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J3.7</text>
+<text x="1084" y="1192" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 41</text>
+<text x="1250" y="1192" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">BTN_SEL</text>
+<line x1="1802" y1="1183" x2="1866" y2="1183" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="1205" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="1212" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="1232" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J3.6</text>
+<text x="1084" y="1232" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 42</text>
+<text x="1250" y="1232" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">BUZZER</text>
+<line x1="1802" y1="1223" x2="1866" y2="1223" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="1252" width="112" height="28" rx="6" fill="#0b1118" stroke="#8b98a8" stroke-width="2"/>
+<text x="1010" y="1272" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="700" text-anchor="middle">J3.2</text>
+<text x="1084" y="1272" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 43</text>
+<text x="1250" y="1272" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#8b98a8" font-weight="600" text-anchor="start">RF315_OUT</text>
+<text x="1680" y="1272" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">optional</text>
+<line x1="1802" y1="1263" x2="1866" y2="1263" stroke="#8b98a8" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="1285" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="1292" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="1312" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J3.3</text>
+<text x="1084" y="1312" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 44</text>
+<text x="1250" y="1312" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">RDM_RX</text>
+<line x1="1802" y1="1303" x2="1866" y2="1303" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="954" y="1332" width="112" height="28" rx="6" fill="#0b1118" stroke="#b06cf5" stroke-width="2"/>
+<text x="1010" y="1352" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#b06cf5" font-weight="700" text-anchor="middle">J3.17</text>
+<text x="1084" y="1352" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 47</text>
+<text x="1250" y="1352" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#b06cf5" font-weight="600" text-anchor="start">CS_NRF24</text>
+<line x1="1802" y1="1343" x2="1866" y2="1343" stroke="#b06cf5" stroke-width="4" stroke-linecap="round"/>
+<rect x="940" y="1365" width="860" height="40" fill="#0f1620" rx="7"/>
+<rect x="954" y="1372" width="112" height="28" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="1010" y="1392" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">J3.16</text>
+<text x="1084" y="1392" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">GPIO 48</text>
+<text x="1250" y="1392" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="19" fill="#f5c542" font-weight="600" text-anchor="start">NRF24_CE</text>
+<line x1="1802" y1="1383" x2="1866" y2="1383" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/>
+<rect x="948" y="1352" width="844" height="88" rx="10" fill="#2a0d10" stroke="#3a1116" stroke-width="2"/>
+<text x="968" y="1386" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="700" text-anchor="start">❌ NEVER: 35/36/37 (PSRAM) · 19/20 (USB) · 45 (VDD_SPI strap) · 0 (BOOT)</text>
+<text x="968" y="1418" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#8b98a8" font-weight="400" text-anchor="start">Analog ONLY on ADC1 = GPIO 1-10  (ADC2 dies when Wi-Fi starts)</text>
+<rect x="1900" y="240" width="940" height="419" rx="14" fill="#11171f" stroke="#ff9f43" stroke-width="3"/>
+<rect x="2736" y="256" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff9f43" stroke-width="2"/>
+<text x="2780" y="280" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff9f43" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1926" y="282" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">2.8" TFT ST7789 240×320</text>
+<text x="1926" y="312" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">Robu R260027 · V1.2 · SPI 4-wire</text>
+<rect x="1926" y="324" width="888" height="26" rx="6" fill="#2a0d10"/>
+<text x="1938" y="343" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#ff4d6d" font-weight="700" text-anchor="start">⚠ pin order verify karo — V1.2 ke 2 variants hain</text>
+<text x="1928" y="380" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VCC</text>
+<text x="2150" y="380" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff9f43" font-weight="600" text-anchor="start">3V3</text>
+<text x="1928" y="409" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<text x="2150" y="409" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="1928" y="438" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">CS</text>
+<text x="2150" y="438" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#b06cf5" font-weight="600" text-anchor="start">GPIO 15</text>
+<text x="1928" y="467" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">DC / RS</text>
+<text x="2150" y="467" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 16</text>
+<text x="1928" y="496" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SDI (MOSI)</text>
+<text x="2150" y="496" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 11</text>
+<text x="1928" y="525" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SCK</text>
+<text x="2150" y="525" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 12</text>
+<text x="1928" y="554" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SDO (MISO)</text>
+<text x="2150" y="554" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 13</text>
+<text x="1928" y="583" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">RESET</text>
+<text x="2150" y="583" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">3V3 par tied</text>
+<text x="1928" y="612" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">BL / LED</text>
+<text x="2150" y="612" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">3V3 par tied</text>
+<rect x="1900" y="689" width="940" height="383" rx="14" fill="#11171f" stroke="#ff9f43" stroke-width="3"/>
+<rect x="2736" y="705" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff9f43" stroke-width="2"/>
+<text x="2780" y="729" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff9f43" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1926" y="731" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">CC1101 433 MHz SMA</text>
+<text x="1926" y="761" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">FlyRobo SKU 1993 · antenna included</text>
+<text x="1928" y="797" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VCC</text>
+<text x="2150" y="797" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff9f43" font-weight="600" text-anchor="start">3V3</text>
+<text x="1928" y="826" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<text x="2150" y="826" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="1928" y="855" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">CSN</text>
+<text x="2150" y="855" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#b06cf5" font-weight="600" text-anchor="start">GPIO 10</text>
+<text x="1928" y="884" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SCK</text>
+<text x="2150" y="884" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 12</text>
+<text x="1928" y="913" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">MOSI</text>
+<text x="2150" y="913" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 11</text>
+<text x="1928" y="942" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">MISO</text>
+<text x="2150" y="942" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 13</text>
+<text x="1928" y="971" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GDO0</text>
+<text x="2150" y="971" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 21</text>
+<text x="1928" y="1000" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GDO2</text>
+<text x="2150" y="1000" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">nc — spectrum only</text>
+<text x="1928" y="1029" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">ANT</text>
+<text x="2150" y="1029" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">SMA stub (included)</text>
+<rect x="1900" y="1102" width="940" height="390" rx="14" fill="#11171f" stroke="#ff9f43" stroke-width="3"/>
+<rect x="2736" y="1118" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff9f43" stroke-width="2"/>
+<text x="2780" y="1142" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff9f43" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1926" y="1144" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">NRF24L01+ PA+LNA SMA</text>
+<text x="1926" y="1174" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">Robu 18826 · 2.4 GHz</text>
+<rect x="1926" y="1186" width="888" height="26" rx="6" fill="#2a0d10"/>
+<text x="1938" y="1205" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#ff4d6d" font-weight="700" text-anchor="start">⚠ 100µF + 0.1µF VCC-GND par MUST</text>
+<text x="1928" y="1242" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VCC</text>
+<text x="2150" y="1242" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff9f43" font-weight="600" text-anchor="start">3V3 + 100µF + 0.1µF</text>
+<text x="1928" y="1271" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<text x="2150" y="1271" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="1928" y="1300" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">CSN</text>
+<text x="2150" y="1300" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#b06cf5" font-weight="600" text-anchor="start">GPIO 47</text>
+<text x="1928" y="1329" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">CE</text>
+<text x="2150" y="1329" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 48</text>
+<text x="1928" y="1358" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SCK</text>
+<text x="2150" y="1358" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 12</text>
+<text x="1928" y="1387" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">MOSI</text>
+<text x="2150" y="1387" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 11</text>
+<text x="1928" y="1416" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">MISO</text>
+<text x="2150" y="1416" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 13</text>
+<text x="1928" y="1445" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">IRQ</text>
+<text x="2150" y="1445" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">nc — polling</text>
+<rect x="1900" y="1522" width="940" height="419" rx="14" fill="#11171f" stroke="#ff9f43" stroke-width="3"/>
+<rect x="2736" y="1538" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff9f43" stroke-width="2"/>
+<text x="2780" y="1562" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff9f43" font-weight="700" text-anchor="middle">3V3</text>
+<text x="1926" y="1564" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">LoRa SX1278 433 MHz</text>
+<text x="1926" y="1594" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">FlyRobo SKU 847</text>
+<rect x="1926" y="1606" width="888" height="26" rx="6" fill="#2a0d10"/>
+<text x="1938" y="1625" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#ff4d6d" font-weight="700" text-anchor="start">🔴 SMA connector nahi — pigtail/coax MISSING</text>
+<text x="1928" y="1662" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">3.3V</text>
+<text x="2150" y="1662" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff9f43" font-weight="600" text-anchor="start">3V3</text>
+<text x="1928" y="1691" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<text x="2150" y="1691" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="1928" y="1720" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">NSS</text>
+<text x="2150" y="1720" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#b06cf5" font-weight="600" text-anchor="start">GPIO 14</text>
+<text x="1928" y="1749" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SCK</text>
+<text x="2150" y="1749" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 12</text>
+<text x="1928" y="1778" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">MOSI</text>
+<text x="2150" y="1778" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 11</text>
+<text x="1928" y="1807" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">MISO</text>
+<text x="2150" y="1807" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#43d17a" font-weight="600" text-anchor="start">GPIO 13</text>
+<text x="1928" y="1836" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">DIO0</text>
+<text x="2150" y="1836" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 6  (IRQ)</text>
+<text x="1928" y="1865" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">RST</text>
+<text x="2150" y="1865" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">3V3 par tied</text>
+<text x="1928" y="1894" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">ANT</text>
+<text x="2150" y="1894" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff4d6d" font-weight="600" text-anchor="start">sirf ANT pad — SMA pigtail chahiye</text>
+<rect x="2880" y="240" width="900" height="332" rx="14" fill="#11171f" stroke="#ff9f43" stroke-width="3"/>
+<rect x="3676" y="256" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff9f43" stroke-width="2"/>
+<text x="3720" y="280" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff9f43" font-weight="700" text-anchor="middle">3V3</text>
+<text x="2906" y="282" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">PN532 NFC V3</text>
+<text x="2906" y="312" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">I2C mode · DIP switch pehle set karo</text>
+<rect x="2906" y="324" width="848" height="26" rx="6" fill="#2a0d10"/>
+<text x="2918" y="343" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#ff4d6d" font-weight="700" text-anchor="start">⚠ DIP switch I2C mode mein hona chahiye</text>
+<text x="2908" y="380" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">3.3V</text>
+<text x="3130" y="380" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff9f43" font-weight="600" text-anchor="start">3V3 — 5V NAHI!</text>
+<text x="2908" y="409" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<text x="3130" y="409" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="2908" y="438" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SDA</text>
+<text x="3130" y="438" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#3d9bff" font-weight="600" text-anchor="start">GPIO 8</text>
+<text x="2908" y="467" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SCL</text>
+<text x="3130" y="467" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#3d9bff" font-weight="600" text-anchor="start">GPIO 18</text>
+<text x="2908" y="496" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">RSTO</text>
+<text x="3130" y="496" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">3V3 (RC 10k+100nF)</text>
+<text x="2908" y="525" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">IRQ</text>
+<text x="3130" y="525" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">nc</text>
+<rect x="2880" y="602" width="900" height="238" rx="14" fill="#11171f" stroke="#ff9f43" stroke-width="3"/>
+<rect x="3676" y="618" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff9f43" stroke-width="2"/>
+<text x="3720" y="642" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff9f43" font-weight="700" text-anchor="middle">3V3</text>
+<text x="2906" y="644" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">Si5351A clock gen</text>
+<text x="2906" y="674" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">SmartElex · R196228 · I2C 0x60</text>
+<text x="2908" y="710" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VIN</text>
+<text x="3130" y="710" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff9f43" font-weight="600" text-anchor="start">3V3</text>
+<text x="2908" y="739" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<text x="3130" y="739" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="2908" y="768" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SDA</text>
+<text x="3130" y="768" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#3d9bff" font-weight="600" text-anchor="start">GPIO 8</text>
+<text x="2908" y="797" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SCL</text>
+<text x="3130" y="797" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#3d9bff" font-weight="600" text-anchor="start">GPIO 18</text>
+<rect x="2880" y="870" width="900" height="245" rx="14" fill="#11171f" stroke="#ff9f43" stroke-width="3"/>
+<rect x="3676" y="886" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff9f43" stroke-width="2"/>
+<text x="3720" y="910" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff9f43" font-weight="700" text-anchor="middle">3V3</text>
+<text x="2906" y="912" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">DS18B20 1-Wire</text>
+<text x="2906" y="942" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">probe · red=VDD black=GND yellow=DQ</text>
+<rect x="2906" y="954" width="848" height="26" rx="6" fill="#2a0d10"/>
+<text x="2918" y="973" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#ff4d6d" font-weight="700" text-anchor="start">⚠ 4.7k pull-up MUST</text>
+<text x="2908" y="1010" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VDD</text>
+<text x="3130" y="1010" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff9f43" font-weight="600" text-anchor="start">3V3</text>
+<text x="2908" y="1039" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<text x="3130" y="1039" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="2908" y="1068" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">DQ</text>
+<text x="3130" y="1068" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 2 + 4.7k → 3V3</text>
+<rect x="2880" y="1145" width="900" height="267" rx="14" fill="#11171f" stroke="#ff9f43" stroke-width="3"/>
+<rect x="3676" y="1161" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff9f43" stroke-width="2"/>
+<text x="3720" y="1185" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff9f43" font-weight="700" text-anchor="middle">3V3</text>
+<text x="2906" y="1187" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">IR LED + VS1838B</text>
+<text x="2906" y="1217" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">Robu kit 69 · 38 kHz</text>
+<text x="2908" y="1253" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">IR LED anode</text>
+<text x="3130" y="1253" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff9f43" font-weight="600" text-anchor="start">3.3V via 100Ω</text>
+<text x="2908" y="1282" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">IR LED cathode</text>
+<text x="3130" y="1282" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 1</text>
+<text x="2908" y="1311" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VS1838B VCC</text>
+<text x="3130" y="1311" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff9f43" font-weight="600" text-anchor="start">3V3 + 100nF</text>
+<text x="2908" y="1340" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VS1838B OUT</text>
+<text x="3130" y="1340" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 40</text>
+<text x="2908" y="1369" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VS1838B GND</text>
+<text x="3130" y="1369" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<rect x="2880" y="1442" width="900" height="267" rx="14" fill="#11171f" stroke="#ff9f43" stroke-width="3"/>
+<rect x="3676" y="1458" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff9f43" stroke-width="2"/>
+<text x="3720" y="1482" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff9f43" font-weight="700" text-anchor="middle">3V3</text>
+<text x="2906" y="1484" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">5D Rocker (analog)</text>
+<text x="2906" y="1514" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">3 pin kaafi + press→GND</text>
+<text x="2908" y="1550" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VCC</text>
+<text x="3130" y="1550" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff9f43" font-weight="600" text-anchor="start">3V3</text>
+<text x="2908" y="1579" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<text x="3130" y="1579" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="2908" y="1608" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VRx</text>
+<text x="3130" y="1608" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff6fb5" font-weight="600" text-anchor="start">GPIO 9  (ADC1_CH8)</text>
+<text x="2908" y="1637" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VRy</text>
+<text x="3130" y="1637" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff6fb5" font-weight="600" text-anchor="start">GPIO 5  (ADC1_CH4)</text>
+<text x="2908" y="1666" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SW</text>
+<text x="3130" y="1666" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND + 10k pull-up</text>
+<rect x="2880" y="1739" width="900" height="267" rx="14" fill="#11171f" stroke="#ff9f43" stroke-width="3"/>
+<rect x="3676" y="1755" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff9f43" stroke-width="2"/>
+<text x="3720" y="1779" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff9f43" font-weight="700" text-anchor="middle">3V3</text>
+<text x="2906" y="1781" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">5 × tactile buttons</text>
+<text x="2906" y="1811" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">ek side GND, doosri GPIO</text>
+<text x="2908" y="1847" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">PREV</text>
+<text x="3130" y="1847" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 17</text>
+<text x="2908" y="1876" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">NEXT</text>
+<text x="3130" y="1876" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 7</text>
+<text x="2908" y="1905" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">UP</text>
+<text x="3130" y="1905" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 38</text>
+<text x="2908" y="1934" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">DOWN</text>
+<text x="3130" y="1934" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 39</text>
+<text x="2908" y="1963" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">SEL</text>
+<text x="3130" y="1963" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">GPIO 41</text>
+<text x="80" y="880" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="28" fill="#e6edf3" font-weight="800" text-anchor="start">③ 5V MODULES — har ek par DIVIDER ya TRANSISTOR</text>
+<rect x="80" y="910" width="780" height="274" rx="14" fill="#11171f" stroke="#ff5252" stroke-width="3"/>
+<rect x="756" y="926" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff5252" stroke-width="2"/>
+<text x="800" y="950" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff5252" font-weight="700" text-anchor="middle">5V</text>
+<text x="106" y="952" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">RDM6300 125 kHz</text>
+<text x="106" y="982" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">FlyRobo · 5V module</text>
+<rect x="106" y="994" width="728" height="26" rx="6" fill="#2a0d10"/>
+<text x="118" y="1013" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#ff4d6d" font-weight="700" text-anchor="start">🔴 divider bina ESP32 jal jayega</text>
+<text x="108" y="1050" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">5V</text>
+<text x="330" y="1050" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff5252" font-weight="600" text-anchor="start">5V rail</text>
+<text x="108" y="1079" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<text x="330" y="1079" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="108" y="1108" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">TX</text>
+<text x="330" y="1108" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff5252" font-weight="600" text-anchor="start">→ 10k/20k → GPIO 44</text>
+<text x="108" y="1137" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">ANT</text>
+<text x="330" y="1137" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">coil (included)</text>
+<rect x="80" y="1208" width="780" height="274" rx="14" fill="#11171f" stroke="#ff5252" stroke-width="3"/>
+<rect x="756" y="1224" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff5252" stroke-width="2"/>
+<text x="800" y="1248" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff5252" font-weight="700" text-anchor="middle">5V</text>
+<text x="106" y="1250" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">315 MHz RX</text>
+<text x="106" y="1280" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">FlyRobo kit 1103 · optional</text>
+<rect x="106" y="1292" width="728" height="26" rx="6" fill="#2a0d10"/>
+<text x="118" y="1311" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#ff4d6d" font-weight="700" text-anchor="start">🔴 divider MUST</text>
+<text x="108" y="1348" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">VCC</text>
+<text x="330" y="1348" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff5252" font-weight="600" text-anchor="start">5V rail</text>
+<text x="108" y="1377" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">GND</text>
+<text x="330" y="1377" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="108" y="1406" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">DATA</text>
+<text x="330" y="1406" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff5252" font-weight="600" text-anchor="start">→ 10k/20k → GPIO 43</text>
+<text x="108" y="1435" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">ANT</text>
+<text x="330" y="1435" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">17 cm wire</text>
+<rect x="80" y="1506" width="780" height="267" rx="14" fill="#11171f" stroke="#ff5252" stroke-width="3"/>
+<rect x="756" y="1522" width="88" height="32" rx="7" fill="#0b1118" stroke="#ff5252" stroke-width="2"/>
+<text x="800" y="1546" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#ff5252" font-weight="700" text-anchor="middle">5V</text>
+<text x="106" y="1548" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">Buzzer + 2N2222</text>
+<text x="106" y="1578" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#8b98a8" font-weight="400" text-anchor="start">Robu 45 (5 pcs) · passive</text>
+<text x="108" y="1614" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">BUZZER +</text>
+<text x="330" y="1614" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#ff5252" font-weight="600" text-anchor="start">5V rail</text>
+<text x="108" y="1643" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">BUZZER −</text>
+<text x="330" y="1643" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#8b98a8" font-weight="600" text-anchor="start">2N2222 collector</text>
+<text x="108" y="1672" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">2N2222 base</text>
+<text x="330" y="1672" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#f5c542" font-weight="600" text-anchor="start">← 1k ← GPIO 42</text>
+<text x="108" y="1701" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">2N2222 emitter</text>
+<text x="330" y="1701" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">GND</text>
+<text x="108" y="1730" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#8b98a8" font-weight="400" text-anchor="start">base pulldown</text>
+<text x="330" y="1730" font-family="'JetBrains Mono','DejaVu Sans Mono',monospace" font-size="17" fill="#5c6a7a" font-weight="600" text-anchor="start">10k → GND</text>
+<rect x="80" y="1790" width="780" height="290" rx="14" fill="#11171f" stroke="#ff5252" stroke-width="3"/>
+<text x="106" y="1834" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">④ 5V → 3.3V DIVIDERS</text>
+<text x="106" y="1864" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">10k series + 20k shunt</text>
+<text x="106" y="1886" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">(20k = 2× 10k series — cart mein 20k nahi hai)</text>
+<text x="108" y="1940" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">RDM6300 TX</text>
+<line x1="150" y1="1932" x2="206" y2="1932" stroke="#ff5252" stroke-width="4" stroke-linecap="round"/>
+<rect x="206" y="1916" width="84" height="32" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="248" y="1939" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">10k</text>
+<line x1="290" y1="1932" x2="480" y2="1932" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>
+<circle cx="380" cy="1932" r="7" fill="#ff9f43"/>
+<line x1="380" y1="1932" x2="380" y2="1962" stroke="#5c6a7a" stroke-width="3" stroke-linecap="round"/>
+<rect x="336" y="1962" width="88" height="30" rx="6" fill="#0b1118" stroke="#5c6a7a" stroke-width="2"/>
+<text x="380" y="1984" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#5c6a7a" font-weight="700" text-anchor="middle">20k</text>
+<line x1="380" y1="1992" x2="380" y2="2002" stroke="#5c6a7a" stroke-width="3" stroke-linecap="round"/>
+<line x1="364" y1="2002" x2="396" y2="2002" stroke="#5c6a7a" stroke-width="3" stroke-linecap="round"/>
+<text x="450" y="1940" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#ff9f43" font-weight="700" text-anchor="start">→ GPIO 44</text>
+<text x="106" y="1970" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#8b98a8" font-weight="400" text-anchor="start">= 3.33 V</text>
+<text x="108" y="2006" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="21" fill="#e6edf3" font-weight="700" text-anchor="start">315 RX DATA</text>
+<line x1="150" y1="1998" x2="206" y2="1998" stroke="#ff5252" stroke-width="4" stroke-linecap="round"/>
+<rect x="206" y="1982" width="84" height="32" rx="6" fill="#0b1118" stroke="#f5c542" stroke-width="2"/>
+<text x="248" y="2005" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#f5c542" font-weight="700" text-anchor="middle">10k</text>
+<line x1="290" y1="1998" x2="480" y2="1998" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>
+<circle cx="380" cy="1998" r="7" fill="#ff9f43"/>
+<line x1="380" y1="1998" x2="380" y2="2028" stroke="#5c6a7a" stroke-width="3" stroke-linecap="round"/>
+<rect x="336" y="2028" width="88" height="30" rx="6" fill="#0b1118" stroke="#5c6a7a" stroke-width="2"/>
+<text x="380" y="2050" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="16" fill="#5c6a7a" font-weight="700" text-anchor="middle">20k</text>
+<line x1="380" y1="2058" x2="380" y2="2068" stroke="#5c6a7a" stroke-width="3" stroke-linecap="round"/>
+<line x1="364" y1="2068" x2="396" y2="2068" stroke="#5c6a7a" stroke-width="3" stroke-linecap="round"/>
+<text x="450" y="2006" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="17" fill="#ff9f43" font-weight="700" text-anchor="start">→ GPIO 43</text>
+<text x="106" y="2036" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#8b98a8" font-weight="400" text-anchor="start">= 3.33 V</text>
+<rect x="80" y="2110" width="780" height="530" rx="14" fill="#1a1206" stroke="#b8860b" stroke-width="3"/>
+<text x="106" y="2156" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#ffd166" font-weight="800" text-anchor="start">⑤ KABHI NA KARO</text>
+<text x="110" y="2198" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2198" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">GPIO 35/36/37 → octal PSRAM. Chhua to board crash.</text>
+<text x="110" y="2238" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2238" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">GPIO 19/20 → native USB (BadUSB/HID band ho jayega).</text>
+<text x="110" y="2278" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2278" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">GPIO 45 → VDD_SPI strap. HIGH = board boot hi nahi hoga.</text>
+<text x="110" y="2318" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2318" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">GPIO 0 → onboard BOOT button already laga hua.</text>
+<text x="110" y="2358" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2358" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">GPIO 26–32 → is board par broken out hi nahi.</text>
+<text x="110" y="2398" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2398" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">PN532 VCC par 5V → NFC chip jal jayega.</text>
+<text x="110" y="2438" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2438" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">NRF24 VCC par 5V → module jal jayega.</text>
+<text x="110" y="2478" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2478" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">5V signal bina divider → ESP32 pin jal jayega.</text>
+<text x="110" y="2518" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2518" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">MT3608 ko 3.3V par set → ESP32 boot loop.</text>
+<text x="110" y="2558" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2558" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">SPI par do CS ek saath LOW → bus clash.</text>
+<text x="110" y="2598" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2598" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">Battery ulti → TP4056 + MT3608 jal jayenge.</text>
+<text x="110" y="2638" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="19" fill="#ff4d6d" font-weight="800" text-anchor="start">•</text>
+<text x="130" y="2638" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="14" fill="#f0d9a0" font-weight="400" text-anchor="start">TFT VCC/GND ulta → display turant jal jayega.</text>
+<rect x="900" y="1520" width="900" height="380" rx="14" fill="#11171f" stroke="#2a3543" stroke-width="3"/>
+<text x="926" y="1564" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="26" fill="#e6edf3" font-weight="800" text-anchor="start">⑥ POWER-ON ORDER</text>
+<text x="926" y="1608" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">0 · multimeter: 5V↔GND short nahi, 5V↔3V3 short nahi,</text>
+<text x="926" y="1630" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">     battery polarity sahi</text>
+<text x="926" y="1666" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">1 · TP4056 → switch → MT3608 (5.0V SET) → AMS1117.</text>
+<text x="926" y="1688" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">     KOI module mat lagao</text>
+<text x="926" y="1724" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">2 · ESP32 alone → USB enumerate → upload → boot msg</text>
+<text x="926" y="1762" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">3 · TFT → I2C scan (0x24,0x60) → CC1101 → NRF24 → LoRa</text>
+<text x="926" y="1784" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">     → 5V modules SABSE LAST</text>
+<text x="926" y="1820" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">4 · battery + USB dono → TP4056 charge karega.</text>
+<text x="926" y="1842" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" fill="#8b98a8" font-weight="400" text-anchor="start">     GPIO 4 par ~2.1 V check karo</text>
+<text x="80" y="2720" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="18" fill="#8b98a8" font-weight="400" text-anchor="start">VAJRA wiring 4K v4  ·  netlist.py se generated  ·  validate_netlist.py = 0 errors  ·  component audit: docs/VAJRA_COMPONENT_AUDIT.md</text>
+</svg>
