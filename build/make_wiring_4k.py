@@ -144,12 +144,24 @@ def card(x,y,w,title,sub,rail,pins,risk=None):
 
 MX, MWD = 1900, 940
 y = 240
-y = card(MX,y,MWD,"2.8\" TFT ST7789 240×320","Robu R260027 · V1.2 · SPI 4-wire","3V3",
-  [("VCC","3V3",C["v33"]),("GND","GND",C["gnd"]),("CS","GPIO 15",C["cs"]),
+y = card(MX,y,MWD,"2.8\" TFT ILI9341 240×320","Robu R260027 · V1.2 · SPI + touch + SD slot","5V",
+  [("VCC","5V  (J1 open rakho)",C["v5"]),("GND","GND",C["gnd"]),("CS","GPIO 15",C["cs"]),
    ("DC / RS","GPIO 16",C["sig"]),("SDI (MOSI)","GPIO 11",C["spi"]),
-   ("SCK","GPIO 12",C["spi"]),("SDO (MISO)","GPIO 13",C["spi"]),
-   ("RESET","3V3 par tied",C["dim"]),("BL / LED","3V3 par tied",C["dim"])],
-  risk="⚠ pin order verify karo — V1.2 ke 2 variants hain")+30
+   ("SCK","GPIO 12",C["spi"]),("MISO (SDO)","GPIO 13",C["spi"]),
+   ("RESET","GPIO 15 ke baad 3V3? NAHI — neeche note",C["warn"]),
+   ("LED / BL","5V  (3V3 par 30-100 mA extra)",C["v5"]),
+   ("T_CLK..T_IRQ","nc — touch nahi",C["dim"]),
+   ("SD_* (4 pin)","nc — SD nahi",C["dim"])],
+  risk="🔴 MISO 3.3V-only hai (Adafruit #1770: no level shifter)")+16
+
+y = card(MX,y,MWD,"TFT ke 3 CONFLICTS — pehle ye solve karo","mere pichle map mein galat tha","?",
+  [("RESET","GPIO 14 chahiye",C["warn"]),("   par 14","LoRa NSS ka hai",C["warn"]),
+   ("BL / LED","3V3 par tied NAHI kar sakte",C["warn"]),
+   ("   kyunki","backlight 30-100 mA leta hai",C["warn"]),
+   ("   aur 3V3 rail","AMS1117 par already tight hai",C["warn"]),
+   ("SD slot TFT par","CS chahiye = aur ek GPIO",C["warn"]),
+   ("   GPIO budget","27/27 — ZERO spare",C["warn"])],
+  risk="⏸ ye 3 faisle aapke bina main nahi kar sakta")+16
 
 y = card(MX,y,MWD,"CC1101 433 MHz SMA","FlyRobo SKU 1993 · antenna included","3V3",
   [("VCC","3V3",C["v33"]),("GND","GND",C["gnd"]),("CSN","GPIO 10",C["cs"]),
@@ -262,7 +274,7 @@ rules = [
  "MT3608 ko 3.3V par set → ESP32 boot loop.",
  "SPI par do CS ek saath LOW → bus clash.",
  "Battery ulti → TP4056 + MT3608 jal jayenge.",
- "TFT VCC/GND ulta → display turant jal jayega.",
+ "TFT VCC=5V rakhna (J1 open). VCC 5V + J1 closed = jal jayega.",
 ]
 for i,r in enumerate(rules):
     T(WX+30, WY+88+i*40, "•", 19, C["warn"], "800")

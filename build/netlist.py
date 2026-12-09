@@ -1,7 +1,7 @@
 """
 VAJRA — FINAL NETLIST v3  (validator-clean, header-verified)
 
-Board: ESP32-S3-DevKitC-1 v1.1 (N16R8) — Robu R263505
+Board: EdgeHax S3-PRO, ESP32-S3-WROOM-1 N16R8 — Robu SKU R263505 (invoice verified)
 
 HARD RULES (validator inhe enforce karta hai):
   * GPIO45 KABHI NAHI  -> strap VDD_SPI 1.8V, board boot hi nahi hoga
@@ -110,8 +110,8 @@ BUTTONS = [
 
 # ================================================================ TIED (GPIO kharch nahi)
 TIED = [
- ("TFT",   "RST",  "3V3",             "panel ke apne pad par tied"),
- ("TFT",   "BL",   "3V3",             "backlight always ON (PWM nahi)"),
+ ("TFT",   "RST",  "UNRESOLVED",      "GPIO 14 chahiye par 14 = LoRa NSS. Dekho TFT_CONFLICTS"),
+ ("TFT",   "BL",   "5V",              "backlight 30-100mA — 3V3 rail par nahi daalna"),
  ("PN532", "RSTO", "NOT CONNECTED",   "I2C polling mode - reset ki zarurat nahi"),
  ("LORA",  "RST",  "3V3",             "RadioLib reset skip karega (rst=-1)"),
  ("CC1101","GDO2", "NOT CONNECTED",   "jaan bujh kar - spectrum ka hardware counter band"),
@@ -140,8 +140,8 @@ POWER_TREE = [
 ]
 
 DIVIDERS = [
- ("RDM6300 TX -> GPIO 44", "R1 = 10k (series)", "R2 = 20k (to GND)", "5 x 20/30 = 3.33 V"),
- ("315 RX DATA -> GPIO 43","R1 = 10k (series)", "R2 = 20k (to GND)", "5 x 20/30 = 3.33 V"),
+ ("RDM6300 TX -> GPIO 44", "R1 = 10k", "R2 = 10k + 10k series = 20k", "5 x 20/30 = 3.33 V"),
+ ("315 RX DATA -> GPIO 43","R1 = 10k", "R2 = 10k + 10k series = 20k", "5 x 20/30 = 3.33 V"),
 ]
 
 # ================================================================ TRADE-OFFS
@@ -209,3 +209,101 @@ SD_REINSTATE_INI = """
 -D SDMMC_D3=10
 ; Phir TFT/CC1101/NRF24/LoRa ko SPI se hatana padega.
 """
+
+
+# ================================================================ TFT — VERIFIED FACTS
+# TFT = Robu SKU R260027 "2.8 inch SPI Touch Screen Module TFT Interface 240*320 V1.2"
+# Robu ke 3 alag TFT SKU hain, teeno ka description SAME copy-paste hai:
+#   62026  Rs1049  ST7789   (ye humne NAHI kharida)
+#   R260027 Rs779  "V1.2"   <-- HAMARA
+#   ETE0645         ILI9341 (roboman, out of stock)
+# Isliye Robu description se controller ka pata nahi chalta. V1.2 ki red PCB
+# classic ILI9341 board hai. Firmware detect karega: 0x9341 vs 0x7789.
+TFT_TRUTH = {
+ "sku": "R260027",
+ "name": "2.8 inch SPI Touch Screen Module TFT Interface 240*320 V1.2",
+ "price": 779,
+ "driver_guess": "ILI9341 (V1.2 red board) — ST7789 ho sakta hai, firmware detect karega",
+ "supply": "VCC = 5V (jumper J1 OPEN). J1 CLOSED + 5V = display jal jayega",
+ "logic": "3.3V ONLY — MISO par level shifter NAHI hai (Adafruit #1770 same design)",
+ "has_onboard": ["3.3V LDO regulator", "microSD slot (alag SD_* pins)",
+                 "resistive touch (XPT2046, alag T_* pins)"],
+ "connector": "14 pin: VCC GND CS RESET DC SDI(MOSI) SCK LED SDO(MISO) + T_CLK T_CS T_DIN T_DO T_IRQ",
+ "confirmed_by": "Robu page + circuit diagram; done.land 2.8in ILI9341 teardown",
+}
+
+# Ye 3 cheezein mere pichle map mein GALAT thi:
+TFT_CONFLICTS = [
+ ("RESET pin", "GPIO 14 chahiye", "GPIO 14 = LoRa NSS. LoRa CS hatane par LoRa band."),
+ ("BL / LED pin", "3V3 par tied karna tha",
+  "Backlight 30-100 mA leta hai. 3V3 rail (AMS1117, 1.15 A) par ye extra load "
+  "ESP32 boot crash kar sakta hai. 5V rail better."),
+ ("SD slot TFT par", "TFT par hi SD slot hai",
+  "Alag SD_CS chahiye = aur ek GPIO. Budget 27/27 = ZERO spare."),
+]
+
+# Har conflict ka asli trade-off (user ko chunna hai):
+TFT_OPTIONS = [
+ ("RESET ko 3V3 par tied karo", "0 GPIO", "0",
+  "Soft-reset nahi hoga. Power-on par kaam karega. Sabse sasta."),
+ ("LoRa CS hatao -> GPIO 14 = TFT RST", "0 GPIO", "0",
+  "LoRa band. 433 MHz CC1101 phir bhi hai, par LoRa (long range) nahi."),
+ ("315 MHz RX hatao -> GPIO 43 = TFT RST", "0 naye", "0",
+  "315 MHz receive band. LoRa + TFT dono chalte hain."),
+ ("TFT LITE — SD + touch nahi", "0 naye", "0",
+  "Sirf 8 pin: VCC GND CS RST DC MOSI SCK MISO. Recommended."),
+]
+
+# ================================================================ PN532 — VERIFIED
+# Robu ka datasheet khud kehta hai "SI512 chip" (HW-147C), PN532 nahi.
+# Par HW-147 boards PN532 commands ka jawab dete hain aur Adafruit_PN532
+# library se chalte hain (Elechouse/NXP command set compatible).
+# SILKSCREEN (Robu photo 699611-1 se padha gaya):
+#   left column : RST  IRQ  GND  VCC  SS  MOSI  MISO  SCK
+#   niche       : SDA  SCL  ADDR0..ADDR5  GND
+#   DIP switch  : SW1 / SW2, "ON:1 OFF:0"
+# NOTE: is board par SDA/SCL alag pins hain (Adafruit V3 par SDA = SS pin hota hai).
+PN532_TRUTH = {
+ "sku": "699611",
+ "name": "PN532 NFC RFID Reader Writer Module V0.0.1 (HW-147C)",
+ "chip_silkscreen": "SI512",
+ "library": "Adafruit_PN532 (PN532 command set se compatible)",
+ "i2c_mode": "SW1 = ON, SW2 = OFF  (module ko OFF karke switch badlo)",
+ "i2c_addr": "0x24",
+ "power": "VCC = 3V3 (5V bhi chalta hai, board par level shifter hai)",
+ "irq": "IRQ -> nc (I2C polling; Adafruit lib ready-byte padhta hai)",
+ "rst": "RST -> nc (reset ki zarurat nahi; library bhi -1 leta hai)",
+ "pins_used": ["VCC", "GND", "SDA", "SCL"],
+ "confirmed_by": "Robu datasheet PDF (8 pages) + product photo silkscreen",
+}
+
+# ================================================================ Si5351 — VERIFIED
+SI5351_TRUTH = {
+ "sku": "R196228",
+ "name": "SmartElex Si5351A Clock Generator",
+ "vin": "VIN = 3.3V se 5V tak (module par apna regulator hai)",
+ "logic": "3.3V",
+ "pins": ["VIN", "GND", "SDA", "SCL", "CLK0", "CLK1", "CLK2"],
+ "confirmed_by": "Robu ka official SmartElex PDF — 'Pinout (Same for SmartElex & Adafruit)'",
+}
+
+# ================================================================ C1101 / LORA / NRF
+RF_TRUTH = {
+ "CC1101_1993": {
+   "pins": ["VCC", "GND", "CSN", "SCK", "MOSI", "MISO", "GDO0", "GDO2", "ANT"],
+   "antenna": "SMA — antenna box mein aata hai (FlyRobo photo)",
+   "warning": "5V KABHI NAHI. 3.3V only.",
+ },
+ "LORA_847": {
+   "pins": ["3.3V", "GND", "NSS", "SCK", "MOSI", "MISO", "RESET", "DIO0..DIO5", "ANT"],
+   "antenna": "sirf ANT pad — spring antenna included, SMA nahi hai",
+   "fix": "SMA bulkhead chahiye to 5cm SMA-Female pigtail (Robu 1675066, Rs77) "
+          "ka stripped end ANT pad par solder karo. Ya sirf spring antenna.",
+   "warning": "Antenna ke bina transmit KABHI nahi — PA jal jayega.",
+ },
+ "NRF24_18826": {
+   "pins": ["GND", "VCC", "CE", "CSN", "SCK", "MOSI", "MISO", "IRQ"],
+   "antenna": "SMA — antenna included",
+   "warning": "100uF + 0.1uF VCC-GND par MUST warna random reset.",
+ },
+}
