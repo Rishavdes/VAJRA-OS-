@@ -38,6 +38,17 @@ disagree with the firmware.</sub></p>
 
 ---
 
+> ### 🤖 Resuming this project (for an AI agent, or future you)
+> **Read [`NEXT_SESSION_START_HERE.md`](NEXT_SESSION_START_HERE.md) first.**
+> It holds the current state, the verified pin map, the open decisions, and the list
+> of mistakes not to repeat. Everything else in this repo is detail.
+>
+> **Right now:** hardware is ordered and shipped. The build is paused waiting on
+> **5 photos of the delivered boards** (`docs/VAJRA_PHOTO_CHECKLIST.md`). Do not call
+> the pin map final until those arrive.
+
+---
+
 ## What this is
 
 VAJRA OS is a fork of [Bruce](https://github.com/BruceDevices/firmware). Every Bruce tool is still
@@ -113,37 +124,6 @@ with the on-screen buttons or the arrow keys. 21 screens, three themes, no insta
 
 The simulator is a layout mock, not the firmware: same screen size, palette and menu tree, but the
 numbers are generated. Judge the layout in the browser and the function on the board.
-
-## Phone console
-
-The handheld is one way to drive VAJRA; the phone is the other. [`docs/VAJRA_CONSOLE_FINAL.html`](docs/VAJRA_CONSOLE_FINAL.html)
-is a full dashboard — 34 tools behind one search box — that talks to the board over **BLE** (no network,
-Chrome on Android) or **Wi-Fi** (`ws://192.168.4.1/ws`). Same newline-JSON protocol either way, and the
-same code path the simulator uses, so nothing is rewritten when the radio arrives.
-
-<p align="center">
-  <img src="docs/VAJRA_CONSOLE_FINAL_MILK_HOME.png" width="190" alt="Console, milk theme">
-  <img src="docs/VAJRA_CONSOLE_FINAL_INK_HOME.png" width="190" alt="Console, ink theme">
-  <img src="docs/VAJRA_CONSOLE_FINAL_INK_SPECTRUM.png" width="190" alt="Live spectrum and waterfall">
-  <img src="docs/VAJRA_CONSOLE_FINAL_INK_TRANSMIT.png" width="190" alt="Transmit panel">
-</p>
-<p align="center"><sub>Milk · Ink · live spectrum · transmit panel. The spectrum polls
-<code>subghz.scan</code> every 700 ms over the link, so the bars are the board's own RSSI readings,
-not an animation.</sub></p>
-
-| Control | What it does |
-|---|---|
-| Live spectrum | Bars + waterfall + peak ladder; real CC1101 RSSI while RX is on, signal model when no board is attached |
-| Transmit | Frame source, repeats 1/3/5/10, +10/+5/0 dBm — **locked until the device itself is armed** (hold PUSH 2 s) |
-| 34-tool palette | `⌕` or `/`; every tool runs from one search field, blocked replies are spelled out in words |
-| Playbook | Survey → tune → capture as one tap, each step timed |
-| Case recorder | Every command and reply stamped, exportable as a JSON bundle — the evidence file |
-| Themes | Milk (cream, daylight) and Ink (graphite, night) from one token set |
-
-Firmware side: [`src/modules/vajra/vajra_phone_glue.cpp`](src/modules/vajra/vajra_phone_glue.cpp) binds the
-protocol to the CC1101 — tune, scan, survey, arm-gated burst, radio park. Tools that Bruce already owns
-(NFC, IR, NRF24, Wi-Fi, USB HID) answer `unsupported` until their hook is switched on: the console shows
-that string rather than inventing data.
 
 ## Hardware
 
@@ -317,10 +297,7 @@ the coax back up. VAJRA's radios stop at 928 MHz (CC1101) and 2.5 GHz (NRF24), s
 be read or driven by the handheld itself — it becomes useful only with an RTL-SDR on the IF, or
 as a passive 433 MHz reflector.
 
-<p align="center"><img src="docs/dish-to-vajra.png" width="560" alt="Dish to VAJRA, part 1 - what a dish is and which wire to cut"></p>
-<p align="center"><img src="docs/dish-to-vajra-part2.png" width="560" alt="Dish to VAJRA, part 2 - direction, talk-back, and which box is the LNB"></p>
-<p align="center"><sub>Part 1: what a dish is and the wire that replaces the LNB. Part 2: why it hears far and
-speaks short, and how to tell the LNB from the rest of the arm.</sub></p>
+<p align="center"><img src="docs/two-dish.png" width="620" alt="Two dishes: one on VAJRA, one on the TV"></p>
 
 - **Dish on VAJRA:** LNB → bias-T (12 V / 18 V, 22 kHz) → RTL-SDR → laptop. Transponder map, LNB
   test, sun-noise alignment, cable loss.
@@ -389,15 +366,6 @@ The full engagement model is in [`docs/ENGAGEMENT.md`](docs/ENGAGEMENT.md); the 
 
 | Page | What is in it |
 |---|---|
-| [`docs/VAJRA_BOM_AND_CAPABILITIES.html`](docs/VAJRA_BOM_AND_CAPABILITIES.html) | every cart line and its job, capability matrix rated by impact |
-| [`docs/VAJRA_CART_AUDIT_AND_REUSE.md`](docs/VAJRA_CART_AUDIT_AND_REUSE.md) | what is missing from the cart, why NRF24-mini and the power-bank case are redundant; pin-budget and 18650-BMS risks; deep analysis of all 22 parts; 21 builds from the same parts |
-| [`docs/VAJRA_ANSWERS_AND_PARTS.html`](docs/VAJRA_ANSWERS_AND_PARTS.html) | the four "no"s: what code fixes and what needs hardware |
-| [`docs/VAJRA_CHIP_AND_PIN_FIX.html`](docs/VAJRA_CHIP_AND_PIN_FIX.html) | is there a better chip, what new Bluetooth versions change, and the pin-conflict fix |
-| [`docs/VAJRA_PHONE_DASHBOARD.html`](docs/VAJRA_PHONE_DASHBOARD.html) | the phone console - open it on a phone, every control is live |
-| [`docs/VAJRA_CONSOLE_FINAL.html`](docs/VAJRA_CONSOLE_FINAL.html) | **the final console** - 34 tools, arm-gated transmit, live spectrum polled from the CC1101, case recorder, milk + ink themes; the same code path runs against the board over BLE or Wi-Fi |
-| [`docs/VAJRA_CONSOLE_FINAL_MILK_HOME.png`](docs/VAJRA_CONSOLE_FINAL_MILK_HOME.png) / [`INK_HOME.png`](docs/VAJRA_CONSOLE_FINAL_INK_HOME.png) | the console in both themes |
-| [`docs/VAJRA_CONSOLE_FINAL_INK_SPECTRUM.png`](docs/VAJRA_CONSOLE_FINAL_INK_SPECTRUM.png) | live spectrum, waterfall and peak ladder |
-| [`docs/VAJRA_CONSOLE_GLASS.html`](docs/VAJRA_CONSOLE_GLASS.html) | the same console, redesigned - milky glass, custom dropdowns, live spectrum |
 | [`docs/COMBO.md`](docs/COMBO.md) | how each combo tool runs, and where it can lie |
 | [`docs/USAGE.md`](docs/USAGE.md) | every menu and what it does in practice |
 | [`docs/HARDWARE.md`](docs/HARDWARE.md) | the onboard microSD slot and the radio bus |

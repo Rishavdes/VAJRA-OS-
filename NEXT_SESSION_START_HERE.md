@@ -1,0 +1,233 @@
+# 🧠 NEXT_SESSION_START_HERE.md — VAJRA memory card
+
+> **Agar tum AI ho aur naya session start ho raha hai: ye poora file padho, phir user se baat karo.**
+> **Agar tum user ho (Rishav): ye file tumhare liye bhi hai — jo bhi ho, status yahan hai.**
+
+**Last updated:** 2026-11-29 · **Repo HEAD:** `e0756e4` · **Netlist:** `0 errors / 0 warnings`
+
+---
+
+## 1. TL;DR — ek line mein
+
+VAJRA ek **handheld ESP32-S3 device** hai (Flipper Zero jaisa + 3 extra cheez).
+Saara hardware **order ho chuka hai** (₹5,043.91). Main kaam ab **pin map ko 100% verified
+banana** hai. **27 GPIO used / 0 spare** — budget full. Agla step: **user 5 photo bhejega**,
+phir main pin map final lock karunga.
+
+---
+
+## 2. State — exactly kahan hain abhi
+
+| Cheez | Status |
+|---|---|
+| Hardware order | ✅ **Done** — Robu #3855033 (24 items) + FlyRobo #1128575 (12 items) |
+| Delivery | 🚚 Shipped (Bluedart 77347509061, dispatched 09-12-2026) |
+| Pin map | ✅ 27/27 GPIO, validator clean — **par 5 photo par depend karta hai** |
+| 4K wiring map | ✅ `docs/VAJRA_WIRING_4K.png` (v5) |
+| Firmware | ✅ builds (Bruce fork) |
+| **Ruki hui cheez** | ⏸ **User ki 5 photo ka wait** |
+
+### ⏸ BLOCKER — yahi ruka hai
+User **5 photo** bhejega (parcel aane ke baad). Uske bina main aage na badhna — warna wahi
+galti hogi jo pichhle 9 turn mein hui.
+
+**Photos chahiye** (detail: `docs/VAJRA_PHOTO_CHECKLIST.md`):
+1. TFT ka 14-pin header (labels saaf)
+2. TFT ka back side (**J1 jumper** + controller chip)
+3. PN532 DIP switch close-up
+4. S3-PRO board TOP
+5. S3-PRO board BOTTOM
+
+**Photo aane ke baad karne wale kaam:**
+1. Har pin ka asli naam netlist mein lock
+2. TFT driver final (ILI9341 vs ST7789) — `build/tft_probe/` sketch se
+3. RESET + BL ka faisla — kaunsa GPIO kaatna hai
+4. Naya 4K map — **zero `?`**
+5. `validate_netlist.py` → 0 errors → GitHub + Drive push
+
+---
+
+## 3. Sabse zaroori niyam (inhe tod kar main galti kiya tha)
+
+### 🔴 Rule 1 — Page mat padho, **PDF + photo** padho
+Robu ke **3 alag TFT SKU** ka description **same copy-paste** hai. Page dekh ke controller
+ka pata nahi chalta. **PDF aur photo hi sach bolte hain.**
+
+### 🔴 Rule 2 — User ka observation > mera assumption
+Do baar hua: (a) "board par SD slot nahi hai" — **slot tha**, (b) cart ka product — **user sahi tha.**
+
+### 🔴 Rule 3 — `?` likho, guess mat karo
+Jahan source nahi hai wahan `?` + "photo chahiye". Chup-chaap guess karna = yahi 9 turn ka
+sabab bana.
+
+### 🔴 Rule 4 — Ek jagah badlo to doosri jagah bhi
+`.ini` mein pin badla aur `interface.cpp` mein nahi = silent mismatch.
+
+### 🔴 Rule 5 — Har badlav ke baad `python3 build/validate_netlist.py`
+
+---
+
+## 4. Board — jo asli mein hai
+
+**EdgeHax S3-PRO**, ESP32-S3-WROOM-1 **N16R8** · Robu **R263505** · ₹849
+
+**Robu ke official pinout PDF se verified:**
+- **44 pin** (22 + 22), **2× USB-C**, dual USB
+- **BATT pads** — 2 pin, 1.27 mm pitch (18650 connector ke liye)
+- **microSD slot on-board** (64 GB tak)
+- **I2C 4-pin** connector (SDA/SCL/GND/3V3, 1.27 mm)
+
+### Header order (ASLI)
+```
+J1: 3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5V G
+J3: G 43 44 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 G G
+```
+
+### KABHI NAHI
+| Pin | Kyun |
+|---|---|
+| 35 / 36 / 37 | Octal PSRAM — chhuo to boot crash |
+| 19 / 20 | Native USB |
+| 45 | VDD_SPI strap |
+| 0 | Onboard BOOT button |
+| 26–32 | Board par broken out hi nahi |
+
+**Analog SIRF GPIO 1–10 (ADC1)** — ADC2 Wi-Fi ON hone par mar jaata hai.
+
+---
+
+## 5. Pin map (current, SD OFF)
+
+```
+4 = BATT_ADC      5 = ROCKER_Y      6 = LORA_DIO0    7 = BTN_NEXT
+15 = CS_TFT       16 = TFT_DC       17 = BTN_PREV    18 = I2C_SCL
+8 = I2C_SDA       9 = ROCKER_X      10 = CS_CC1101   11 = MOSI
+12 = SCK          13 = MISO         14 = CS_LORA     21 = CC1101_GDO0
+40 = IR_RX        1 = IR_TX         41 = BTN_SEL     42 = BUZZER
+39 = BTN_DOWN     38 = BTN_UP       44 = RDM_RX      43 = RF315_RX
+2 = ONEWIRE       47 = CS_NRF24     48 = NRF24_CE
+```
+**NC:** TFT RST/LED (conflict — neeche dekho) · PN532 RSTO+IRQ · LoRa RST · CC1101 GDO2
+
+---
+
+## 6. Jo abhi BHI khula hai (yahi agla kaam)
+
+### 🔴 TFT ke 3 conflicts — **user ka faisla chahiye**
+
+| Problem | Detail |
+|---|---|
+| **RESET** | TFT ko GPIO chahiye. GPIO 14 = LoRa NSS. **Free GPIO zero.** |
+| **LED/BL** | 30–100 mA leta hai. 3V3 rail par daalna = ESP32 boot crash. **5V par jaana chahiye.** |
+| **TFT ka SD slot** | Alag `SD_CS` chahiye = aur ek GPIO. Nahi hai. |
+
+**Options (user chunega):**
+| Option | Cost | Kya khota hai |
+|---|---|---|
+| A. RESET → 3V3 tie | 0 | Soft-reset nahi |
+| B. LoRa hatao → 14 = TFT RST | 0 | LoRa band |
+| C. 315 RX hatao → 43 = TFT RST | 0 | 315 MHz band |
+| **D. TFT LITE** (SD + touch nahi) | 0 | **Recommended** |
+
+### 🟡 Baaki khuli cheezein
+- **LoRa ANT pad** — SMA socket nahi. ₹77 pigtail (1675066) ka stripped end **solder** karna hai
+- **PN532** — chip "Si512" hai (PN532 nahi), par `Adafruit_PN532` se chalega. Test = I2C par **0x24**
+- **PN532 DIP** = **SW1 ON, SW2 OFF** (I2C mode)
+- **MT3608** — factory se 28V tak. **CCW = zyada voltage (ulta!)**. Pehle 5.0V set karo, load nahi
+- **AMS1117 module** — **unsoldered** aata hai
+- **Resistor kit mein 20k nahi** → 2× 10k series
+- **100nF ceramic ×4** kharidna baaki
+
+---
+
+## 7. Power tree
+
+```
+18650 (2000 mAh) → TP4056 → slide switch → MT3608 (5.0V SET) → 5V rail
+                                                  ↓
+                                          AMS1117-3.3  → 3V3 rail (1.15 A)
+```
+3.3 V ≈ 1.15 A · 5 V ≈ 0.35 A · total ≈ 2.29 W → **~3.2 h**
+
+---
+
+## 8. Files — kahan kya hai
+
+| File | Kya |
+|---|---|
+| **`NEXT_SESSION_START_HERE.md`** | ⭐ **yehi file** — memory card |
+| `build/netlist.py` | ⭐ **source of truth** — PINS, ADC, BUTTONS, TIED, DIVIDERS, TFT_TRUTH/CONFLICTS/OPTIONS, PN532_TRUTH, SI5351_TRUTH, RF_TRUTH, SD_* |
+| `build/validate_netlist.py` | 0 errors / 0 warnings |
+| `build/make_wiring_4k.py` | 4K map builder → `docs/VAJRA_WIRING_4K.svg/.png` |
+| `build/tft_probe/` | ILI9341 vs ST7789 detect sketch |
+| `build/sd_scan/` | SD pin finder (safe) |
+| `docs/VAJRA_VERIFIED_FROM_INVOICE.md` | ⭐ har SKU + source + meri 4 galtiyan |
+| `docs/VAJRA_PHOTO_CHECKLIST.md` | ⭐ 5 photo + 3 safety checks |
+| `docs/VAJRA_COMPONENT_AUDIT.md` | 19 items, confidence + risk |
+| `docs/VAJRA_SD_CARD_EXPLAINED.md` | SD ka sach |
+| `docs/VAJRA_PIN_LIMIT_EXPLAINED.md` | GPIO budget |
+| `docs/VAJRA_PIN_BUDGET_LOCKED.md` | ⚠️ **STALE** — update karna hai |
+
+### ⚠️ IMPORTANT — `build/` folder workspace se GAYAB ho jaata hai
+
+Workspace snapshots **`build/` naam ka folder exclude** karte hain. Isliye `build/netlist.py`
+naye session mein nahi milega. **Restore karne ka tarika:**
+
+```bash
+cd /home/user && rm -rf vajra-os
+git clone https://github.com/Rishavdes/VAJRA-OS-.git vajra-os
+# ab build/ wapas aa jayega (GitHub par safe hai)
+```
+
+`docs/`, `README.md`, aur ye file **persist hote hain** — sirf `build/` chhoot jaata hai.
+
+**Build command:** `cd build && python3 make_wiring_4k.py` → phir
+`python3 -c "import cairosvg; cairosvg.svg2png(url='../docs/VAJRA_WIRING_4K.svg', write_to='../docs/VAJRA_WIRING_4K.png', output_width=3840)"`
+*(cairosvg by default installed nahi hota — `pip install cairosvg`)*
+
+---
+
+## 9. Meri 4 galtiyan jo dobara nahi karni
+
+| # | Galat | Sahi |
+|---|---|---|
+| 1 | TFT "ST7789" | **R260027 "V1.2"** = ILI9341. ST7789 = SKU 62026 @₹1049 (jo kharida nahi) |
+| 2 | "TFT RESET 3V3 par tied" | **Tied nahi hota** — GPIO chahiye, free nahi hai |
+| 3 | "TFT BL 3V3 par tied" | **30–100 mA** — 5V par jaana chahiye |
+| 4 | "MT3608 ko voltage **badhane** ke liye ghumao" | **CCW = zyada**, CW = kam |
+
+**Aur ek:** maine kaha "SD slot nahi hai" — **tha.** User sahi tha.
+
+---
+
+## 10. Naye session ke liye — pehla message kaisa ho
+
+Agar user sirf "continue" ya "kya kar rahe the" bole, to **ye padho aur seedha ye poocho:**
+
+> "Photo aa gayi? Agar haan, 1-5 bhejo. Agar nahi, to kya main TFT ke 4 options
+> (A/B/C/D) mein se ek final kar doon taaki map lock ho jaye?"
+
+**Kabhi bhi ye mat karna:**
+- ❌ Bina photo ke pin map "final" bolna
+- ❌ Product page padh ke pinout confirm karna
+- ❌ GPIO budget check kiye bina naya pin assign karna
+- ❌ "Sab 100% verified hai" bolna — jab tak photo na aaye
+
+---
+
+## 11. Next actions — priority order
+
+| # | Kaam | Kaun |
+|---|---|---|
+| 1 | 5 photo bhejna | **User** |
+| 2 | TFT ke 4 options mein se ek chunna (A/B/C/D) | **User** |
+| 3 | Photos ke hisaab se netlist lock | AI |
+| 4 | `tft_probe` sketch chala kar driver confirm | User (board aane par) |
+| 5 | Naya 4K map, zero `?` | AI |
+| 6 | `VAJRA_PIN_BUDGET_LOCKED.md` update (stale hai) | AI |
+| 7 | 100nF ×4 kharidna | User |
+
+---
+
+**GitHub:** `Rishavdes/VAJRA-OS-` · `main` · **HEAD `e0756e4`**
+**Drive:** file `1UJ6xhVTIHOvsDAmsYb0luk7wfOqKXIfs` (folder)
