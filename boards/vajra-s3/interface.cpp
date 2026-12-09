@@ -1,43 +1,47 @@
 /*
  * =====================================================================================
- *  VAJRA  -  board interface for ESP32-S3 N16R8 (EdgeHax S3-PRO)
+ *  VAJRA  -  board interface for ESP32-S3-DevKitC-1 N16R8 (Robu R263505)
  * =====================================================================================
  *  Copy this folder into <bruce-repo>/boards/vajra-s3/ and build with:
  *      pio run -e vajra-s3 -t upload
  *
- *  Written against the real Bruce API as of the porting guide in boards/README.md:
- *    - _setup_gpio()   runs first, fills bruceConfigPins.*, inits input HAL
- *    - InputHandler()  runs every ~10 ms in its own task; MUST NOT BLOCK
- *  Only InputHandler() has no weak default, so both are present here.
- *
- *  PIN MAP  (this file is the single source of truth - do not duplicate it anywhere)
+ *  PIN MAP  (this file is the single source of truth - do not duplicate it)
+ *  Generated from build/netlist.py, checked by build/validate_netlist.py
  *  ------------------------------------------------------------------------------
- *   I2C    SDA 8    SCL 18    PN532 0x24  Si5351 0x60
- *   SPI-A  (= the only free SPI bus)  SCK 12  MISO 13  MOSI 11
- *   CC1101 CS 10    GDO0 9        <- GDO2 is NOT wired (see NOTE 1)
- *   NRF24  CSN 5    CE 4
- *   LoRa   CS 3    IRQ/DIO0 26   RST 27   (SX1278, shares SPI bus)
- *   TFT    CS 1     DC 2          (RST and BL tied to 3V3 -> no GPIO)
- *   PN532  IRQ 17   RSTO 21
- *   IR     RX 15    TX 16
- *   Buttons 38 39 40 41 42   (Prev Next Up Down Sel)
- *   Buzzer 47       Vibration 46*     1-Wire 7      (*needs 10k pull-down)
- *   RDM6300 RX 6 (via divider)  TX not used (RDM6300 is read-only)
- *   315RX 43       315TX 45       (RX moved 14 -> 43: 14 is SD DAT2.
- *                                   TX moved 48 -> 45: 48 is the battery ADC.
- *                                   Not redundant: our CC1101 is the 433 MHz
- *                                   variant, matched for 387-464 MHz only.)
- *   Battery ADC 48
+ *   BOARD   : ESP32-S3-DevKitC-1 v1.1 N16R8 - 27 usable GPIO on the headers
+ *   I2C     : SDA 8    SCL 18      PN532 0x24   Si5351 0x60
+ *   SPI     : SCK 12   MISO 13   MOSI 11   (4 devices, own CS each)
+ *   TFT     : CS 15    DC 16       ST7789 240x320, RST+BL tied to 3V3
+ *   CC1101  : CS 10    GDO0 21     GDO2 not wired
+ *   NRF24   : CS 47    CE 48
+ *   LoRa    : CS 14    DIO0 6      RST tied to 3V3 (RadioLib rst = -1)
+ *   PN532   : RSTO tied to 3V3 (I2C polling)   IRQ not wired
+ *   IR      : TX 1     RX 40       (VS1838B)
+ *   1-Wire  : 2        (4.7k pull-up to 3V3)
+ *   Buzzer  : 42       (1k -> 2N2222, 10k pull-down)
+ *   Buttons : PREV 17  NEXT 7  UP 38  DOWN 39  SEL 41
+ *   RDM6300 : RX 44    (5V TX -> 10k/20k divider)
+ *   315 RX  : DATA 43  (5V -> 10k/20k divider)
+ *   Analog  : BATTERY 4   ROCKER_X 9   ROCKER_Y 5     all ADC1
+ *   Rocker  : analog mode - VRx 9, VRy 5, switch to GND (no GPIO)
  *
- *   NEVER USE: 14 (SD DAT2), 33-37 (octal PSRAM), 19/20 (native USB),
- *              43/44 (UART0 - 43 allowed but avoid), 0 (boot strap).
- *   STILL FREE after everything above: 28, 29, 30, 31, 32 (+44 if UART0 is
- *              sacrificed). Use those for the 5D rocker's direction pins, or
- *              drop the 315 MHz pair to free 43/45 as well.
- *   microSD: ONBOARD SLOT, fixed wiring, USE_SD_MMC 1-bit on
- *            CLK 12 / CMD 11 / D0 13 / D3 10 / D1 9 / D2 14  (see NOTE 2)
- * =====================================================================================
+ *   NO microSD. The DevKitC-1 has no SD slot, so USE_SD_MMC is off and the
+ *   six GPIOs the EdgeHax used to spend on it are available. No vibration
+ *   motor either: with 27 GPIO and 27 signals there is nothing left.
+ *
+ *   NEVER USE
+ *     33-37  octal PSRAM on N16R8 (35/36/37 reach the header but crash)
+ *     19, 20 native USB
+ *     45     VDD_SPI strap - HIGH at boot and the board never starts
+ *     0      onboard BOOT button
+ *     26-32  NOT BROKEN OUT on DevKitC-1 at all
+ *
+ *   ADC RULES (the ESP32-S3 has analog input only on GPIO 1-20)
+ *     ADC1 = GPIO1-10   keeps working while Wi-Fi runs  <- everything here
+ *     ADC2 = GPIO11-20  dies the moment Wi-Fi starts
+ *     GPIO21-48         no ADC channel at all
  */
+
 
 #include "core/bus_HAL.h"
 #include "core/configPins.h"
@@ -56,33 +60,18 @@
 //  TWO HARD CONSTRAINTS ON THIS BOARD - read before changing any pin
 // =====================================================================================
 //
-//  NOTE 1 - CC1101 GDO2 must stay UNWIRED.
-//    Bruce's `SPIPins` is {sck, miso, mosi, cs, io0, io2}. io2 is the CC1101's
-//    GDO2 pin, used ONLY by rf_listen.cpp / rf_signal_spectrum() to count pulses
-//    in hardware. Nothing else in the firmware touches it. It is deliberately
-//    left as GPIO_NUM_NC here, because GPIO 14 - the pin we used to give it -
-//    is now the SD card's DAT2 line. Sub-GHz record, replay, brute-force and
-//    every protocol decoder keep working; only the spectrum screen loses its
-//    hardware pulse counter.
+//  NOTE 1 - CC1101 GDO2 is left unwired on purpose.
+//    Bruce's SPIPins is {sck, miso, mosi, cs, io0, io2}; io2 is the CC1101's
+//    GDO2, used only by the hardware pulse counter in the spectrum screen.
+//    No GPIO is spare on this build, so it stays GPIO_NUM_NC. Every protocol
+//    decoder, record, replay and brute-force path keeps working - only the
+//    spectrum screen loses its hardware counter.
 //
-//  NOTE 2 - the onboard microSD slot is HARD-WIRED on the EdgeHax S3-PRO.
-//    Confirmed on Edgehax's own pinout sheet and in the S3-PRO silkscreen:
-//        SD   GPIO        SD   GPIO
-//        D2    9          CMD  11
-//        D3   10          CLK  12
-//        D0   13          D1   14
-//    It cannot be re-routed, so those six GPIOs belong to the card whether you
-//    use it or not. Consequences:
-//      * The shared SPI bus (SCK 12 / MOSI 11 / MISO 13) is permanently loaded.
-//      * CMD (11), D3 (10) and D2 (9) pull the CC1101's MOSI / CS / GDO0 lines.
-//        The card is only driven while a transfer is running, so this is safe -
-//        but it means the SD bus and the radio bus cannot run at the same time.
-//      * D1 (14) used to be the 315 MHz receiver input. That is why the receiver
-//        moved to GPIO 43 - it cannot live on a card line without fighting the
-//        filesystem. GPIO 14 is now purely SD.
-//    Everything else on the board was moved OFF these six pins to make room.
-//    If you ever swap the slot for an SPI breakout, set USE_SD_MMC off and put
-//    a free pin in SDCARD_bus.cs instead.
+//  NOTE 2 - there is no microSD on this board.
+//    The EdgeHax S3-PRO had a soldered slot on fixed GPIOs; the plain
+//    DevKitC-1 does not. USE_SD_MMC is therefore off in vajra-s3.ini, and the
+//    six GPIOs the old board spent there are now real signal pins. Nothing in
+//    this file touches SDMMC.
 // =====================================================================================
 
 // -------------------------------------------------------------------------------------
@@ -92,11 +81,11 @@
 //      Prev + Next pressed together = Esc
 //  That matches VAJRA's physical row: Left, Right, Up, Down, OK
 // -------------------------------------------------------------------------------------
-#define BTN_PREV 38
-#define BTN_NEXT 39
-#define BTN_UP   40
-#define BTN_DOWN 41
-#define BTN_SEL  42
+#define BTN_PREV 17
+#define BTN_NEXT 7
+#define BTN_UP   38
+#define BTN_DOWN 39
+#define BTN_SEL  41
 
 static DeviceButtons buttonsCfg() {
     DeviceButtons cfg;
@@ -115,134 +104,107 @@ static DeviceButtons buttonsCfg() {
 //  _setup_gpio()  -  runs BEFORE display and filesystem
 // -------------------------------------------------------------------------------------
 void _setup_gpio() {
+    // =================================================================================
+    //  All numbers below come from build/netlist.py. Change them there, not here.
+    // =================================================================================
+
     // ---- I2C: one bus, three devices ------------------------------------------------
-    // OLED 0x3C, PN532 0x24, Si5351 0x60 - three different addresses, no conflict.
+    // PN532 0x24, Si5351 0x60, OLED 0x3C - three different addresses, no conflict.
+    // 4.7k pull-ups on SDA and SCL to 3V3 (one pair, on the bus).
     bruceConfigPins.i2c_bus = {(gpio_num_t)8, (gpio_num_t)18};     // sda, scl
     bruceConfigPins.sys_i2c = {(gpio_num_t)8, (gpio_num_t)18};
 
-    // ---- UART: RDM6300 125 kHz reader ---------------------------------------------
-    // RDM6300 TX -> ESP32 GPIO 6  (through a 1k/2k divider, it is 5 V logic)
-    // The RDM6300 has no RX pin in read-only mode, and GPIO 33-37 are reserved for
-    // the N16R8's in-package octal PSRAM. TX is therefore set to -1 (unused).
-    // NOTE: GPIO 43/44 are UART0 on this board - deliberately NOT used.
-    bruceConfigPins.uart_bus = {(gpio_num_t)6, (gpio_num_t)-1};    // rx, tx(unused)
-    // rfid125.cpp reads bruceConfigPins.uart_bus, so this one line is what makes
-    // Bruce's "RFID 125 kHz" reader work on VAJRA.
+    // ---- UART: RDM6300 125 kHz reader ----------------------------------------------
+    // RDM6300 TX (5 V) -> 10k/20k divider -> GPIO 44.
+    // GPIO 43/44 are UART0's pads, but UART0 is not used here (the console is the
+    // native USB-CDC port), so 44 is a free input. 43 carries the 315 MHz receiver.
+    // TX is -1: the RDM6300 is read-only, it has no RX line.
+    bruceConfigPins.uart_bus = {(gpio_num_t)44, (gpio_num_t)-1};   // rx, tx(unused)
 
-    // ---- SPI: CC1101 + NRF24 share SCK/MISO/MOSI, separate CS ---------------------
-    //  GDO2 / io2 is GPIO_NUM_NC - see NOTE 1 at the top of this file.
+    // ---- SPI: shared bus, four chip selects ----------------------------------------
+    // SCK 12 / MISO 13 / MOSI 11 feed the TFT, CC1101, NRF24 and LoRa together.
+    // Only one CS may be LOW at a time; every one of them is parked HIGH below.
+    //   GDO2 / io2 is GPIO_NUM_NC - see NOTE 1.
     bruceConfigPins.CC1101_bus = {
-        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)10, (gpio_num_t)9,
-        (gpio_num_t)GPIO_NUM_NC
-    }; // sck, miso, mosi, cs, gdo0, gdo2(unused)
-    bruceConfigPins.NRF24_bus = {
-        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)5, (gpio_num_t)4
+        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11,
+        (gpio_num_t)10,            // cs
+        (gpio_num_t)21,            // io0 = GDO0 (packet interrupt)
+        (gpio_num_t)GPIO_NUM_NC    // io2 = GDO2, not wired
     };
- // sck, miso, mosi, csn, ce
-    bruceConfigPins.outer_bus = {(gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, GPIO_NUM_NC};
+    bruceConfigPins.NRF24_bus = {
+        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11,
+        (gpio_num_t)47,            // csn
+        (gpio_num_t)48             // ce
+    };
+    bruceConfigPins.outer_bus = {
+        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)GPIO_NUM_NC
+    };
 
-    // ---- LoRa SX1278 (433 MHz) ------------------------------------------------
-    // Shares SCK/MISO/MOSI with CC1101 + NRF24 + TFT; CS 3 keeps it apart.
-    //   io0 = RST, io2 = DIO0/IRQ  - LoRaRF.cpp REFUSES to start without an IRQ
-    //   pin ("LoRa IRQ pin not configured!"), so it cannot be left NC.
-    // BUSY is SX1262-only, so it costs no pin here.
-    // GPIO 26/27 are ordinary digital pins on the S3 (also ADC2, unused here).
+    // ---- LoRa SX1278 433 MHz -------------------------------------------------------
+    //   io0 = RST  -> tied to 3V3 on the module, so GPIO_NUM_NC here:
+    //                 RadioLib treats -1 as "no reset pin" and skips the pulse.
+    //   io2 = DIO0 -> GPIO 6. LoRaRF.cpp refuses to start without an IRQ pin
+    //                 ("LoRa IRQ pin not configured!"), so this cannot be NC.
+    // BUSY is SX1262-only, so it costs nothing.
     bruceConfigPins.LoRa_bus = {
         (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11,
-        (gpio_num_t)3,             // cs
-        (gpio_num_t)27,            // io0 = reset
-        (gpio_num_t)26             // io2 = dio0 / irq
+        (gpio_num_t)14,            // cs
+        (gpio_num_t)GPIO_NUM_NC,   // io0 = reset (tied to 3V3)
+        (gpio_num_t)6              // io2 = dio0 / irq
     };
 
-    // ---- PN532 NFC ----------------------------------------------------------------
+    // ---- PN532 NFC -----------------------------------------------------------------
+    // I2C mode (set the DIP switches on the module first). VCC must be 3.3 V.
+    // RSTO is tied to 3V3 - I2C polling does not need a reset line, and the
+    // board only has 27 free GPIO for 27 signals.
     bruceConfigPins.PN532_bus = {
-        (gpio_num_t)8, (gpio_num_t)18, (gpio_num_t)21, (gpio_num_t)17
-    }; // sda, scl, rst, irq
+        (gpio_num_t)8, (gpio_num_t)18,
+        (gpio_num_t)GPIO_NUM_NC,   // rst
+        (gpio_num_t)GPIO_NUM_NC    // irq
+    };
 
-    // ---- module selection ---------------------------------------------------------
+    // ---- module selection ----------------------------------------------------------
     bruceConfigPins.rfModule = CC1101_SPI_MODULE;
     bruceConfigPins.rfidModule = PN532_I2C_MODULE;
 
-    // ---- IR -----------------------------------------------------------------------
-    bruceConfigPins.irTx = 16;
-    bruceConfigPins.irRx = 15;
+    // ---- IR ------------------------------------------------------------------------
+    // TX on 1 through a 100 ohm series resistor, RX on 40 (VS1838B, 3.3 V).
+    bruceConfigPins.irTx = 1;
+    bruceConfigPins.irRx = 40;
 
-    // ---- 315 MHz one-pin pair -----------------------------------------------------
-    //  TX 48 -> 45 : GPIO 48 is the battery ADC (ADC1, survives Wi-Fi).
-    //  RX 14 -> 43 : GPIO 14 is the SD card's DAT1 line (NOTE 2), so the receiver
-    //                could not work there. 43 is UART0's RX pad but UART0 is not
-    //                used for anything here (console is native USB-CDC), so it is
-    //                free. It is a strapping-free, plain input pin.
-    //  This pair is NOT redundant: the CC1101 board is the 433 MHz variant, tuned
-    //  for 387-464 MHz. 315 MHz is a different board (300-348 MHz matching), so
-    //  the 315 receiver stays.
-    bruceConfigPins.rfTx = 45;
+    // ---- 315 MHz receiver ----------------------------------------------------------
+    // DATA (5 V) -> 10k/20k divider -> GPIO 43. The transmitter half of the kit is
+    // not wired: CC1101 covers 433 MHz, and a second TX would only cost a divider.
     bruceConfigPins.rfRx = 43;
 
-    // ---- 1-Wire / iButton (DS18B20 + RW1990 share it, 4.7k pull-up) ---------------
-    bruceConfigPins.iButton = 7;
+    // ---- 1-Wire / iButton ----------------------------------------------------------
+    // DS18B20 and RW1990 share it. 4.7k pull-up to 3V3 is mandatory.
+    bruceConfigPins.iButton = 2;
 
-    // ---- Buzzer + vibration motor -------------------------------------------------
-    bruceConfigPins.buzzer = 47;   // through 1k to 2N2222 base
-    // Vibration motor has no bruceConfigPins field in Bruce; it is driven by
-    // vajra_hw.cpp (module VAJRA) on GPIO 46. GPIO46 is a strapping pin: it MUST be
-    // pulled LOW at reset (10k to GND). Driving it high after boot is fine.
+    // ---- Buzzer --------------------------------------------------------------------
+    // GPIO 42 -> 1k -> 2N2222 base, emitter to GND, collector to the buzzer's -.
+    // 10k base-to-GND pull-down keeps it silent during the boot glitch window.
+    bruceConfigPins.buzzer = 42;
 
-    // ---- SD card ------------------------------------------------------------------
-    //  The onboard slot is SDMMC 1-bit, hard-wired by EdgeHax:
-    //      CLK 12 / CMD 11 / D0 13      (the three lines SDMMC actually uses)
-    //      D3 10 / D1 9  / D2 14       (also wired, must be parked as inputs)
-    //  See NOTE 2 at the top of this file.
-    //
-    //  SPIPins field order is  { sck, miso, mosi, cs }. Here they carry
-    //  CLK, D0, CMD, D3 respectively - the same four signals an SPI-mode card
-    //  needs - so the struct stays valid even though the driver is SDMMC.
-    //  The explicit gpio_num_t casts are required: a bare int list is ambiguous.
-    bruceConfigPins.SDCARD_bus = {
-        (gpio_num_t)12, (gpio_num_t)13, (gpio_num_t)11, (gpio_num_t)10
-    };   // CLK, D0, CMD, D3
-
-    //  Park the two lines SDMMC does not drive. Leaving them floating lets the
-    //  card latch into SPI mode on init, which presents as a dead socket.
-    pinMode(9, INPUT_PULLUP);
-    pinMode(14, INPUT_PULLUP);
-
-    //  Park it HIGH immediately so the card deselects while the radios boot.
-    pinMode(bruceConfigPins.SDCARD_bus.cs, OUTPUT);
-    digitalWrite(bruceConfigPins.SDCARD_bus.cs, HIGH);
-
-    // ---- park every CS line HIGH before anything talks SPI ------------------------
+    // ---- park every chip select HIGH before anything talks SPI ---------------------
     pinMode(bruceConfigPins.CC1101_bus.cs, OUTPUT);
     digitalWrite(bruceConfigPins.CC1101_bus.cs, HIGH);
     pinMode(bruceConfigPins.NRF24_bus.cs, OUTPUT);
     digitalWrite(bruceConfigPins.NRF24_bus.cs, HIGH);
     pinMode(bruceConfigPins.LoRa_bus.cs, OUTPUT);
     digitalWrite(bruceConfigPins.LoRa_bus.cs, HIGH);
-    // SX1278 RESET is active LOW: hold it in reset so the radio cannot drive
-    // MISO while the SD card or another radio owns the bus.
-    pinMode(bruceConfigPins.LoRa_bus.io0, OUTPUT);
-    digitalWrite(bruceConfigPins.LoRa_bus.io0, LOW);
 
-    // ---- battery voltage sense ---------------------------------------------------
-    //  Bruce reads the divider through -DANALOG_BAT_PIN, set in vajra-s3.ini:
-    //      -DANALOG_BAT_PIN=5 -DANALOG_BAT_MULTIPLIER=2.0f
-    //  A 100k/100k divider on the 18650 cell halves the voltage, so 4.20 V full
-    //  charge arrives as 2.10 V - comfortably inside the ESP32-S3 ADC range.
-    //  GPIO 48 is ADC1, which keeps working while Wi-Fi is on (ADC2 does not).
-    //
-    //  This pin used to drive the separate 315 MHz transmitter. That moved to
-    //  GPIO 45 because a real battery reading is worth more than a second
-    //  315 MHz transmitter - and the 315 pair is not redundant either way: our
-    //  CC1101 is the 433 MHz variant (387-464 MHz matching), it cannot reach
-    //  315 MHz. Both 315 lines moved: TX 48 -> 45, RX 14 -> 43.
+    // ---- battery voltage sense -----------------------------------------------------
+    // 100k/100k divider on the 18650 CELL (not on the 5 V rail - that is regulated
+    // and tells you nothing). GPIO 4 is ADC1_CH3: the bank that survives Wi-Fi.
+    //      cell +  --[100k]--+--[100k]--  cell -
+    //                        |
+    //                     GPIO 4
+    // 4.20 V full arrives as 2.10 V; ANALOG_BAT_MULTIPLIER=2.0f undoes it.
     analogReadResolution(12);
-    pinMode(48, INPUT);
+    pinMode(4, INPUT);
 
-    // ---- extra outputs VAJRA owns ------------------------------------------------
-    pinMode(46, OUTPUT);          // vibration motor gate (10k pull-down mandatory)
-    digitalWrite(46, LOW);
-
-    // ---- input HAL ---------------------------------------------------------------
+    // ---- input HAL -----------------------------------------------------------------
     // count MUST match the hal_buttons_poll_N() called in InputHandler()
     hal_buttons_init(buttonsCfg(), 5);
 
