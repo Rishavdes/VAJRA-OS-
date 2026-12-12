@@ -3,7 +3,7 @@
 > **Agar tum AI ho aur naya session start ho raha hai: ye poora file padho, phir user se baat karo.**
 > **Agar tum user ho (Rishav): ye file tumhare liye bhi hai — jo bhi ho, status yahan hai.**
 
-**Last updated:** 2026-12-12 · **Repo HEAD:** `66c0abe` · **Netlist:** `0 errors / 0 warnings`
+**Last updated:** 2026-12-12 · **Repo HEAD:** `a196b3b` (+ is turn ke 4 file push hone baaki) · **Netlist:** `0 errors / 0 warnings`
 
 ---
 
@@ -19,6 +19,46 @@
 | 2026-11-29 | Stage plan (Robu → Stage 1, FlyRobo → Stage 2), HEAD `ab7070f` |
 | 2026-12-12 | **Robu box aa gaya.** Board photo mili → S3-PRO confirm, 4-pin header `SCL SDA VCC GND`, RESET/BOOT buttons. Stage 1 build guide, HEAD `66c0abe` |
 | 2026-12-12 | Multimeter guide + **TFT touch/SD correction** (user sahi tha — SD Stage 1 mein chal sakta hai) |
+| 2026-12-12 | **Meter confirm: UNITY MAS830L** (clone of Mastech MAS830L). Annotated chart `docs/VAJRA_MAS830L.png`, steps `docs/VAJRA_METER_MAS830L_STEPS.md`. **Gmail se 19-page cart PDF mila** → `docs/VAJRA_CART_PHOTO_AUDIT.md`. **SD decision** `docs/VAJRA_SD_WHICH_SLOT.md` |
+
+---
+
+### ✅ UPDATE (2026-12-12, late) — meter, cart photos, SD decision
+
+**(a) Meter:** user ka meter **UNITY MAS830L** hai — Mastech MAS830L ka clone,
+wahi dial aur wahi 2000-count display. Chart `docs/VAJRA_MAS830L.png` par user
+ki **apni photo** ke upar 1–8 number lage hain (200 px grid se coordinates
+verify kiye). Steps: `docs/VAJRA_METER_MAS830L_STEPS.md`.
+
+Meter ke sach jo yaad rakhne hain:
+- Dial ke 3 block VAJRA mein **kabhi nahi**: `A⎓` (current), `V~` (AC), `10 A` socket.
+- Sirf 2 position: **`V⎓` → 20** (volt) aur **Ω/beep block** (beep).
+- `10 A` socket mein **fuse nahi hota** — wahan probe lagana = meter ke andar short.
+- MAS830L ka beep threshold **~70 Ω** (manual: 70±30 Ω).
+- Beep symbol ki position us photo par **glare ke neeche** hai — chart par
+  "ohl + beep block" box hai; user dial ghumate hue `🔊`/Ω dhoondh lega.
+
+**(b) Gmail — cart photos mil gayi.** Email **"vajra robu cart items.pdf"**
+(12 Dec 2026 18:24, 19 page, 18 MB, photo-only PDF). Poore audit:
+`docs/VAJRA_CART_PHOTO_AUDIT.md`. Photo se naye facts:
+- **CC1101 par pin labels nahi chhape** (page 14) → pin order board ki shape se, guess nahi
+- **NRF24 par labels HAIN** (`CE CSN SCK MOSI MISO IRQ`, `VCC GND`) ✅
+- **TFT ke peeche 2 header + 4 SD pad** — touch (`T_CLK T_CS T_DIN T_DO T_IRQ`)
+  aur SD (`SD_CS SD_MOSI SD_MISO SD_SCK`) dono ke pin board par nikle hue hain
+- **TFT ka `J1` jumper abhi bhi UNVERIFIED** — photo mein glare, solder blob dikhta nahi
+- PN532 = **HW-147C V0.0.1**, DIP switch + `ADR0 ADR1`, card + fob box mein hain
+
+**(c) SD — final decision.** User ne poochha "SD board ke slot par kyun nahi".
+Sach: **board ka slot GPIO mapping public nahi hai** (Edgehax pinout sheet,
+GitHub repo, Robu page — teeno mein nahi). Isliye:
+- **Aaj ka raasta:** TFT ke peeche wala slot (mapping silkscreen se known) —
+  `SD_CS = GPIO 43`, `MOSI 11 / SCK 12 / MISO 13` share. Touch → `T_CS = GPIO 44`.
+- **Board ka slot:** Option C = Edgehax se schematic maango; Option B = test sketch
+  (4 candidate sets, sirf board + USB laga ke). Detail: `docs/VAJRA_SD_WHICH_SLOT.md`.
+
+**Nayi files is turn:** `docs/VAJRA_METER_MAS830L_STEPS.md`,
+`docs/VAJRA_MAS830L.png`, `build/make_meter_mas830l.py`,
+`docs/VAJRA_CART_PHOTO_AUDIT.md`, `docs/VAJRA_SD_WHICH_SLOT.md`
 
 ---
 
