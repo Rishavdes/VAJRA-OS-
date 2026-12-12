@@ -1,0 +1,244 @@
+# VAJRA — asli rukawatein (walls), rank ke saath
+
+Aapne poochha: *"what wall is standing between our VAJRA device creation?"*
+
+Multimeter kharab ho gaya — par **wo sirf 1 rukawat thi, aur 4 mein se 3
+kaam uske bina ho jaate hain**.
+
+Neeche **har wall** hai: asli hai ya nahi, aur **kitne minute mein tootegi**.
+
+---
+
+## 0. Ek line ka jawab
+
+**Sabse badi rukawat meter nahi hai — wo ye hai ki humne abhi tak board ko
+ON hi nahi kiya.**
+
+Aaj tak hum sirf **kagaz par** kaam kar rahe hain (pin map, wiring, photos,
+datasheet). **Board ek baar USB par laga ke, LED jal gayi — uske baad hi
+pata chalega ki plan sach mein kaam karta hai ya nahi.**
+
+Aur us test ke liye **kisi multimeter ki zarurat nahi**. Sirf **USB cable** aur
+**laptop**.
+
+---
+
+## 1. 🟥 WALL #1 — Board aaj tak ON nahi hua (ASLI, sabse badi)
+
+| | |
+|---|---|
+| **Kya ruk raha** | Pata nahi board zinda hai, boot hota hai, ya dead |
+| **Kya chahiye** | **USB-C data cable** + laptop |
+| **Kitna time** | **2 minute** |
+| **Meter chahiye?** | ❌ **nahi** |
+
+**Kaise todna hai:**
+
+1. USB-C cable se board laptop mein lagao.
+2. Laptop mein **naya COM port** aaya? (Windows: Device Manager → Ports)
+3. Board par **teen chhote LED** hain — `GPIO 40` orange, `GPIO 41` white,
+   `GPIO 42` green. Ye **kisi wire ke bina** jal sakte hain.
+
+> ⚠️ **Cable data wali honi chahiye.** Market mein sirf-charging cables milti
+> hain jinme data ke 2 taar nahi hote. Agar COM port na aaye — **pehle cable
+> badlo**, board ko dosh mat do.
+
+**Iske baad hum "guess" nahi kar rahe honge — hum dekh rahe honge.**
+
+---
+
+## 2. 🟥 WALL #2 — Software install nahi hai (ASLI)
+
+| | |
+|---|---|
+| **Kya ruk raha** | Code likha hai par chalane ki jagah nahi |
+| **Kya chahiye** | **Arduino IDE** (aasaan) ya **PlatformIO** (better) |
+| **Kitna time** | **20–30 min** (download slow ho sakta hai) |
+| **Meter chahiye?** | ❌ nahi |
+
+**Board ka naam:** `ESP32-S3-WROOM-1 N16R8` — **16 MB flash + 8 MB PSRAM**.
+Arduino IDE mein board **"ESP32S3 Dev Module"** chunna hai, aur settings:
+
+| Setting | Value | Kyun |
+|---|---|---|
+| Flash Size | **16MB (128Mb)** | board 16MB ka hai |
+| PSRAM | **OPI PSRAM** | N16**R8** = octal PSRAM |
+| USB CDC On Boot | **Enabled** | serial native USB se aayega |
+| Upload Mode | UART0/HW CDC | default theek |
+
+> ⚠️ **Ye 4 settings galat hui to board boot hi nahi hoga** aur aapko lagega
+> board kharab hai. Ye ek line baar-baar padho.
+
+---
+
+## 3. 🟨 WALL #3 — Multimeter dead (ASLI, par chhoti)
+
+| | |
+|---|---|
+| **Kya ruk raha** | 3 voltage readings + short test |
+| **Meter ke bina ho sakta?** | ✅ **haan — 80%** |
+
+**Kaise:** Stage 1 mein **sab kuch USB se chalega**. USB 5V deta hai → board ka
+apna AMS1117 3.3V banata hai → wahi 3.3V TFT aur modules ko jaata hai.
+
+**Isliye in teeno ki zarurat Stage 1 mein hi nahi:**
+
+| Cheez | Stage 1 mein chahiye? | Kyun |
+|---|---|---|
+| 18650 cell | ❌ nahi | USB se power |
+| **MT3608** (5V boost) | ❌ nahi | USB 5V de raha hai |
+| **AMS1117** (3.3V) | ❌ nahi | board par pehle se hai |
+| Fuse/beep test | ❌ nahi | board apne aap bata dega |
+
+**Meter ka kaam sirf 2 jagah bacha:**
+- **Short test** → isko **firmware se** karenge (pin ko pull-up karke padho — 0V = short)
+- **Voltage verify** → ESP32 khud voltmeter ban jata hai (10K+10K divider,
+  code `docs/VAJRA_METER_FAULT_DIAGNOSIS.md` mein)
+
+✔️ **Board `VCC` ka 3.3V already confirm ho chuka** (Robu page + pinout PDF) —
+wo reading kabhi chahiye hi nahi thi.
+
+---
+
+## 4. ✅ WALL #4 — TFT ka `J1` jumper (**YE WALL NAHI HAI**)
+
+Pehle main isko rukawat bata raha tha. **Galti thi.** Simple rule se ye khatam:
+
+> ## 🟢 TFT ko hamesha **3.3V** do. **5V kabhi nahi.**
+
+**Kyun ye safe hai — dono haalaton mein:**
+
+| J1 ki halat | 3.3V dene par | 5V dene par |
+|---|---|---|
+| **Closed** (solder blob) | ✅ perfect — panel ko seedha 3.3V | 🔥 **jal jayega** |
+| **Open** | regulator 3.3V ko aur neeche gira dega → display **blank/dim**, **kuch nahi jalega** | ✅ chalta |
+
+**Yaani 3.3V = dono case mein safe.** Aur agar 3.3V par display **blank** aaye,
+to iska matlab **J1 open hai** — tab 5V dena safe hai (kyunki closed hota to
+3.3V par chal jata).
+
+**Isliye:** `J1` ki photo, beep, kuch nahi chahiye. **Bas "3.3V pehle, 5V kabhi
+nahi" ka rule follow karo.** J1 khud bata dega.
+
+---
+
+## 5. ✅ WALL #5 — I2C ka 1.27mm connector (**YE BHI WALL NAHI**)
+
+Board par **4-pin I2C header 1.27mm pitch** ka hai. Aapke PN532 ke cables
+**2.54mm** hain — wo usme nahi ghusenge.
+
+**Par iski zarurat hi nahi:**
+- Board ke **dono taraf 2.54mm pin headers** hain (foto mein peele headers)
+- I2C = **`SDA` GPIO 8**, **`SCL` GPIO 18** — **dono side header par hain**
+- Wahan se **normal dupont jumper** lag jayegi
+
+**1.27mm connector ko chhod do.** Wo sirf tab kaam aayega jab case banega.
+
+---
+
+## 6. ✅ WALL #6 — Board ka SD slot ka mapping (**Stage 1 mein zarurat nahi**)
+
+SD card Stage 1 mein **optional** hai. Pehle board + display chale, phir SD.
+Mapping ka masla baad mein — `docs/VAJRA_SD_WHICH_SLOT.md`.
+
+---
+
+## 7. 🔴 WALL #7 — NAYA MILA: onboard LED vs hamare pins (**ASLI, par Stage 1 mein nahi**)
+
+Pinout PDF padhte hue ye mila:
+
+| Board par LED | GPIO | Hamare plan mein wo pin |
+|---|---|---|
+| Orange LED | **40** | `IR_RX` |
+| White LED | **41** | `BTN_SEL` |
+| Green LED | **42** | `BUZZER` |
+
+**Matlab:** jab aap buzzer bajayenge, **green LED bhi jalegi**. Aur `BTN_SEL`
+dabane par **white LED** jalegi.
+
+**Ye khatarnak nahi hai** (LED ke saath resistor lagaa hai), par ye **badsoorat**
+hai aur pin par extra load daalta hai.
+
+**Stage 1 mein ye faayda hai:** inhi LEDs se test karenge — **kisi wire ke bina**.
+**Stage 2 se pehle** decide karna hoga: LED rakhein ya signal. Ye ek chhoti
+trade-off hai, main us waqt 2 option dunga.
+
+---
+
+## 8. Summary — walls ka scoreboard
+
+| # | Wall | Asli? | Time | Meter? |
+|---|---|---|---|---|
+| 1 | Board ON nahi hua | 🟥 **haan** | **2 min** | ❌ |
+| 2 | Software install nahi | 🟥 **haan** | 20–30 min | ❌ |
+| 3 | Meter dead | 🟨 thodi | — | — |
+| 4 | TFT `J1` | ✅ **nahi** — 3.3V rule | 0 | ❌ |
+| 5 | I2C 1.27mm connector | ✅ **nahi** — side header use karo | 0 | ❌ |
+| 6 | SD mapping | ✅ **nahi** (Stage 1 mein) | 0 | ❌ |
+| 7 | LED vs pins | 🟨 baad ki baat | — | ❌ |
+
+**Toh asli rukawatein sirf 2 hain: USB cable, aur 30 minute ka software install.
+Baaki sab multimeter ke bina ho jata hai.**
+
+---
+
+## 9. Pehla ghanta — exact steps (koi meter nahi)
+
+### Step 1 (2 min) — Board zinda hai?
+- USB-C data cable se laptop mein lagao
+- Naya **COM port** dikha? → board zinda ✅
+- Nahi dikha → **dusri cable** try karo (data wali)
+
+### Step 2 (20–30 min) — Software
+- Arduino IDE install karo
+- Boards Manager → **esp32 by Espressif** install
+- Board: **ESP32S3 Dev Module**
+- Settings: **Flash 16MB · PSRAM OPI · USB CDC On Boot = Enabled**
+
+### Step 3 (5 min) — Pehla test, **zero wire**
+```cpp
+// VAJRA smoke test — board ke 3 onboard LED, koi wire nahi
+// Orange = GPIO 40, White = GPIO 41, Green = GPIO 42
+const int LEDS[3] = {40, 41, 42};
+
+void setup() {
+  for (int i = 0; i < 3; i++) pinMode(LEDS[i], OUTPUT);
+  Serial.begin(115200);
+  delay(500);
+  Serial.println("VAJRA board alive");
+}
+
+void loop() {
+  for (int i = 0; i < 3; i++) {
+    digitalWrite(LEDS[i], HIGH);
+    Serial.printf("LED on GPIO %d\n", LEDS[i]);
+    delay(400);
+    digitalWrite(LEDS[i], LOW);
+  }
+  delay(600);
+}
+```
+
+**Screen par teen LED ek-ek karke jalengi = board 100% theek hai.** ✅
+
+### Step 4 (10 min) — TFT, sirf **3.3V**
+- TFT ka `VCC` → board ka **`3V3`** pin (**5V nahi!**)
+- `GND` → `GND`
+- Baaki wiring main us waqt dunga jab Step 3 pass ho jaye
+
+> **Step 3 pass hone se pehle Step 4 mat karo.** Ek cheez ek baar.
+
+---
+
+## 10. Isliye aaj ka kaam
+
+**Meter ko bhool jao — wo baad mein theek hoga ya naya aayega.**
+**Aaj sirf ek cheez karo: board ko USB par lagao aur batao kya hua.**
+
+| Aap batao | Main dunga |
+|---|---|
+| "COM port aaya" | Step 2 + blink code |
+| "COM port nahi aaya" | cable/port troubleshoot |
+| "port aaya par upload fail" | BOOT+RESET trick (hold BOOT, tap RESET, release) |
+
+**Wahi ek jawab 7 walls mein se 5 ko tod dega.**
