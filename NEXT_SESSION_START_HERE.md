@@ -19,6 +19,7 @@
 | 2026-11-29 | Stage plan (Robu → Stage 1, FlyRobo → Stage 2), HEAD `ab7070f` |
 | 2026-12-12 | **Robu box aa gaya.** Board photo mili → S3-PRO confirm, 4-pin header `SCL SDA VCC GND`, RESET/BOOT buttons. Stage 1 build guide, HEAD `66c0abe` |
 | 2026-12-12 | Multimeter guide + **TFT touch/SD correction** (user sahi tha — SD Stage 1 mein chal sakta hai) |
+| 2026-12-12 | ⚠️ **Workspace se PNG gayab ho gaya** — GitHub se `git clone` karke wapas laaya. Rule: koi bhi file missing mile to pehle repo se restore karo, regenerate mat karo |
 | 2026-12-12 | **Meter confirm: UNITY MAS830L** (clone of Mastech MAS830L). Annotated chart `docs/VAJRA_MAS830L.png`, steps `docs/VAJRA_METER_MAS830L_STEPS.md`. **Gmail se 19-page cart PDF mila** → `docs/VAJRA_CART_PHOTO_AUDIT.md`. **SD decision** `docs/VAJRA_SD_WHICH_SLOT.md` |
 
 ---
