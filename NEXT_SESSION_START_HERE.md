@@ -19,6 +19,7 @@
 | 2026-11-29 | Stage plan (Robu → Stage 1, FlyRobo → Stage 2), HEAD `ab7070f` |
 | 2026-12-12 | **Robu box aa gaya.** Board photo mili → S3-PRO confirm, 4-pin header `SCL SDA VCC GND`, RESET/BOOT buttons. Stage 1 build guide, HEAD `66c0abe` |
 | 2026-12-12 | Multimeter guide + **TFT touch/SD correction** (user sahi tha — SD Stage 1 mein chal sakta hai) |
+| 2026-12-12 | 🔧 **User OS = KALI LINUX** (Windows nahi!) — sab instructions Linux ke hisaab se do. Cable = original data cable. Board par **6 LED** (sheet par 3). Data test guide: `docs/VAJRA_KALI_DATA_TEST.md` |
 | 2026-12-12 | 🎉 **BOARD ZINDA** — user ne USB lagaya, LED rainbow + blink. Power ✅, data ❓ (COM port abhi confirm nahi). Board par pehle se firmware hai (Robu ne "TESTED OK" sticker lagaya tha) |
 | 2026-12-12 | 🔴 **Meter DEAD** (fault report) → 7 walls ka audit `docs/VAJRA_WALLS.md`. Asli rukawat = **board kabhi ON hi nahi hua**. USB cable + 30 min software |
 | 2026-12-12 | ✅ **Board `VCC` = 3.3V CONFIRMED** (Edgehax pinout PDF ka `3V3` + Robu R263505 page). Measurement #4 drop |

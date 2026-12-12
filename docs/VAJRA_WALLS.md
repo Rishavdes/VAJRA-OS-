@@ -393,6 +393,10 @@ badalta hai). ESP32-S3 DevKit boards par ye **aksar GPIO 48** par hota hai.
 
 **Par ye 100% confirm nahi hai** — Edgehax ke pinout sheet par sirf **teen** LED
 likhi hain (`40` orange, `41` white, `42` green); GPIO 48 par kuch nahi likha.
+
+> **UPDATE:** user ne bataya board par **6 LED** hain (sheet par 3). Sabse fit
+> theory: **PWR**, **CHRG**, **40**, **41**, **42**, **48 (WS2812 RGB)**.
+> "Rainbow" wala = WS2812 = GPIO 48. Confirm esptool ke baad code se karenge.
 Yaani ya to board par ek **chautha RGB LED** hai jo sheet par nahi, ya aapki
 photo/camera ne blink ko rainbow jaisa dikhaya.
 
