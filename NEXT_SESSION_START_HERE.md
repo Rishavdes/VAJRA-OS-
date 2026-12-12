@@ -26,6 +26,22 @@ phir main pin map final lock karunga.
 | 4K wiring map | ✅ `docs/VAJRA_WIRING_4K.png` (v5) |
 | Firmware | ✅ builds (Bruce fork) |
 | **Ruki hui cheez** | ⏸ **User ki 5 photo ka wait** |
+| **Stage plan** | ✅ `docs/VAJRA_STAGE_PLAN.md` — Robu box se **Stage 1 shuru ho sakta hai** |
+
+### ✅ UPDATE (2026-11-29) — Robu box aa gaya
+
+Robu ka parcel mil gaya hai. **Stage 1 (Robu-only) aaj hi shuru ho sakta hai** —
+poora plan `docs/VAJRA_STAGE_PLAN.md` mein. Short version:
+
+| | GPIO |
+|---|---|
+| **Stage 1** (Robu: ESP32 + TFT + PN532 + Si5351 + NRF24 + IR + 5 buttons + battery) | **18 / 27** |
+| **Stage 2** (FlyRobo: CC1101 + LoRa + 315 RX + RDM6300 + rocker + DS18B20) | **+8 = 27** full |
+
+**Stage 1 mein TFT ka RESET problem KHATAM** — GPIO 14 free hai (LoRa abhi nahi hai).
+
+⚠️ **Robu box mein ek bhi resistor nahi hai.** Isliye Stage 1 mein buzzer, DS18B20,
+aur dono 5V dividers **skip** — wo Stage 2 ka kaam hai.
 
 ### ⏸ BLOCKER — yahi ruka hai
 User **5 photo** bhejega (parcel aane ke baad). Uske bina main aage na badhna — warna wahi
