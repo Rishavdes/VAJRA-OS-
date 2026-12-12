@@ -19,6 +19,8 @@
 | 2026-11-29 | Stage plan (Robu → Stage 1, FlyRobo → Stage 2), HEAD `ab7070f` |
 | 2026-12-12 | **Robu box aa gaya.** Board photo mili → S3-PRO confirm, 4-pin header `SCL SDA VCC GND`, RESET/BOOT buttons. Stage 1 build guide, HEAD `66c0abe` |
 | 2026-12-12 | Multimeter guide + **TFT touch/SD correction** (user sahi tha — SD Stage 1 mein chal sakta hai) |
+| 2026-12-12 | ✅ **Board `VCC` = 3.3V CONFIRMED** (Edgehax pinout PDF ka `3V3` + Robu R263505 page). Measurement #4 drop |
+| 2026-12-12 | ⚠️ **Meter fault report** — 200k par `1`/no beep, 10A+200 par beep. `docs/VAJRA_METER_FAULT_DIAGNOSIS.md` |
 | 2026-12-12 | ⚠️ **Workspace se PNG gayab ho gaya** — GitHub se `git clone` karke wapas laaya. Rule: koi bhi file missing mile to pehle repo se restore karo, regenerate mat karo |
 | 2026-12-12 | **Meter confirm: UNITY MAS830L** (clone of Mastech MAS830L). Annotated chart `docs/VAJRA_MAS830L.png`, steps `docs/VAJRA_METER_MAS830L_STEPS.md`. **Gmail se 19-page cart PDF mila** → `docs/VAJRA_CART_PHOTO_AUDIT.md`. **SD decision** `docs/VAJRA_SD_WHICH_SLOT.md` |
 
@@ -96,7 +98,7 @@ User ne board ki top photo bheji (PDF screenshot). Confirm hua:
 | **4-pin header** | ✅ label **`SCL SDA VCC GND`** = I2C connector |
 | SD slot board par | ✅ |
 | BATT pads | ⚠️ photo mein nahi dikhe — **bottom photo chahiye** |
-| **`VCC` pad ka voltage** | ❌ **pata nahi — multimeter se naapna hai** |
+| **`VCC` pad ka voltage** | ✅ **3.3V — CONFIRMED** (pinout PDF `3V3` + Robu page 3.0–3.6V) |
 
 **Nayi files is turn:**
 - `docs/VAJRA_STAGE1_BUILD.md` — step-by-step, 4 rules = 4 checks

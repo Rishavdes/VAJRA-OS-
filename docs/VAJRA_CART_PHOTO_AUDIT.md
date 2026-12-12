@@ -71,7 +71,7 @@ ina dono ko Stage 2 mein daalne ki koi wajah nahi thi.
 |---|---|---|
 | **TFT ka `J1` jumper** — closed ya open | Aapki photo mein jumper pads ke upar **glare** hai; solder blob hai ya nahi, saaf nahi dikh raha | **teezi (daylight) mein, flash OFF, board ke bilkul upar se** ek close-up — ya multimeter se: beep mode, dono jumper pads par probe → **beep = closed** |
 | **Board ka SD slot ka GPIO mapping** | Manufacturer ne publish nahi kiya | Edgehax se poochho, ya test sketch (dekho `VAJRA_SD_WHICH_SLOT.md`) |
-| **Board ke `VCC` pad ka voltage** | Photo se pata nahi chalta | Multimeter: `VCC` ↔ `GND`, board USB par → reading batao |
+| ~~Board ke `VCC` pad ka voltage~~ | ✅ **CLOSED** — 3.3V confirm (dekho section 6) | — |
 | **Robu box ka poora list** | Aapke PDF photo-cart hai; Robu ka 24-item invoice separately verify hua tha | — |
 
 **J1 sabse zaroori hai.** Kyunki:
@@ -91,6 +91,38 @@ Pichhle jawab mein maine likha tha *"TFT touch + SD card = Stage 2"*.
 - Touch ko bhi **1 pin** chahiye (`T_CS`), baaki share — Stage 1 mein **GPIO 44** khaali hai.
 
 Detail: `VAJRA_SD_WHICH_SLOT.md`.
+
+---
+
+## 6. ✅ Board ka `VCC` pad = **3.3V** (confirm ho gaya)
+
+Do alag sources, dono ek hi jawab:
+
+| Source | Kya likha |
+|---|---|
+| **Edgehax pinout PDF** (aapke `esp32_pinout.pdf` mein hai) | I2C connector ke 4 pin: `SDA` `SCL` `GND` **`3V3`** |
+| **Robu page R263505** (aapne screenshot bheja) | "Operating Voltage: **3.0V – 3.6V (3.3V typical)**" |
+| Board ki photo | silkscreen par `VCC`, par PDF par `3V3` — **ek hi pin** |
+
+**Matlab:** I2C header ka `VCC` = **3.3V**, 5V nahi. Ye ESP32-S3 ke GPIO
+(3.3V max) ke saath consistent hai — 5V hota to har sensor jal jata.
+
+**Iska seedha fayda:**
+
+| Module | Chahiye | `VCC` pad se chalega? |
+|---|---|---|
+| PN532 (HW-147C) | 3.3V (5V bhi chalta hai) | ✅ **haan** |
+| NRF24L01+ PA/LNA | **sirf 3.3V** | ✅ **haan — aur yahi sahi jagah hai** |
+| CC1101 | 1.8–3.6V | ✅ haan |
+| Si5351A | VIN 3.3–5V | ✅ haan |
+
+**⚠️ Do cheezein jo ab bhi mana hain:**
+- Is `VCC` pad par **5V kabhi nahi** (3.6V max)
+- Kisi bhi GPIO par **5V kabhi nahi**
+- 5V chahiye to board ke **`5V` pin** se lo (wo USB/MT3608 rail hai)
+
+**Aur ek baat:** board par apna **AMS1117 3.3V regulator** hai (~800 mA).
+ESP32 khud ~250 mA leta hai, baaki modules ~300 mA — **total ~550 mA, limit ke andar** ✅
 
 ---
 
