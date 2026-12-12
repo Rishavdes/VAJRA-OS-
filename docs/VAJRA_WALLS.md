@@ -330,7 +330,43 @@ darо. COM number hona chahiye, bas.**
 > **Ye step isliye pehla hai:** jab tak board akela theek na chale, uske saath
 > kuch bhi jodna = do cheezein ek saath debug karna. Wo sabse bada time-waster hai.
 
-## W1.7 Wall #1 kab CLOSED hoga
+## W1.7 ✅ WALL #1 — CLOSED (2026-12-12)
+
+`esptool --chip esp32s3 -p /dev/ttyUSB0 --no-stub flash_id` ka **poora output**:
+
+```
+Chip is ESP32-S3 (QFN56) (revision v0.2)
+Features: WiFi, BLE, Embedded PSRAM 8MB (AP_3v3)
+Crystal is 40MHz
+MAC: b8:1f:3f:db:34:3c
+Manufacturer: 46
+Device: 4018
+Detected flash size: 16MB
+Flash type set in eFuse: quad (4 data lines)
+```
+
+| Cheez | Confirm |
+|---|---|
+| Chip | **ESP32-S3 QFN56, rev v0.2** |
+| PSRAM | **8MB** = N16R8 ✅ |
+| Flash | **16MB** (manuf 46, device 4018) ✅ |
+| Crystal | 40 MHz ✅ |
+| Port | `/dev/ttyUSB0` (CH340, `1a86:7523`) ✅ |
+| MAC | `b8:1f:3f:db:34:3c` |
+
+### Kali ka esptool bug — kaam ka nahi, ignore karo
+
+`/usr/bin/esptool` (apt package 4.7.0) mein **stub file gayab** hai:
+
+```
+FileNotFoundError: .../targets/stub_flasher/stub_flasher_32s3.json
+```
+
+- **Hardware ka dosh nahi** — chip identification stub se PEHLE hoti hai, isliye pass hui
+- **`--no-stub` se sab kuch padh sakte ho** (`flash_id` chal gaya)
+- **Flashing ke liye iski zarurat nahi** — **PlatformIO apna khud ka poora esptool laata hai**
+
+## W1.7 (purana) Wall #1 kab CLOSED hoga
 
 ✅ **Jab laptop mein COM port dikh jaye.**
 

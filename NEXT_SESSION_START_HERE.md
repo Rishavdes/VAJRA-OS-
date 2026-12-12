@@ -19,6 +19,7 @@
 | 2026-11-29 | Stage plan (Robu → Stage 1, FlyRobo → Stage 2), HEAD `ab7070f` |
 | 2026-12-12 | **Robu box aa gaya.** Board photo mili → S3-PRO confirm, 4-pin header `SCL SDA VCC GND`, RESET/BOOT buttons. Stage 1 build guide, HEAD `66c0abe` |
 | 2026-12-12 | Multimeter guide + **TFT touch/SD correction** (user sahi tha — SD Stage 1 mein chal sakta hai) |
+| 2026-12-12 | 🟢 **WALL #1 CLOSED** — `esptool --no-stub flash_id`: ESP32-S3 QFN56 rev v0.2, PSRAM 8MB, **flash 16MB**, 40MHz, MAC `b8:1f:3f:db:34:3c`, port `/dev/ttyUSB0` (CH340). Kali ka apt esptool adhoora hai (stub json gayab) — **PIO apna esptool laata hai, isliye fix zaroori nahi** |
 | 2026-12-12 | 🔧 **User OS = KALI LINUX** (Windows nahi!) — sab instructions Linux ke hisaab se do. Cable = original data cable. Board par **6 LED** (sheet par 3). Data test guide: `docs/VAJRA_KALI_DATA_TEST.md` |
 | 2026-12-12 | 🎉 **BOARD ZINDA** — user ne USB lagaya, LED rainbow + blink. Power ✅, data ❓ (COM port abhi confirm nahi). Board par pehle se firmware hai (Robu ne "TESTED OK" sticker lagaya tha) |
 | 2026-12-12 | 🔴 **Meter DEAD** (fault report) → 7 walls ka audit `docs/VAJRA_WALLS.md`. Asli rukawat = **board kabhi ON hi nahi hua**. USB cable + 30 min software |
@@ -86,7 +87,7 @@ phir main pin map final lock karunga.
 | Pin map | ✅ 27/27 GPIO, validator clean — **par 5 photo par depend karta hai** |
 | 4K wiring map | ✅ `docs/VAJRA_WIRING_4K.png` (v5) |
 | Firmware | ✅ builds (Bruce fork) |
-| **Ruki hui cheez** | ⏸ **User ki 5 photo ka wait** |
+| **Ruki hui cheez** | 🟢 board zinda — ab **PlatformIO + LED scan** (`test/led_scan/`) |
 | **Stage plan** | ✅ `docs/VAJRA_STAGE_PLAN.md` — Robu box se **Stage 1 shuru ho sakta hai** |
 
 ### ✅ UPDATE (2026-12-12) — board photo se confirm
