@@ -336,3 +336,67 @@ darо. COM number hona chahiye, bas.**
 
 Uske baad hi hum Wall #2 (software) khate hain — aur uske liye wahi COM port
 chahiye hoga jo ab mil chuka hoga.
+
+## W1.8 ✅ RESULT (2026-12-12) — board LED jal gayi, **board ZINDA hai**
+
+User ne report kiya: *"led blink and all like rainbow blue continue and other blink"*
+
+**Iska matlab:**
+
+| Cheez | Proof |
+|---|---|
+| USB 5V board tak pahunch raha hai | ✅ LED jalne ke liye power chahiye |
+| Board ka regulator 3.3V bana raha hai | ✅ chip chal raha hai |
+| ESP32 ka ROM bootloader chalu hai | ✅ LED pattern firmware chala raha hai |
+| Chip dead nahi hai | ✅ **confirm** |
+
+### Rainbow / blue LED kya hai?
+
+**Ye ROM bootloader ka pattern NAHI hai** — wo slow blink hota hai. Rainbow
+(default LED ke liye) ka matlab hai **board par pehle se koi firmware chala hua hai**.
+
+Sabse sambhavit: **Robu ka factory test firmware.**
+Aapki hi cart PDF ke **page 2** par SD slot par ek sticker chipka hai jispar
+likha hai **"TESTED OK"** — yaani board **test hokar** bheja gaya, aur test
+firmware andar chhod diya gaya.
+
+**Ye achhi khabar hai:**
+- Board **tested** hai
+- Wo firmware **hum mita denge** jab apna code flash karenge (koi nuksan nahi)
+- **Abhi usko rokne ki koshish mat karo** — bas chalta rehne do
+
+### ⚠️ LED jalna = USB DATA kaam karta hai — **ye nahi**
+
+Ye sabse important line:
+
+| Kya | Kya prove karta hai |
+|---|---|
+| **LED jalna** | **POWER** aa raha hai ✅ |
+| **COM port dikhna** | **DATA** aa raha hai ✅ |
+
+**LED chal raha hai par COM port nahi = power aa raha hai, data nahi.**
+Us case mein bhi 90% baar **cable** dosh hoti hai (charge-only cable).
+
+**Wall #1 tabhi band hoga jab laptop mein COM port dikhe.**
+
+### 🔍 Naya finding — RGB (WS2812) LED par ek pin ka conflict
+
+"Rainbow" wala LED **WS2812 / NeoPixel** type ka lagta hai (ek hi LED jo rang
+badalta hai). ESP32-S3 DevKit boards par ye **aksar GPIO 48** par hota hai.
+
+**Problem:** hamare Stage 2 pin map mein **GPIO 48 = `NRF24_CE`** hai.
+
+| Kya hoga | Kitna serious |
+|---|---|
+| NRF24 ka CE signal GPIO 48 par → RGB LED ko ajeeb data milega | **Khatarnak nahi** — LED bas random rang dikhayega, NRF24 theek chalega (LED data line high-impedance hai) |
+| LED ko control karna ho to GPIO 48 chhodna padega | Stage 2 ka chhota trade-off |
+
+**Par ye 100% confirm nahi hai** — Edgehax ke pinout sheet par sirf **teen** LED
+likhi hain (`40` orange, `41` white, `42` green); GPIO 48 par kuch nahi likha.
+Yaani ya to board par ek **chautha RGB LED** hai jo sheet par nahi, ya aapki
+photo/camera ne blink ko rainbow jaisa dikhaya.
+
+**Confirm karne ka tareeka (jab firmware flash ho jaye):** GPIO 48 par
+`digitalWrite` karo — LED badle to wahi hai.
+
+Stage 2 tak ye khula sawaal reh sakta hai — Stage 1 ko isse farq nahi padta.
