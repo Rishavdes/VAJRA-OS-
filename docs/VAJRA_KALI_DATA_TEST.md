@@ -257,3 +257,118 @@ esptool.py --chip esp32s3 -p /dev/ttyACM0 chip_id
 - chip revision kya hai
 
 **Uske baad Wall #1 CLOSED, aur hum software (Wall #2) par jaate hain.**
+
+---
+
+## 9. 🔧 Kali par esptool install — `pip` se NAHI (PEP 668)
+
+Kali (Debian) ne system Python ko lock kar diya hai. `pip install --user esptool`
+par ye error aata hai:
+
+```
+error: externally-managed-environment
+```
+
+**Ye error normal hai, kuch toota nahi.** `--break-system-packages` **mat** lagao
+(wo Kali ka Python tod deta hai). 3 sahi tareeke:
+
+### Tareeka A — apt se (sabse saaf, ek command)
+
+```bash
+sudo apt update
+sudo apt install -y esptool
+```
+
+Kali mein esptool package maujood hai. Install ke baad command ka naam
+**`esptool.py`** ya **`esptool`** ho sakta hai — dono try karo:
+
+```bash
+esptool.py version
+# ya
+esptool version
+```
+
+### Tareeka B — pipx (agar apt mein package na mile)
+
+```bash
+sudo apt install -y pipx
+pipx install esptool
+pipx ensurepath
+```
+
+Phir **naya terminal** kholo aur `esptool version` chalao.
+
+### Tareeka C — venv (sabse isolated)
+
+```bash
+sudo apt install -y python3-full python3-venv
+python3 -m venv ~/esptool-env
+source ~/esptool-env/bin/activate
+pip install esptool
+esptool version
+```
+
+**Roz `esptool` use karna ho to** venv activate karna padega:
+`source ~/esptool-env/bin/activate`
+
+> **Sabse aasaan = Tareeka A.** Ek command, kuch activate nahi karna.
+
+---
+
+## 10. ⚠️ `ls /dev/ttyUSB*` khaali aaya — port kahan gaya?
+
+Agar pehle `dmesg` mein `ttyUSB0` dikha tha aur ab `ls` khaali hai, to sabse
+common wajah **cable nikal gaya** hai (ya board ne reset kiya).
+
+**Check karo:**
+
+```bash
+lsusb | grep -Ei "1a86|10c4|303a"
+```
+
+| Output | Matlab | Ilaaj |
+|---|---|---|
+| `1a86:7523` dikha | chip USB par hai, par port nahi bana | `sudo dmesg \| tail -20` — `brltty` check karo |
+| **kuch nahi dikha** | **cable nahi laga / nikal gaya** | **cable nikaal ke dobara lagao** |
+| `brltty` dikha | Kali ka bug | `sudo apt remove brltty` |
+
+**Cable dobara lagane ke baad:**
+
+```bash
+ls -l /dev/ttyUSB* /dev/ttyACM*
+```
+
+**Port apne aap pakadne ka shortcut:**
+
+```bash
+PORT=$(ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null | head -1); echo "Port = $PORT"
+```
+
+Ab poore path type karne ki zarurat nahi:
+
+```bash
+esptool.py --chip esp32s3 -p $PORT chip_id
+```
+
+---
+
+## 11. Full command sequence (copy-paste, Kali)
+
+```bash
+# 1 — esptool install
+sudo apt update && sudo apt install -y esptool
+
+# 2 — permission (ek baar, phir logout/login)
+sudo usermod -aG dialout $USER
+
+# 3 — cable lagao, phir port dhoondho
+PORT=$(ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null | head -1); echo "Port = $PORT"
+
+# 4 — agar port khaali, cable dobara lagao
+lsusb | grep -Ei "1a86|10c4|303a"
+
+# 5 — asli test
+esptool.py --chip esp32s3 -p $PORT chip_id
+```
+
+**Flash size 16MB dikha = Wall #1 CLOSED.**
