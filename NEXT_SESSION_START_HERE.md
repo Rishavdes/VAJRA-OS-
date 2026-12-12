@@ -3,7 +3,22 @@
 > **Agar tum AI ho aur naya session start ho raha hai: ye poora file padho, phir user se baat karo.**
 > **Agar tum user ho (Rishav): ye file tumhare liye bhi hai — jo bhi ho, status yahan hai.**
 
-**Last updated:** 2026-11-29 · **Repo HEAD:** `e0756e4` · **Netlist:** `0 errors / 0 warnings`
+**Last updated:** 2026-12-12 · **Repo HEAD:** `66c0abe` · **Netlist:** `0 errors / 0 warnings`
+
+---
+
+## 0. PROGRESS LOG — har turn yahan add hota hai
+
+> **Rule: har chat turn ke baad is file mein ek line add karo. Naya session sabse pehle ye padhega.**
+
+| Date | Kya hua |
+|---|---|
+| 2026-11-29 | SD correction, component audit, 4K map v4 |
+| 2026-11-29 | Invoice se 4 galtiyan pakdi (TFT SKU, RESET, BL, MT3608) — 4K map v5, HEAD `e0756e4` |
+| 2026-11-29 | `NEXT_SESSION_START_HERE.md` bana, `build/` exclusion ka pata chala, HEAD `ffa57fe` |
+| 2026-11-29 | Stage plan (Robu → Stage 1, FlyRobo → Stage 2), HEAD `ab7070f` |
+| 2026-12-12 | **Robu box aa gaya.** Board photo mili → S3-PRO confirm, 4-pin header `SCL SDA VCC GND`, RESET/BOOT buttons. Stage 1 build guide, HEAD `66c0abe` |
+| 2026-12-12 | Multimeter guide + **TFT touch/SD correction** (user sahi tha — SD Stage 1 mein chal sakta hai) |
 
 ---
 
@@ -27,6 +42,35 @@ phir main pin map final lock karunga.
 | Firmware | ✅ builds (Bruce fork) |
 | **Ruki hui cheez** | ⏸ **User ki 5 photo ka wait** |
 | **Stage plan** | ✅ `docs/VAJRA_STAGE_PLAN.md` — Robu box se **Stage 1 shuru ho sakta hai** |
+
+### ✅ UPDATE (2026-12-12) — board photo se confirm
+
+User ne board ki top photo bheji (PDF screenshot). Confirm hua:
+
+| Cheez | Status |
+|---|---|
+| ESP32-S3-WROOM-1 module | ✅ silkscreen par saaf |
+| 2× USB-C | ✅ |
+| **RESET + BOOT** buttons | ✅ dono physical |
+| **4-pin header** | ✅ label **`SCL SDA VCC GND`** = I2C connector |
+| SD slot board par | ✅ |
+| BATT pads | ⚠️ photo mein nahi dikhe — **bottom photo chahiye** |
+| **`VCC` pad ka voltage** | ❌ **pata nahi — multimeter se naapna hai** |
+
+**Nayi files is turn:**
+- `docs/VAJRA_STAGE1_BUILD.md` — step-by-step, 4 rules = 4 checks
+- `docs/VAJRA_MULTIMETER_HOWTO.md` + `.png` — multimeter zero se
+- `docs/VAJRA_TFT_AND_SD_TRUTH.md` — **SD aur touch Stage 1 mein chal sakte hain**
+
+### 🔴 CORRECTION (2026-12-12) — SD/touch par main galat tha
+
+Maine "TFT touch + SD = Stage 2" likha tha. **Galat.** Wajah slot nahi thi, **wire (CS pin)** thi.
+Stage 1 mein **8 GPIO khaali** hain → **SD aur touch dono aaj chal sakte hain.**
+
+| Cheez | Stage 1 | Kyun |
+|---|---|---|
+| SD (TFT slot) | ✅ chal sakta hai | sirf 1 CS pin chahiye (GPIO 43 khaali) |
+| TFT touch | ✅ chal sakta hai | sirf `T_CS` naya; `T_CLK/T_DIN/T_DO` SPI share |
 
 ### ✅ UPDATE (2026-11-29) — Robu box aa gaya
 
