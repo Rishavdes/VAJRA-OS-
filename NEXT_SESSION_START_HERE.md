@@ -19,6 +19,9 @@
 | 2026-11-29 | Stage plan (Robu → Stage 1, FlyRobo → Stage 2), HEAD `ab7070f` |
 | 2026-12-12 | **Robu box aa gaya.** Board photo mili → S3-PRO confirm, 4-pin header `SCL SDA VCC GND`, RESET/BOOT buttons. Stage 1 build guide, HEAD `66c0abe` |
 | 2026-12-12 | Multimeter guide + **TFT touch/SD correction** (user sahi tha — SD Stage 1 mein chal sakta hai) |
+| 2026-12-12 | ✅ **"PIN PAR NUMBER NAHI HAI" SOLVED** — Edgehax board ke header par **GPIO number chhapa hi nahi** (sirf kaale hole). `uploads/esp32_pinout.pdf` (pymupdf se nikala) ke order se poora table bana. **`docs/VAJRA_PIN_FINDER.png`** = 2200x1500 diagram, `docs/VAJRA_NO_PINS_PRINTED.md` = dono header ka numbered order |
+| 2026-12-12 | 📋 **LEFT header (22):** 1=5V, 2=RST, 3=3V3, **8=GPIO15(CS), 9=GPIO16(DC), 17=GPIO11(MOSI), 18=GPIO12(SCLK), 19=GPIO13(MISO)**, 21=5V, 22=GND. **RIGHT (22):** 1=GND, **2=TX, 3=RX (anchor)**, 6=42, 7=41, 8=40, 21/22=GND. **35/36/37 = PSRAM = crash** |
+| 2026-12-12 | ⚠️ **BOARD KI PHOTO UPLOADS MEIN NAHI HAI** — `IMG_20261212_195957.jpg` = MAS830 multimeter, `IMG_20261130_160111.JPG` = signature. Pin-order **PDF se** nikala, board photo se cross-check **pending** |
 | 2026-12-12 | ✅ **FLASH v3 SUCCESS in 43.40 s** (pehla 1582 s tha — HDD fix proven, 36× tez) |
 | 2026-12-12 | 📄 **`docs/VAJRA_TFT_WIRING_NEXT.md`** = agla wall, wire-by-wire; `test/tft_test/` = 2 env (`tft-ili9341` pehle, `tft-st7789` fallback) |
 | 2026-12-12 | ⚠️ **NAYA CONFLICT detected:** repo `IR_RX=40` par **RED LED** hai (aaj confirm), aur `RF_RX=43`/`RDM6300=44` = **UART0 console pins**. VAJRA OS flash se pehle resolve karna hai |
