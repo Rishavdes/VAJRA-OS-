@@ -1,77 +1,34 @@
-// VAJRA — onboard LED identification, v2.
+// VAJRA — onboard LED identification, v3.
 //
-// v1 printed which GPIO it was driving, which only helps if you are reading the
-// serial monitor at the same moment. v2 makes the board say it itself: the number
-// of blinks IS the identity. Nobody has to watch a screen.
+// What v2 established: GPIO 40 = RED, 41 = WHITE, 42 = GREEN, and the power LED
+// is BLUE and not controllable. The manufacturer's own sample sketch agrees --
+// it defines LED1 40, LED2 41, LED3 42 and nothing else.
 //
-//   GPIO 40  ->  1 slow blink
-//   GPIO 41  ->  2 slow blinks
-//   GPIO 42  ->  3 slow blinks
-//   RGB 48   ->  1 red flash
-//   RGB 38   ->  2 red flashes
-//   RGB 47   ->  3 red flashes
+// What v2 did NOT find: an addressable RGB LED. Driving 48, 38 and 47 as WS2812
+// produced no colour change. So this version stops guessing and sweeps every
+// remaining safe pin with a plain digitalWrite, then retries the WS2812 with all
+// four colours at full brightness on the two most likely pins.
 //
-// Then it holds everything off for 8 seconds and repeats, so you can look up,
-// take a breath, and watch again without touching anything.
-//
-// Serial stays on UART0 so it appears on the CH340 port (/dev/ttyUSB0).
+// Pins deliberately never touched:
+//   26-32  not broken out to the headers at all
+//   35-37  wired to the octal PSRAM; driving them crashes the board
+//   19-20  native USB D-/D+
+//   43-44  UART0 TX/RX -- our serial console lives here, so driving them would
+//          silence the very output we are reading. Swept last, at the end only.
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 
-const int SINGLE_LEDS[] = {40, 41, 42};
-const int N_SINGLE = 3;
+const int KNOWN_LEDS[] = {40, 41, 42};
 
-const int RGB_CANDIDATES[] = {48, 38, 47};
-const int N_RGB = 3;
+// Safe to drive, not spoken for. 43/44 omitted on purpose (see header).
+const int SWEEP[] = {33, 34, 38, 39, 45, 46, 47, 48};
+const int N_SWEEP = 8;
 
-// One blink unit. Long enough to be unmistakable across a desk.
-const int ON_MS  = 600;
-const int OFF_MS = 900;
-const int GAP_MS = 3500;   // between candidates, so blinks do not run together
+const int RGB_RETRY[] = {48, 38};
 
-void allOff() {
-  for (int i = 0; i < N_SINGLE; i++) {
-    pinMode(SINGLE_LEDS[i], OUTPUT);
-    digitalWrite(SINGLE_LEDS[i], LOW);
-  }
-}
-
-void blinkCount(int gpio, int times) {
-  Serial.printf("\n>>> GPIO %d  --  %d blink(s)  WATCH THE BOARD\n", gpio, times);
-  pinMode(gpio, OUTPUT);
-  for (int i = 0; i < times; i++) {
-    digitalWrite(gpio, HIGH);
-    delay(ON_MS);
-    digitalWrite(gpio, LOW);
-    delay(OFF_MS);
-  }
-  digitalWrite(gpio, LOW);
-  delay(GAP_MS);
-}
-
-void flashCount(int gpio, int times) {
-  Serial.printf("\n>>> RGB on GPIO %d  --  %d RED flash(es)  WATCH THE BOARD\n", gpio, times);
-
-  Adafruit_NeoPixel px(1, gpio, NEO_GRB + NEO_KHZ800);
-  px.begin();
-  px.setBrightness(80);
-  px.clear();
-  px.show();
-  delay(200);
-
-  for (int i = 0; i < times; i++) {
-    px.setPixelColor(0, px.Color(255, 0, 0));
-    px.show();
-    delay(ON_MS);
-    px.clear();
-    px.show();
-    delay(OFF_MS);
-  }
-  px.clear();
-  px.show();
-  delay(GAP_MS);
-}
+const int ON_MS = 1200;
+const int GAP_MS = 1400;
 
 void setup() {
   Serial.begin(115200);
@@ -79,28 +36,81 @@ void setup() {
 
   Serial.println();
   Serial.println("########################################################");
-  Serial.println("#  VAJRA LED scan v2                                   #");
-  Serial.println("#  BLINKS = IDENTITY.  1 blink = 40, 2 = 41, 3 = 42    #");
-  Serial.println("#  Then: 1 red = 48, 2 red = 38, 3 red = 47            #");
+  Serial.println("#  VAJRA LED scan v3 -- sweep every remaining pin       #");
+  Serial.println("#  Watch for the DIM RED led next to the green one.    #");
   Serial.println("########################################################");
-  Serial.printf("Chip  : %s rev %d\n", ESP.getChipModel(), (int)ESP.getChipRevision());
-  Serial.printf("Flash : %u MB   PSRAM : %u MB\n",
-                (unsigned)(ESP.getFlashChipSize() / (1024 * 1024)),
-                (unsigned)(ESP.getPsramSize() / (1024 * 1024)));
+  Serial.printf("Chip : %s rev %d\n", ESP.getChipModel(), (int)ESP.getChipRevision());
   Serial.println("--------------------------------------------------------");
 
-  allOff();
-  delay(1000);
+  for (int i = 0; i < 3; i++) {
+    pinMode(KNOWN_LEDS[i], OUTPUT);
+    digitalWrite(KNOWN_LEDS[i], LOW);
+  }
+  delay(800);
 }
 
 void loop() {
-  Serial.println("\n===== SINGLE-COLOUR LEDs =====");
-  for (int i = 0; i < N_SINGLE; i++) blinkCount(SINGLE_LEDS[i], i + 1);
-  allOff();
+  // ---- PART 1: plain HIGH on each candidate, one at a time -------------
+  Serial.println("\n===== PART 1 : plain digitalWrite sweep =====");
+  for (int i = 0; i < N_SWEEP; i++) {
+    int g = SWEEP[i];
+    Serial.printf(">>> GPIO %d HIGH for %d ms  --  did ANY led change?\n", g, ON_MS);
+    pinMode(g, OUTPUT);
+    digitalWrite(g, HIGH);
+    delay(ON_MS);
+    digitalWrite(g, LOW);
+    delay(GAP_MS);
+  }
 
-  Serial.println("\n===== RGB LED =====");
-  for (int i = 0; i < N_RGB; i++) flashCount(RGB_CANDIDATES[i], i + 1);
+  // ---- PART 2: WS2812 with all four colours at full brightness ---------
+  Serial.println("\n===== PART 2 : WS2812 retry, RGBW at full brightness =====");
+  for (int i = 0; i < 2; i++) {
+    int g = RGB_RETRY[i];
+    Serial.printf(">>> WS2812 on GPIO %d : RED, GREEN, BLUE, WHITE\n", g);
 
-  Serial.println("\n===== REST 8 s, then repeat =====");
-  delay(8000);
+    Adafruit_NeoPixel px(1, g, NEO_GRB + NEO_KHZ800);
+    px.begin();
+    px.setBrightness(255);      // full -- if the LED exists, we want it obvious
+    px.clear();
+    px.show();
+    delay(300);
+
+    const uint32_t cols[4] = {
+      px.Color(255, 0, 0),
+      px.Color(0, 255, 0),
+      px.Color(0, 0, 255),
+      px.Color(255, 255, 255)
+    };
+    const char *nm[4] = {"RED", "GREEN", "BLUE", "WHITE"};
+
+    for (int c = 0; c < 4; c++) {
+      px.setPixelColor(0, cols[c]);
+      px.show();
+      Serial.printf("    %s\n", nm[c]);
+      delay(ON_MS);
+    }
+    px.clear();
+    px.show();
+    delay(GAP_MS);
+  }
+
+  // ---- PART 3: the two UART pins, LAST, because this kills the console ----
+  Serial.println("\n===== PART 3 : UART pins 43 / 44 (console will go quiet here) =====");
+  Serial.flush();
+  delay(200);
+
+  pinMode(43, OUTPUT);
+  digitalWrite(43, HIGH);
+  delay(ON_MS);
+  digitalWrite(43, LOW);
+  delay(GAP_MS);
+
+  pinMode(44, OUTPUT);
+  digitalWrite(44, HIGH);
+  delay(ON_MS);
+  digitalWrite(44, LOW);
+  delay(GAP_MS);
+
+  // Serial may be broken now; that is expected. The board keeps running.
+  delay(6000);
 }
