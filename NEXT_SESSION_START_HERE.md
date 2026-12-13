@@ -19,6 +19,10 @@
 | 2026-11-29 | Stage plan (Robu → Stage 1, FlyRobo → Stage 2), HEAD `ab7070f` |
 | 2026-12-12 | **Robu box aa gaya.** Board photo mili → S3-PRO confirm, 4-pin header `SCL SDA VCC GND`, RESET/BOOT buttons. Stage 1 build guide, HEAD `66c0abe` |
 | 2026-12-12 | Multimeter guide + **TFT touch/SD correction** (user sahi tha — SD Stage 1 mein chal sakta hai) |
+| 2026-12-12 | 🔴 **CORRECTION — main over-claim kar raha tha.** Photo mein sirf **bade labels** padhte hain (`RST`, `TX`, `RX`, `UART`, `PROG`, `BOOT`, `RESET`, `SCL SDA VCC GND`, `B+`, `B-`). **2-digit GPIO numbers NAHI padhte** (~8 px tall hain). Jo "order" maine diya tha wo **PDF se bharा hua estimate** tha, reading nahi |
+| 2026-12-12 | ✅ **PANEL A PAKKA (code se):** TFT 11/12/13/15/16, I2C 8/18, CC1101 10/21, nRF24 47/48, LoRa 3/6, RDM 44, BAT 4, IR_TX 1. **3 CONFLICTS:** IR_RX=40 (RED LED), RF_RX=43 (UART0 TX), RDM=44 (UART0 RX), buttons 38-42 |
+| 2026-12-12 | 🟢 **13 SPARE PINS:** `5, 6, 7, 9, 14, 17, 2, 33, 34, 45, 46, 21, 48`. **GPIO 35/36/37 = NC** (use nahi ho sakte) |
+| 2026-12-12 | 📄 **`docs/VAJRA_PIN_MAP_AND_NEXT.md`** + **`docs/VAJRA_PIN_MAP_HONEST.png`** |
 | 2026-12-12 | 🎯 **PIN LABELS BOARD PAR HAIN — bas 4x zoom chahiye.** User ke Drive folder ka `vajra robu cart items (1).pdf` (19 photos, text layer nahi) ka **page 0 = board front**. Native JPEG 3453x1671 ko 5x zoom karke silkscreen padha |
 | 2026-12-12 | ✅ **ASLI RST ROW (22 pin):** `G, 5V, 3V3, RST, 4, 5, 6, 7, 15, 16, 17, 18, 3, 46, 9, 10, 11, 12, 13, 14, G, 5V`. **UART ROW (18 pin):** `G, TX, RX, 1, 2, 42, 41, 40, 39, 38, NC, 0, 45, 48, 47, 21, 20, 19` |
 | 2026-12-12 | 🔴 **DO CORRECTIONS:** ① **GPIO 35/36/37 header par NAHI hain (NC)** — PSRAM crash risk khatam ② **pin1 = G, 5V nahi** — pichla anchor galat tha. Naya anchor = **`RST` (row 1 ka 4th pin)** |
