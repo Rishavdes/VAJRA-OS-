@@ -152,3 +152,82 @@ SDK      : v4.4.x
 | 6 | LED map | ⏳ monitor se |
 | 7 | TFT | ⏭ next |
 | 8 | VAJRA OS | ⏭ next |
+
+
+---
+
+## Flash ke baad ek aur proof — factory rainbow GAYAB hona chahiye
+
+Humne board par apna firmware likh diya, **jo pehle se tha wo mit gaya.**
+
+| Kya dekho | Matlab |
+|---|---|
+| Pehle wala **rainbow ab nahi dikh raha** | ✅ Flash **asli mein hua** — R/O region bhi overwrite ho gaya |
+| Rainbow **ab bhi wahi chal raha hai** | ⚠️ board reset nahi hua, ya doosra chip — batao |
+
+**Ye sabse simple proof hai ki flash kaam kiya.**
+
+---
+
+## Log mein 2 chhoti galtiyan (aur unka fix)
+
+### 1. `Could not exclusively lock port /dev/ttyUSB0`
+
+```
+UserSideException: [Errno 11] Could not exclusively lock port /dev/ttyUSB0
+```
+
+Port kisi aur process ne pakad rakha hai. Dekho aur band karo:
+
+```bash
+sudo lsof /dev/ttyUSB0
+sudo kill <PID>              # jo dikhe
+sudo systemctl stop ModemManager    # agar ModemManager ho
+```
+
+Ya seedha port specify karke:
+
+```bash
+pio device monitor --port /dev/ttyUSB0 --baud 115200
+```
+
+### 2. `zsh: bad pattern: [200~curl`
+
+```
+zsh: bad pattern: [200~curl
+```
+
+Ye **bracketed paste** ka escape code hai (`\e[200~`) jo paste ke saath chala gaya.
+**Command galat nahi thi — paste ka tareeka.** 
+
+Fix: command **haath se type karo**, ya terminal mein **`Ctrl+Shift+V`** se paste karo
+(plain `Ctrl+V` nahi).
+
+---
+
+## v2 sketch — blink count se pehchan
+
+v1 serial par likhta tha, par **us waqt screen dekhna padta tha.** v2 mein
+**board khud bata deta hai** — blink ki ginti = GPIO ka naam.
+
+| Pattern | Matlab |
+|---|---|
+| **1 slow blink** | **GPIO 40** |
+| **2 slow blinks** | **GPIO 41** |
+| **3 slow blinks** | **GPIO 42** |
+| **1 RED flash** | **RGB GPIO 48** |
+| **2 RED flashes** | **RGB GPIO 38** |
+| **3 RED flashes** | **RGB GPIO 47** |
+
+Phir **8 second rest**, aur dobara. **Screen ki zarurat hi nahi.**
+
+```bash
+cd "/run/media/hacker/New Volume/vajra/VAJRA-OS-"
+git pull
+cd test/led_scan
+pio run -t upload
+```
+
+Ab build **1–2 min** (sab compile ho chuka hai).
+
+**Aur monitor ki bhi zarurat nahi** — bas board dekho, blinks gino.
