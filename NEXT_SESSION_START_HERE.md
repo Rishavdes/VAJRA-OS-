@@ -19,6 +19,9 @@
 | 2026-11-29 | Stage plan (Robu → Stage 1, FlyRobo → Stage 2), HEAD `ab7070f` |
 | 2026-12-12 | **Robu box aa gaya.** Board photo mili → S3-PRO confirm, 4-pin header `SCL SDA VCC GND`, RESET/BOOT buttons. Stage 1 build guide, HEAD `66c0abe` |
 | 2026-12-12 | Multimeter guide + **TFT touch/SD correction** (user sahi tha — SD Stage 1 mein chal sakta hai) |
+| 2026-12-12 | ✅ **FLASH v3 SUCCESS in 43.40 s** (pehla 1582 s tha — HDD fix proven, 36× tez) |
+| 2026-12-12 | 📄 **`docs/VAJRA_TFT_WIRING_NEXT.md`** = agla wall, wire-by-wire; `test/tft_test/` = 2 env (`tft-ili9341` pehle, `tft-st7789` fallback) |
+| 2026-12-12 | ⚠️ **NAYA CONFLICT detected:** repo `IR_RX=40` par **RED LED** hai (aaj confirm), aur `RF_RX=43`/`RDM6300=44` = **UART0 console pins**. VAJRA OS flash se pehle resolve karna hai |
 | 2026-12-12 | ✅ **LED MAP CONFIRMED** — PWR=BLUE(fixed), **40=RED, 41=WHITE, 42=GREEN**. Manufacturer ke LED sample mein bhi sirf `LED1 40 / LED2 41 / LED3 42`. **KOI WS2812/RGB LED NAHI** |
 | 2026-12-12 | 🔴 **CORRECTION: "rainbow = WS2812 GPIO 48" GALAT tha.** Rainbow = wahi 3 LED (40/41/42) tezi se cycle. **GPIO 48 FREE hai — NRF24_CE conflict khatam, pin map jaisa hai waisa valid** |
 | 2026-12-12 | 🟢 **WALL #1 CLOSED** — `esptool --no-stub flash_id`: ESP32-S3 QFN56 rev v0.2, PSRAM 8MB, **flash 16MB**, 40MHz, MAC `b8:1f:3f:db:34:3c`, port `/dev/ttyUSB0` (CH340). Kali ka apt esptool adhoora hai (stub json gayab) — **PIO apna esptool laata hai, isliye fix zaroori nahi** |
