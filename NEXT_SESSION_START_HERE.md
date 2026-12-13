@@ -19,6 +19,10 @@
 | 2026-11-29 | Stage plan (Robu → Stage 1, FlyRobo → Stage 2), HEAD `ab7070f` |
 | 2026-12-12 | **Robu box aa gaya.** Board photo mili → S3-PRO confirm, 4-pin header `SCL SDA VCC GND`, RESET/BOOT buttons. Stage 1 build guide, HEAD `66c0abe` |
 | 2026-12-12 | Multimeter guide + **TFT touch/SD correction** (user sahi tha — SD Stage 1 mein chal sakta hai) |
+| 2026-12-12 | 🎯 **PIN LABELS BOARD PAR HAIN — bas 4x zoom chahiye.** User ke Drive folder ka `vajra robu cart items (1).pdf` (19 photos, text layer nahi) ka **page 0 = board front**. Native JPEG 3453x1671 ko 5x zoom karke silkscreen padha |
+| 2026-12-12 | ✅ **ASLI RST ROW (22 pin):** `G, 5V, 3V3, RST, 4, 5, 6, 7, 15, 16, 17, 18, 3, 46, 9, 10, 11, 12, 13, 14, G, 5V`. **UART ROW (18 pin):** `G, TX, RX, 1, 2, 42, 41, 40, 39, 38, NC, 0, 45, 48, 47, 21, 20, 19` |
+| 2026-12-12 | 🔴 **DO CORRECTIONS:** ① **GPIO 35/36/37 header par NAHI hain (NC)** — PSRAM crash risk khatam ② **pin1 = G, 5V nahi** — pichla anchor galat tha. Naya anchor = **`RST` (row 1 ka 4th pin)** |
+| 2026-12-12 | 📦 **SAARE PARTS MIL GAYE** (19 pages): board front/back, TFT 2.8" 240x320 SPI V1.2 (back par **microSD slot**), PN532 black+red HW-147C, CC1101 x2 + SMA, breadboard, MT3608, TP4056, battery holder, Si5351, RDM6300 + tags |
 | 2026-12-12 | ✅ **"PIN PAR NUMBER NAHI HAI" SOLVED** — Edgehax board ke header par **GPIO number chhapa hi nahi** (sirf kaale hole). `uploads/esp32_pinout.pdf` (pymupdf se nikala) ke order se poora table bana. **`docs/VAJRA_PIN_FINDER.png`** = 2200x1500 diagram, `docs/VAJRA_NO_PINS_PRINTED.md` = dono header ka numbered order |
 | 2026-12-12 | 📋 **LEFT header (22):** 1=5V, 2=RST, 3=3V3, **8=GPIO15(CS), 9=GPIO16(DC), 17=GPIO11(MOSI), 18=GPIO12(SCLK), 19=GPIO13(MISO)**, 21=5V, 22=GND. **RIGHT (22):** 1=GND, **2=TX, 3=RX (anchor)**, 6=42, 7=41, 8=40, 21/22=GND. **35/36/37 = PSRAM = crash** |
 | 2026-12-12 | ⚠️ **BOARD KI PHOTO UPLOADS MEIN NAHI HAI** — `IMG_20261212_195957.jpg` = MAS830 multimeter, `IMG_20261130_160111.JPG` = signature. Pin-order **PDF se** nikala, board photo se cross-check **pending** |
